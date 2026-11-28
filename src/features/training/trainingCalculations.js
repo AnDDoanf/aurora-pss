@@ -19,7 +19,7 @@ const FALLBACK_CAPACITY = {
   Epic: 80,
   Hero: 90,
   Special: 100,
-  Legendary: 110,
+  Legendary: 130,
   Captain: 200
 };
 
@@ -32,7 +32,9 @@ export function getCrisprTrainingBonus(crisprCount = 0) {
 
 export function getTrainingCapacity(crew, crisprCount = 0) {
   const apiCapacity = Number(crew?.raw?.TrainingCapacity);
-  const baseCapacity = Number.isFinite(apiCapacity) && apiCapacity > 0
+  // Pre-1.0 snapshots still report the former default for Legendary crew.
+  const legacyLegendaryCapacity = crew?.rarity === 'Legendary' && apiCapacity === 110;
+  const baseCapacity = Number.isFinite(apiCapacity) && apiCapacity > 0 && !legacyLegendaryCapacity
     ? apiCapacity
     : FALLBACK_CAPACITY[crew?.rarity] ?? 0;
   return baseCapacity + getCrisprTrainingBonus(crisprCount);

@@ -30,7 +30,16 @@ const program = {
 describe('crew training calculations', () => {
   it('prefers the API capacity and falls back to rarity', () => {
     expect(getTrainingCapacity({ rarity: 'Legendary', raw: { TrainingCapacity: 115 } })).toBe(115);
-    expect(getTrainingCapacity({ rarity: 'Legendary' })).toBe(110);
+    expect(getTrainingCapacity({ rarity: 'Legendary' })).toBe(130);
+  });
+
+  it('uses the current Legendary cap with older snapshots and applies CRISPR bonuses', () => {
+    const crew = { rarity: 'Legendary', raw: { TrainingCapacity: '110' } };
+    expect(getTrainingCapacity(crew)).toBe(130);
+    expect(getTrainingCapacity(crew, 1)).toBe(136);
+    expect(getTrainingCapacity(crew, 2)).toBe(140);
+    expect(getTrainingCapacity({ rarity: 'Legendary', raw: { TrainingCapacity: 130 } }, 2)).toBe(140);
+    expect(getTrainingCapacity({ rarity: 'Special', raw: { TrainingCapacity: 110 } })).toBe(110);
   });
 
   it('summarizes spent, remaining, and overflow points', () => {
