@@ -13,7 +13,7 @@
     "missions": "Misiones",
     "galaxy": "Galaxia",
     "compare": "Comparar",
-    "inventory": "Inventario",
+    "inventory": "Configuración de equipo",
     "tools": "Herramientas",
     "shipBuilder": "Constructor de barcos",
     "capacity": "Estimular",
@@ -186,7 +186,7 @@
       "remove": "Eliminar de la comparación"
     },
     "inventory": {
-      "title": "Inventario de tripulación",
+      "title": "Configuración de equipo",
       "description": "Crea una lista persistente con tripulación duplicada, puntos de entrenamiento individuales, equipos compatibles y estadísticas combinadas.",
       "loading": "Cargando personal y equipo...",
       "addCrew": "Agregar tripulación",
@@ -629,6 +629,7 @@
     }
   },
   "common": {
+    "loadMore": "Cargar más",
     "loading": "Cargando datos del catálogo...",
     "error": "Error al cargar datos",
     "retry": "Reintentar",

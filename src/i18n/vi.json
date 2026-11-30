@@ -13,7 +13,7 @@
     "missions": "Nhiệm vụ",
     "galaxy": "Thiên hà",
     "compare": "So sánh",
-    "inventory": "Đội hình",
+    "inventory": "Bộ trang bị",
     "tools": "Công cụ",
     "shipBuilder": "Thiết kế tàu",
     "capacity": "Giả lập",
@@ -128,7 +128,8 @@
       "noPath": "Không có lộ trình nào được trả về."
     },
     "guide": {
-      "description": "Nội dung cẩm nang chiến thuật gốc của Kafka (2023) và Aurora (2026), được tích hợp vào các đường dẫn tài liệu ổn định."
+      "description": "Nội dung cẩm nang chiến thuật gốc của Kafka (2023) và Aurora (2026), được tích hợp vào các đường dẫn tài liệu ổn định.",
+      "sections": { "crews": "Phi hành đoàn", "rooms": "Phòng tàu", "strategies": "Chiến thuật", "ais": "AI" }
     },
     "crewCatalog": {
       "title": "Danh mục phi hành đoàn",
@@ -143,6 +144,13 @@
       "description": "Khám phá và so sánh thân tàu của mọi phe phái và cấp nâng cấp."
     },
     "itemCatalog": {
+      "equipment": "Trang bị",
+      "otherItems": "Vật phẩm khác",
+      "itemTabs": "Nhóm vật phẩm",
+      "allCategories": "Tất cả danh mục",
+      "bonusSlots": "Chỉ số cộng ngẫu nhiên",
+      "bonusRollsDescription": "Loại và giá trị chỉ số cộng thay đổi theo từng món. Nhập chỉ số của bạn trong Bộ trang bị.",
+      "legendaryBonusCap": "Chỉ số cộng thứ hai có giới hạn bằng một nửa mức tối đa của chỉ số cộng thứ nhất.",
       "title": "Danh mục vật phẩm và trang bị",
       "description": "Tìm vật phẩm, trang bị, nguyên liệu chế tạo và giá thị trường ước tính."
     },
@@ -186,21 +194,21 @@
       "remove": "Bỏ khỏi so sánh"
     },
     "inventory": {
-      "title": "Đội hình",
+      "title": "Bộ trang bị",
       "description": "Tạo đội hình lưu trên thiết bị với nhiều bản sao crew, điểm huấn luyện, trang bị tương thích và chỉ số tổng.",
       "loading": "Đang tải crew và trang bị...",
       "addCrew": "Thêm crew",
       "searchCrew": "Tìm crew theo tên hoặc ID...",
-      "add": "Thêm vào đội hình",
-      "clear": "Xóa toàn bộ kho",
-      "clearConfirm": "Xóa tất cả crew khỏi kho này?",
-      "empty": "Đội hình đang trống.",
+      "add": "Thêm vào bộ trang bị",
+      "clear": "Xóa bộ trang bị",
+      "clearConfirm": "Xóa tất cả crew khỏi bộ trang bị?",
+      "empty": "Bộ trang bị đang trống.",
       "emptyHint": "Chọn crew ở trên hoặc thêm từ thư viện crew.",
       "copyNumber": "Bản sao {number}",
       "nickname": "Tên riêng (không bắt buộc)",
       "duplicate": "Nhân bản crew này",
       "remove": "Xóa crew này",
-      "removeConfirm": "Xóa {name} khỏi Đội hình?",
+      "removeConfirm": "Xóa {name} khỏi bộ trang bị?",
       "editCrew": "Chỉnh sửa {name}",
       "closeEditor": "Đóng trình chỉnh sửa crew",
       "noAbility": "Không có kỹ năng đặc biệt",
@@ -217,7 +225,8 @@
       "noSlots": "Crew này không có ô trang bị.",
       "emptySlot": "Để trống",
       "noBonus": "Không cộng chỉ số",
-      "heroSecondary": "Chỉ số phụ trang bị Hero",
+      "gearBonusOverride": "Điểm cộng {stat} chính xác (tùy chọn)",
+      "bonusRoll": "Chỉ số cộng {number}",
       "secondaryStat": "Chỉ số phụ",
       "selectSecondaryStat": "Chọn chỉ số huấn luyện",
       "secondaryValue": "Giá trị chỉ số phụ",
@@ -629,6 +638,7 @@
     }
   },
   "common": {
+    "loadMore": "Tải thêm",
     "loading": "Đang tải dữ liệu...",
     "error": "Lỗi tải dữ liệu",
     "retry": "Thử lại",
@@ -667,9 +677,9 @@
     "ids": "ID: {ids}",
     "clearComparison": "Xóa lựa chọn so sánh",
     "compareNow": "So sánh ngay",
-    "inventorySelected": "Đã chọn {count} crew để Thêm vào đội hình",
+    "inventorySelected": "Đã chọn {count} crew để thêm vào bộ trang bị",
     "inventorySelectedShort": "Đã chọn",
-    "selectForInventory": "Thêm vào đội hình",
-    "addToInventory": "Thêm vào đội hình"
+    "selectForInventory": "Thêm vào bộ trang bị",
+    "addToInventory": "Thêm vào bộ trang bị"
   }
 }

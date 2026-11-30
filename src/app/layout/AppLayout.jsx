@@ -10,11 +10,21 @@ export function AppLayout() {
   const location = useLocation();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('pss_theme') || 'dark');
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('pss_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
 
   // Sync theme changes to html and body DOM elements
   useEffect(() => {
-    localStorage.setItem('pss_theme', theme);
+    try {
+      localStorage.setItem('pss_theme', theme);
+    } catch {
+      // The theme toggle still works when storage is unavailable.
+    }
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
       document.documentElement.classList.remove('light');

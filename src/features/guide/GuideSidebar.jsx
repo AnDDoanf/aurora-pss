@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ChevronDown, BookOpen } from 'lucide-react';
 import { guideGroups, guides } from '../../content/guide/loader';
 
-export function GuideSidebar({ lang }) {
-  const location = useLocation();
+export function GuideSidebar({ lang, activeSection }) {
   const guide = guides[lang] || guides.en;
   const [isOpen, setIsOpen] = useState(false);
 
   // Find active section for mobile dropdown button header
-  const activeSection = guide.sections.find(sec => location.pathname.includes(sec.id));
   const activeTitle = activeSection ? activeSection.title : (lang === 'vi' ? 'Danh mục Cẩm nang' : 'Guide Topics');
 
   return (
@@ -48,7 +46,7 @@ export function GuideSidebar({ lang }) {
                 <div className="pl-3 space-y-1 border-l border-slate-800/40">
                   {sectionsInGroup.map((sec) => {
                     const path = `/${lang}/guide/${group.toLowerCase()}/${sec.id}`;
-                    const isActive = location.pathname.includes(sec.id);
+                    const isActive = activeSection?.id === sec.id && activeSection.group === group;
 
                     return (
                       <Link

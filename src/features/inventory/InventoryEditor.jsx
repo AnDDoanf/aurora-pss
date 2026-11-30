@@ -6,6 +6,8 @@ import { RarityBadge } from '../../components/ui/RarityBadge';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { TRAINING_STATS, getCrisprTrainingBonus } from '../training/trainingCalculations';
 import { getCrewHeadSpriteId } from '../../utils/crewSprites';
+import { getGearBonusSlotCount } from '../items/gearBonuses';
+import { getGearBonusRolls, hasDecimalGearBonus } from './inventoryUtils';
 
 export function InventoryEditor({
   entry,
@@ -212,14 +214,19 @@ export function InventoryEditor({
                 {slots.map((slot) => {
                   const availableItems = itemsBySubtype.get(slot.subtype) || [];
                   const selectedItem = itemById.get(String(entry.equipment?.[slot.key] || ''));
-                  const isHeroEquipment = String(selectedItem?.rarity).toLowerCase() === 'hero';
-                  const secondary = entry.secondaryStats?.[slot.key] || { statKey: '', value: 0 };
+                  const bonusSlotCount = getGearBonusSlotCount(selectedItem);
+                  const rolls = getGearBonusRolls(entry, slot.key, bonusSlotCount);
+                  const updateRoll = (index, changes) => onUpdate((current) => {
+                    const bonuses = getGearBonusRolls(current, slot.key, bonusSlotCount);
+                    bonuses[index] = { statKey: '', value: 0, ...bonuses[index], ...changes };
+                    return { ...current, secondaryStats: { ...current.secondaryStats, [slot.key]: bonuses } };
+                  });
                   return (
                     <div key={slot.key} className="rounded-md bg-slate-950 p-2.5">
                       <div className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3">
                         <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border border-slate-800 bg-slate-900">
                           {selectedItem ? (
-                            <SpriteFrame spriteId={selectedItem.imageSpriteId} alt={selectedItem.name} size="md" borderless />
+                            <SpriteFrame spriteId={selectedItem.imageSpriteId} fallbackSpriteId={selectedItem.logoSpriteId} alt={selectedItem.name} size="md" borderless />
                           ) : (
                             <Package className="h-6 w-6 text-slate-600" />
                           )}
@@ -231,15 +238,21 @@ export function InventoryEditor({
                           <select
                             value={entry.equipment?.[slot.key] || ''}
                             aria-label={t(`pages.inventory.slots.${slot.key}`)}
-                            onChange={(event) => onUpdate((current) => {
-                              const secondaryStats = { ...(current.secondaryStats || {}) };
-                              delete secondaryStats[slot.key];
-                              return {
-                                ...current,
-                                equipment: { ...current.equipment, [slot.key]: event.target.value || null },
-                                secondaryStats
-                              };
-                            })}
+                            onChange={(event) => {
+                              const itemId = event.target.value;
+                              onUpdate((current) => {
+                                const secondaryStats = { ...current.secondaryStats };
+                                const gearBonusOverrides = { ...current.gearBonusOverrides };
+                                delete secondaryStats[slot.key];
+                                delete gearBonusOverrides[slot.key];
+                                return {
+                                  ...current,
+                                  equipment: { ...current.equipment, [slot.key]: itemId || null },
+                                  secondaryStats,
+                                  gearBonusOverrides
+                                };
+                              });
+                            }}
                             className="w-full rounded-md bg-slate-800 px-2 py-2 text-[11px] font-bold text-slate-100 outline-none focus:ring-1 focus:ring-indigo-500/40"
                           >
                             <option value="">{t('pages.inventory.emptySlot')}</option>
@@ -254,53 +267,68 @@ export function InventoryEditor({
                         </span>
                       </div>
 
-                      {isHeroEquipment && (
-                        <div className="mt-2 border-t border-slate-800 pt-2">
-                          <div className="mb-1.5 text-[9px] font-black uppercase tracking-wider text-amber-400">
-                            {t('pages.inventory.heroSecondary')}
-                          </div>
-                          <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-2">
-                            <select
-                              value={secondary.statKey}
-                              aria-label={t('pages.inventory.secondaryStat')}
-                              onChange={(event) => onUpdate((current) => ({
-                                ...current,
-                                secondaryStats: {
-                                  ...(current.secondaryStats || {}),
-                                  [slot.key]: {
-                                    statKey: event.target.value,
-                                    value: Number(current.secondaryStats?.[slot.key]?.value) || 0
-                                  }
-                                }
-                              }))}
-                              className="min-w-0 rounded-md bg-slate-800 px-2 py-2 text-[11px] font-bold text-slate-100 outline-none focus:ring-1 focus:ring-amber-500/40"
-                            >
-                              <option value="">{t('pages.inventory.selectSecondaryStat')}</option>
-                              {TRAINING_STATS.map((stat) => (
-                                <option key={stat.key} value={stat.key}>{stat.label}</option>
-                              ))}
-                            </select>
-                            <input
-                              type="number"
-                              min="0"
-                              max="999"
-                              step="0.1"
-                              value={secondary.value || 0}
-                              disabled={!secondary.statKey}
-                              aria-label={t('pages.inventory.secondaryValue')}
-                              onChange={(event) => onUpdate((current) => ({
-                                ...current,
-                                secondaryStats: {
-                                  ...(current.secondaryStats || {}),
-                                  [slot.key]: {
-                                    statKey: current.secondaryStats?.[slot.key]?.statKey || '',
-                                    value: Math.min(Math.max(Number(event.target.value) || 0, 0), 999)
-                                  }
-                                }
-                              }))}
-                              className="training-number-input rounded-md bg-slate-800 px-2 py-2 text-center font-mono text-xs font-black text-slate-100 outline-none focus:ring-1 focus:ring-amber-500/40 disabled:opacity-40"
-                            />
-                          </div>
+                      {hasDecimalGearBonus(selectedItem) && (
+                        <label className="mt-2 flex items-center justify-between gap-2 border-t border-slate-800 pt-2 text-xs text-slate-300">
+                          <span>{t('pages.inventory.gearBonusOverride', { stat: selectedItem.enhancementType === 'Hp' ? 'HP' : 'STA' })}</span>
+                          <input
+                            key={selectedItem.id}
+                            type="number"
+                            min="0"
+                            step="any"
+                            value={entry.gearBonusOverrides?.[slot.key] ?? ''}
+                            placeholder={String(selectedItem.enhancementValue ?? 0)}
+                            onChange={(event) => {
+                              const { value, valueAsNumber } = event.target;
+                              if (value && (!Number.isFinite(valueAsNumber) || valueAsNumber < 0)) return;
+                              onUpdate((current) => {
+                                const gearBonusOverrides = { ...current.gearBonusOverrides };
+                                if (value === '') delete gearBonusOverrides[slot.key];
+                                else gearBonusOverrides[slot.key] = valueAsNumber;
+                                return { ...current, gearBonusOverrides };
+                              });
+                            }}
+                            className="training-number-input w-24 rounded-md bg-slate-800 px-2 py-2 text-center font-mono text-xs text-slate-100 outline-none focus:ring-1 focus:ring-indigo-500/40"
+                          />
+                        </label>
+                      )}
+
+                      {bonusSlotCount > 0 && (
+                        <div className="mt-2 space-y-2 border-t border-slate-800 pt-2">
+                          {Array.from({ length: bonusSlotCount }, (_, index) => {
+                            const roll = rolls[index] || { statKey: '', value: 0 };
+                            const label = t('pages.inventory.bonusRoll', { number: index + 1 });
+                            return (
+                              <div key={index} className="space-y-1">
+                                <p className="text-[9px] font-black uppercase tracking-wider text-amber-400">{label}</p>
+                                <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-2">
+                                  <select
+                                    value={roll.statKey}
+                                    aria-label={`${label} · ${t('pages.inventory.secondaryStat')}`}
+                                    onChange={(event) => updateRoll(index, { statKey: event.target.value })}
+                                    className="min-w-0 rounded-md bg-slate-800 px-2 py-2 text-[11px] font-bold text-slate-100 outline-none focus:ring-1 focus:ring-amber-500/40"
+                                  >
+                                    <option value="">{t('pages.inventory.selectSecondaryStat')}</option>
+                                    {TRAINING_STATS.map((stat) => (
+                                      <option key={stat.key} value={stat.key}>{stat.label}</option>
+                                    ))}
+                                  </select>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="999"
+                                    step={roll.statKey === 'hp' || roll.statKey === 'sta' ? 'any' : '0.1'}
+                                    value={roll.value || 0}
+                                    disabled={!roll.statKey}
+                                    aria-label={`${label} · ${t('pages.inventory.secondaryValue')}`}
+                                    onChange={(event) => updateRoll(index, {
+                                      value: Math.min(Math.max(Number(event.target.value) || 0, 0), 999)
+                                    })}
+                                    className="training-number-input rounded-md bg-slate-800 px-2 py-2 text-center font-mono text-xs font-black text-slate-100 outline-none focus:ring-1 focus:ring-amber-500/40 disabled:opacity-40"
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
                     </div>

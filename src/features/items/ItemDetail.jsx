@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Package, Sparkles, TrendingUp, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, TrendingUp } from 'lucide-react';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { RarityBadge } from '../../components/ui/RarityBadge';
-import { CategoryBadge } from '../../components/ui/CategoryBadge';
+import { useTranslation } from '../../i18n/useTranslation';
+import { getGearBonusSlotCount } from './gearBonuses';
 
 export function ItemDetail() {
   const { lang, id } = useParams();
+  const { t } = useTranslation();
   const [item, setItem] = useState(null);
   const [allItems, setAllItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -58,6 +60,8 @@ export function ItemDetail() {
   if (loading) return <div className="p-8 text-center text-slate-400">Loading item details...</div>;
   if (!item) return <div className="p-8 text-center text-rose-400">Item #{id} not found.</div>;
 
+  const bonusSlots = getGearBonusSlotCount(item);
+
   return (
     <div className="max-w-4xl mx-auto space-y-8 py-4">
       
@@ -72,7 +76,7 @@ export function ItemDetail() {
       <div className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
-            <SpriteFrame spriteId={item.imageSpriteId} alt={item.name} size="xl" />
+            <SpriteFrame spriteId={item.imageSpriteId} fallbackSpriteId={item.logoSpriteId} alt={item.name} size="xl" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="break-words text-xl font-extrabold text-slate-100 sm:text-3xl">{item.name}</h1>
@@ -134,6 +138,14 @@ export function ItemDetail() {
             <div className="text-lg font-bold text-amber-400 mt-1">{item.fairPrice?.toLocaleString() || 0}</div>
           </div>
         </div>
+
+        {bonusSlots > 0 && (
+          <div className="space-y-2 rounded-lg border border-slate-800 bg-slate-950 p-3 text-sm text-slate-300">
+            <h2 className="font-semibold text-amber-400">{t('pages.itemCatalog.bonusSlots')} · {bonusSlots}</h2>
+            <p>{t('pages.itemCatalog.bonusRollsDescription')}</p>
+            {bonusSlots === 2 && <p>{t('pages.itemCatalog.legendaryBonusCap')}</p>}
+          </div>
+        )}
 
         {/* Third-Party Market Adapter Section */}
         <div className="rounded-xl border border-amber-900/50 bg-amber-950/20 p-5 space-y-3">

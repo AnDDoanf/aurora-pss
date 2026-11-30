@@ -1,22 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Backpack, Search, Trash2, UserPlus } from 'lucide-react';
+import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useTranslation } from '../../i18n/useTranslation';
 import { TRAINING_STATS, clampTrainingAllocation, getTrainingCapacity } from '../training/trainingCalculations';
 import { InventoryCard } from './InventoryCard';
 import { InventoryEditor } from './InventoryEditor';
+import { isCrewEquipment } from '../items/gearBonuses';
 import {
   calculateInventoryStats,
   createInventoryEntry,
   getCrewEquipmentSlots,
+  getGearBonusRolls,
   loadInventory,
   normalizeInventoryEntry,
   saveInventory
 } from './inventoryUtils';
 
-const formatNumber = (value) => new Intl.NumberFormat(undefined, {
-  maximumFractionDigits: 1
-}).format(Number(value) || 0);
+const numberFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 });
+const formatNumber = (value) => numberFormatter.format(Number(value) || 0);
 
 export function InventoryPage() {
   const { t } = useTranslation();
@@ -38,9 +40,7 @@ export function InventoryPage() {
     ]).then(([crewData, itemData]) => {
       if (cancelled) return;
       setCrews(crewData);
-      setItems(itemData.filter((item) => (
-        item.itemType === 'Equipment' && item.itemSubType !== 'Module'
-      )));
+      setItems(itemData.filter(isCrewEquipment));
       const crewById = new Map(crewData.map((crew) => [String(crew.id), crew]));
       setEntries((current) => current
         .filter((entry) => crewById.has(String(entry.crewId)))
@@ -128,8 +128,11 @@ export function InventoryPage() {
     duplicate.crisprCount = source.crisprCount;
     duplicate.training = { ...source.training };
     duplicate.equipment = { ...source.equipment };
+    duplicate.gearBonusOverrides = { ...source.gearBonusOverrides };
     duplicate.secondaryStats = Object.fromEntries(
-      Object.entries(source.secondaryStats || {}).map(([slot, bonus]) => [slot, { ...bonus }])
+      Object.keys(source.secondaryStats || {}).map((slot) => [
+        slot, getGearBonusRolls(source, slot, 2).map((bonus) => bonus && { ...bonus })
+      ])
     );
     setEntries((current) => [...current, duplicate]);
   };
@@ -241,8 +244,10 @@ export function InventoryPage() {
           <p className="mt-1 text-xs text-slate-500">{t('pages.inventory.emptyHint')}</p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {entries.map((entry, index) => {
+        <InfiniteGallery
+          items={entries}
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          renderItem={(entry, index) => {
             const crew = crewById.get(String(entry.crewId));
             if (!crew) return null;
             const capacity = getTrainingCapacity(crew, entry.crisprCount);
@@ -265,8 +270,8 @@ export function InventoryPage() {
                 onRemove={() => removeCrew(entry.instanceId)}
               />
             );
-          })}
-        </div>
+          }}
+        />
       )}
 
       <InventoryEditor

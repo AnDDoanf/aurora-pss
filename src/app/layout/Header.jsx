@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Globe, Menu, Moon, Sun, Search, ChevronDown, Users, LayoutGrid, Rocket, Package, Cpu, Award, Dumbbell, BarChart3, Target, Grid3X3, GitMerge } from 'lucide-react';
+import { Globe, Menu, Moon, Sun, Search, ChevronDown } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { DirectSearchInput } from '../../features/search/DirectSearchInput';
 import { publicUrl } from '../../utils/publicUrl';
 import { LANGUAGES, replaceLanguageInPath } from '../../i18n/languages';
+import { getCatalogNavItems, getGuideNavItems, getToolNavItems } from './navItems';
 
 export function Header({ onOpenSearch, onToggleMobileNav, theme, onToggleTheme }) {
   const { t, lang } = useTranslation();
@@ -13,68 +14,20 @@ export function Header({ onOpenSearch, onToggleMobileNav, theme, onToggleTheme }
 
   const [isCatalogOpen, setIsCatalogOpen] = useState(false);
   const [isToolsOpen, setIsToolsOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const guideButton = useRef(null);
 
   const changeLanguage = (nextLang) => {
     const newPath = replaceLanguageInPath(location.pathname, nextLang);
     navigate(newPath + location.search + location.hash);
   };
 
-  const catalogItems = [
-    { label: t('nav.crew'), path: `/${lang}/library/crew`, icon: Users, desc: t('layout.crewDesc') },
-    { label: t('nav.rooms'), path: `/${lang}/library/rooms`, icon: LayoutGrid, desc: t('layout.roomDesc') },
-    { label: t('nav.ships'), path: `/${lang}/library/ships`, icon: Rocket, desc: t('layout.shipDesc') },
-    { label: t('nav.items'), path: `/${lang}/library/items`, icon: Package, desc: t('layout.itemDesc') },
-    { label: t('layout.craftsMissiles'), path: `/${lang}/library/crafts`, icon: Rocket, desc: t('layout.craftDesc') },
-    { label: t('layout.researchTree'), path: `/${lang}/library/research`, icon: Cpu, desc: t('layout.researchDesc') },
-    { label: t('layout.collectionsSkins'), path: `/${lang}/library/collections`, icon: Award, desc: t('layout.collectionDesc') }
-  ];
-  const toolItems = [
-    {
-      label: t('layout.prestige'),
-      path: `/${lang}/tools/prestige`,
-      icon: GitMerge,
-      desc: t('layout.prestigeDesc')
-    },
-    {
-      label: t('nav.shipBuilder'),
-      path: `/${lang}/tools/ship-builder`,
-      icon: Grid3X3,
-      desc: t('layout.shipBuilderDesc')
-    },
-    {
-      label: t('nav.capacity'),
-      path: `/${lang}/tools/capacity`,
-      icon: BarChart3,
-      desc: t('layout.capacityDesc')
-    },
-    {
-      label: t('layout.training'),
-      path: `/${lang}/tools/training`,
-      icon: Dumbbell,
-      desc: t('layout.trainingDesc')
-    },
-    {
-      label: t('layout.targeting'),
-      path: `/${lang}/tools/targeting`,
-      icon: Target,
-      desc: t('layout.targetingDesc')
-    },
-    {
-      label: t('layout.fleetIntelligence'),
-      path: `/${lang}/tools/fleet`,
-      icon: Users,
-      desc: t('layout.fleetIntelligenceDesc')
-    },
-    {
-      label: t('layout.playerIntelligence'),
-      path: `/${lang}/tools/player`,
-      icon: Target,
-      desc: t('layout.playerIntelligenceDesc')
-    }
-  ];
+  const catalogItems = getCatalogNavItems(lang, t);
+  const toolItems = getToolNavItems(lang, t);
 
   const isLibraryActive = location.pathname.includes('/library/');
   const isToolsActive = location.pathname.includes('/tools/');
+  const isGuideActive = location.pathname.split('/')[2] === 'guide';
 
   return (
     <header className="sticky top-0 z-40 w-full bg-slate-950/90 backdrop-blur-md text-slate-100 shadow-sm transition-colors">
@@ -82,14 +35,6 @@ export function Header({ onOpenSearch, onToggleMobileNav, theme, onToggleTheme }
         
         {/* Brand Logo */}
         <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-3">
-          <button 
-            onClick={onToggleMobileNav}
-            className="shrink-0 p-2 text-slate-400 hover:text-white lg:hidden"
-            aria-label={t('layout.openMenu')}
-          >
-            <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
-          </button>
-          
           <Link to={`/${lang}`} className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <img src={publicUrl('/logo.png')} alt="PSS Library Logo" className="h-7 w-auto shrink-0 object-contain sm:h-8" />
             <span className="hidden whitespace-nowrap text-sm font-black uppercase leading-none tracking-wide text-slate-100 min-[360px]:inline sm:text-lg sm:tracking-wider">
@@ -101,16 +46,56 @@ export function Header({ onOpenSearch, onToggleMobileNav, theme, onToggleTheme }
         {/* Desktop Navigation */}
         <nav className="hidden lg:flex items-center space-x-1.5 text-xs font-semibold">
           
-          <Link
-            to={`/${lang}/guide`}
-            className={`px-3 py-2 rounded-lg transition-all ${
-              location.pathname.includes('/guide')
-                ? 'bg-indigo-600 text-white font-bold shadow-sm' 
-                : 'text-slate-300 hover:text-indigo-400 hover:bg-slate-900/60'
-            }`}
+          <div
+            className="relative"
+            onMouseEnter={() => setIsGuideOpen(true)}
+            onMouseLeave={(event) => {
+              if (!event.currentTarget.querySelector(':focus-visible')) setIsGuideOpen(false);
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setIsGuideOpen(false);
+            }}
+            onKeyDown={(event) => {
+              if (!isGuideOpen || event.key !== 'Escape') return;
+              setIsGuideOpen(false);
+              guideButton.current.focus();
+            }}
           >
-            {t('nav.guide')}
-          </Link>
+            <button
+              ref={guideButton}
+              type="button"
+              onClick={(event) => setIsGuideOpen((open) => event.detail === 0 ? !open : true)}
+              aria-expanded={isGuideOpen}
+              aria-controls="desktop-guide-links"
+              className={`flex items-center gap-1 rounded-lg px-3 py-2 transition-all ${isGuideActive || isGuideOpen
+                ? 'bg-indigo-600 font-bold text-white shadow-sm'
+                : 'text-slate-300 hover:bg-slate-900/60 hover:text-indigo-400'}`}
+            >
+              {t('nav.guide')}
+              <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${isGuideOpen ? 'rotate-180' : ''}`} />
+            </button>
+            <div id="desktop-guide-links" hidden={!isGuideOpen} className="absolute left-0 top-full z-50 w-48 pt-1">
+              <div className="nav-dropdown-enter space-y-1 rounded-lg border border-slate-800/40 bg-slate-950 p-2 shadow-2xl">
+                {getGuideNavItems(lang, t).map(({ label, path, icon: Icon }) => {
+                  const isActive = location.pathname === path || location.pathname.startsWith(`${path}/`);
+                  return (
+                    <Link
+                      key={path}
+                      to={path}
+                      onClick={() => setIsGuideOpen(false)}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={`dropdown-item flex items-center gap-2 rounded-lg p-2.5 ${isActive
+                        ? 'bg-indigo-600 font-bold text-white'
+                        : 'text-slate-300 hover:bg-indigo-600 hover:text-white'}`}
+                    >
+                      <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                      {label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
 
           {/* Hover Catalogs Dropdown */}
           <div 
@@ -132,7 +117,7 @@ export function Header({ onOpenSearch, onToggleMobileNav, theme, onToggleTheme }
             {/* Dropdown Menu */}
             {isCatalogOpen && (
               <div className="absolute left-0 top-full pt-1 w-80 z-50">
-                <div className="rounded-lg bg-slate-950 p-2 shadow-2xl grid grid-cols-1 gap-1 border border-slate-800/40">
+                <div className="nav-dropdown-enter rounded-lg bg-slate-950 p-2 shadow-2xl grid grid-cols-1 gap-1 border border-slate-800/40">
                   {catalogItems.map(item => {
                     const Icon = item.icon;
                     const isActive = location.pathname.startsWith(item.path);
@@ -196,7 +181,7 @@ export function Header({ onOpenSearch, onToggleMobileNav, theme, onToggleTheme }
 
             {isToolsOpen && (
               <div className="absolute right-0 top-full z-50 w-72 pt-1">
-                <div role="menu" className="grid grid-cols-1 gap-1 rounded-lg border border-slate-800/40 bg-slate-950 p-2 shadow-2xl">
+                <div role="menu" className="nav-dropdown-enter grid grid-cols-1 gap-1 rounded-lg border border-slate-800/40 bg-slate-950 p-2 shadow-2xl">
                   {toolItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = location.pathname.startsWith(item.path);
@@ -258,6 +243,15 @@ export function Header({ onOpenSearch, onToggleMobileNav, theme, onToggleTheme }
             aria-label={t('layout.toggleTheme')}
           >
             {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-slate-300" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleMobileNav}
+            className="shrink-0 p-2 text-slate-400 hover:text-white lg:hidden"
+            aria-label={t('layout.openMenu')}
+          >
+            <Menu className="h-5 w-5 sm:h-6 sm:w-6" />
           </button>
         </div>
 

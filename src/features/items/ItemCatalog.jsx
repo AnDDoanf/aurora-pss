@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../i18n/useTranslation';
 import { EntityCard } from '../../components/ui/EntityCard';
@@ -7,6 +8,14 @@ import { FilterDrawer } from '../../components/ui/FilterDrawer';
 import { CompareTray } from '../../components/ui/CompareTray';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { RarityBadge } from '../../components/ui/RarityBadge';
+import { getGearBonusSlotCount, isCrewEquipment } from './gearBonuses';
+
+const itemTabs = ['equipment', 'otherItems'];
+
+const getItemCategory = (item) => {
+  if (item.itemSubType && item.itemSubType !== 'None') return item.itemSubType;
+  return item.itemType || 'None';
+};
 
 export function ItemCatalog() {
   const { lang } = useParams();
@@ -16,6 +25,8 @@ export function ItemCatalog() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [itemTab, setItemTab] = useState('equipment');
+  const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedRarity, setSelectedRarity] = useState('All');
   const [viewMode, setViewMode] = useState('grid');
   const [sortColumn, setSortColumn] = useState('name');
@@ -87,21 +98,31 @@ export function ItemCatalog() {
       itemSubType: rootLevel.itemSubType,
       rarity: topLevel.rarity,
       imageSpriteId: topLevel.imageSpriteId,
+      logoSpriteId: topLevel.logoSpriteId,
       rank: topLevel.rank,
       enhancementType: topLevel.enhancementType,
       enhancementValue: topLevel.enhancementValue,
+      bonusSlots: getGearBonusSlotCount(topLevel),
       fairPrice: topLevel.fairPrice,
       isAndroidGroup: g.isAndroidGroup,
       levels: g.levels
     };
   });
 
-  const filteredItems = groupedItems.filter(item => {
+  const tabItems = groupedItems.filter(item => isCrewEquipment(item) === (itemTab === 'equipment'));
+  const categories = [...new Set(tabItems.map(getItemCategory))].map(value => ({
+    value,
+    label: itemTab === 'equipment'
+      ? t(`pages.inventory.slots.${value.slice('Equipment'.length).toLowerCase()}`)
+      : value.replace(/([a-z\d])([A-Z])/g, '$1 $2')
+  })).sort((a, b) => a.label.localeCompare(b.label, lang));
+
+  const filteredItems = tabItems.filter(item => {
     const matchesSearch = !search.trim() || 
       item.name.toLowerCase().includes(search.toLowerCase()) || 
       item.levels.some(l => String(l.id).includes(search) || l.name.toLowerCase().includes(search.toLowerCase()));
     const matchesRarity = selectedRarity === 'All' || item.rarity === selectedRarity;
-    return matchesSearch && matchesRarity;
+    return matchesSearch && matchesRarity && (!selectedCategory || getItemCategory(item) === selectedCategory);
   });
 
   const sortedItems = [...filteredItems].sort((a, b) => {
@@ -119,7 +140,7 @@ export function ItemCatalog() {
       header: 'Item Name',
       cell: (item) => (
         <div className="flex items-center space-x-3">
-          <SpriteFrame spriteId={item.imageSpriteId} alt={item.name} size="sm" />
+          <SpriteFrame spriteId={item.imageSpriteId} fallbackSpriteId={item.logoSpriteId} alt={item.name} size="sm" />
           <div>
             <div className="font-bold text-slate-100">{item.name}</div>
             <div className="text-[10px] text-slate-400">
@@ -131,7 +152,12 @@ export function ItemCatalog() {
     },
     { key: 'rarity', header: 'Rarity', cell: (item) => <RarityBadge rarity={item.rarity} /> },
     { key: 'itemType', header: 'Type / SubType', cell: (item) => `${item.itemType || 'Item'} (${item.itemSubType || 'Default'})` },
-    { key: 'enhancementValue', header: 'Enhancement', cell: (item) => item.enhancementType ? `${item.enhancementType}: +${item.enhancementValue}` : 'None' },
+    { key: 'enhancementValue', header: 'Enhancement', cell: (item) => (
+      <div>
+        {item.enhancementType && item.enhancementType !== 'None' ? `${item.enhancementType}: +${item.enhancementValue}` : 'None'}
+        {item.bonusSlots > 0 && <div className="text-xs font-semibold text-amber-400">{t('pages.itemCatalog.bonusSlots')} · {item.bonusSlots}</div>}
+      </div>
+    ) },
     { key: 'fairPrice', header: 'Fair Price', cell: (item) => <span className="font-mono text-amber-400">{item.fairPrice?.toLocaleString() || 0}</span> }
   ];
 
@@ -146,39 +172,77 @@ export function ItemCatalog() {
         </div>
       </div>
 
+      <div role="group" aria-label={t('pages.itemCatalog.itemTabs')} className="flex flex-wrap gap-2">
+        {itemTabs.map(tab => (
+          <button
+            key={tab}
+            type="button"
+            aria-pressed={itemTab === tab}
+            onClick={() => {
+              if (itemTab === tab) return;
+              setItemTab(tab);
+              setSelectedCategory('');
+              setSelectedRarity('All');
+            }}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${itemTab === tab
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}`}
+          >
+            {t(`pages.itemCatalog.${tab}`)}
+          </button>
+        ))}
+      </div>
+
       <FilterDrawer
         searchQuery={search}
         onSearchChange={setSearch}
         selectedRarity={selectedRarity}
         onRarityChange={setSelectedRarity}
+        rarities={[...new Set(tabItems.map(({ rarity }) => rarity).filter(Boolean))].sort()}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
-        onReset={() => { setSearch(''); setSelectedRarity('All'); }}
+        onReset={() => { setSearch(''); setSelectedRarity('All'); setSelectedCategory(''); }}
         totalResults={sortedItems.length}
-      />
+      >
+        <select
+          aria-label={t('common.category')}
+          value={selectedCategory}
+          onChange={(event) => setSelectedCategory(event.target.value)}
+          className="min-w-0 max-w-full flex-1 rounded-lg bg-slate-950 px-3 py-2 text-xs font-medium text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:flex-none"
+        >
+          <option value="">{t('pages.itemCatalog.allCategories')}</option>
+          {categories.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </FilterDrawer>
 
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {sortedItems.map(item => (
+        <InfiniteGallery
+          key={JSON.stringify([itemTab, selectedCategory, search, selectedRarity, sortColumn, sortDirection])}
+          items={sortedItems}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+          renderItem={(item) => (
             <EntityCard
               key={item.id}
               id={item.id}
               name={item.name}
-              subtitle={item.isAndroidGroup ? `${item.levels.length} Grades Available` : (item.itemType || 'Equipment')}
+              subtitle={item.isAndroidGroup
+                ? `${item.levels.length} Grades Available`
+                : item.bonusSlots > 0 ? `${t('pages.itemCatalog.bonusSlots')} · ${item.bonusSlots}` : (item.itemType || 'Equipment')}
               rarity={item.rarity}
               category={item.itemSubType}
               spriteId={item.imageSpriteId}
+              fallbackSpriteId={item.logoSpriteId}
               targetPath={`/${lang}/library/items/${item.id}`}
               isCompared={comparedIds.includes(item.id)}
               onToggleCompare={toggleCompare}
               stats={[
                 { label: 'Rank', value: item.rank || 0 },
-                { label: 'Enhance', value: item.enhancementType ? `+${item.enhancementValue}` : '-' },
+                { label: 'Enhance', value: item.enhancementType && item.enhancementType !== 'None' ? `+${item.enhancementValue}` : '-' },
                 { label: 'Fair Price', value: item.fairPrice?.toLocaleString() || 0 }
               ]}
             />
-          ))}
-        </div>
+          )}
+        />
       ) : (
         <DataTable
           columns={columns}

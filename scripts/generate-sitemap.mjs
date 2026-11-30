@@ -16,6 +16,10 @@ const languages = ['en', 'vi', 'ru', 'jp', 'it', 'ko', 'cn', 'es'];
 const staticRoutes = [
   '',
   '/guide',
+  '/guide/crews',
+  '/guide/rooms',
+  '/guide/strategies',
+  '/guide/ais',
   '/library/crew',
   '/library/rooms',
   '/library/ships',

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useParams, Link, useLocation } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Search, ArrowRight, ArrowLeft, SlidersHorizontal, Clock, ChevronDown, X } from 'lucide-react';
@@ -72,24 +72,22 @@ const renderLevelBadge = (level, lang) => {
 };
 
 export default function Guide() {
-  const { lang = 'en' } = useParams();
+  const { lang = 'en', '*': guidePath = '' } = useParams();
   const { t } = useTranslation();
-  const location = useLocation();
 
   const guide = guides[lang] || guides.en;
-  const pathParts = location.pathname.split('/').filter(Boolean);
-  const lastPart = pathParts[pathParts.length - 1];
-
-  const isGuideRoot = !lastPart || lastPart === 'guide';
+  const [group, sectionId] = guidePath.split('/').filter(Boolean);
 
   const [recentReads, setRecentReads] = useState(() => getRecentReads());
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
-  // Find explicit section by URL id
-  let matchedSection = guide.sections.find(s => s.id === lastPart);
+  const groupSections = guide.sections.filter((section) => section.group.toLowerCase() === group);
+  let matchedSection = groupSections.find((section) => section.id === sectionId)
+    ?? groupSections[0]
+    ?? guide.sections.find((section) => section.id === (sectionId || group));
 
   // If user is accessing /guide root without doc ID, auto-resolve to latest read or very first doc
-  if (isGuideRoot || !matchedSection) {
+  if (!matchedSection) {
     const latestRead = recentReads.find(item => item.lang === lang) || recentReads[0];
     if (latestRead) {
       const foundInCurrentGuide = guide.sections.find(s => s.id === latestRead.id);
@@ -227,7 +225,7 @@ export default function Guide() {
       <div className="flex flex-col lg:flex-row gap-8 items-start relative">
         
         {/* Left Sticky Topic Navigation Sidebar */}
-        <GuideSidebar lang={lang} />
+        <GuideSidebar lang={lang} activeSection={currentSection} />
 
         {/* Main Content Area */}
         <div className="flex-1 min-w-0 w-full space-y-8">

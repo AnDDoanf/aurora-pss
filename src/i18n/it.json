@@ -13,7 +13,7 @@
     "missions": "Missioni",
     "galaxy": "Galassia",
     "compare": "Confronta",
-    "inventory": "Inventario",
+    "inventory": "Equipaggiamento",
     "tools": "Strumenti",
     "shipBuilder": "Costruttore di navi",
     "capacity": "Stimolare",
@@ -186,7 +186,7 @@
       "remove": "Rimuovi dal confronto"
     },
     "inventory": {
-      "title": "Inventario dell'equipaggio",
+      "title": "Equipaggiamento",
       "description": "Crea un elenco persistente con equipaggio duplicato, punti di allenamento individuali, equipaggiamento compatibile e statistiche combinate.",
       "loading": "Caricamento equipaggio e attrezzature...",
       "addCrew": "Aggiungi equipaggio",
@@ -629,6 +629,7 @@
     }
   },
   "common": {
+    "loadMore": "Carica altro",
     "loading": "Caricamento dati catalogo...",
     "error": "Errore durante il caricamento dei dati",
     "retry": "Riprova",

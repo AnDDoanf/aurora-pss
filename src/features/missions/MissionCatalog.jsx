@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../i18n/useTranslation';
 import { EntityCard } from '../../components/ui/EntityCard';
@@ -84,8 +85,11 @@ export function MissionCatalog() {
       />
 
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {sortedMissions.map(m => (
+        <InfiniteGallery
+          key={JSON.stringify([search, sortColumn, sortDirection])}
+          items={sortedMissions}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+          renderItem={(m) => (
             <EntityCard
               key={m.MissionDesignId}
               id={m.MissionDesignId}
@@ -98,8 +102,8 @@ export function MissionCatalog() {
                 { label: 'Type', value: m.MissionType || 'Campaign' }
               ]}
             />
-          ))}
-        </div>
+          )}
+        />
       ) : (
         <DataTable
           columns={columns}

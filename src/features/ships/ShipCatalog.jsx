@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../i18n/useTranslation';
 import { EntityCard } from '../../components/ui/EntityCard';
@@ -152,8 +153,11 @@ export function ShipCatalog() {
       />
 
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {sortedGroups.map(s => (
+        <InfiniteGallery
+          key={JSON.stringify([search, sortColumn, sortDirection])}
+          items={sortedGroups}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          renderItem={(s) => (
             <EntityCard
               key={s.id}
               id={s.id}
@@ -170,8 +174,8 @@ export function ShipCatalog() {
                 { label: 'Grid Size', value: `${s.columns}×${s.rows}` }
               ]}
             />
-          ))}
-        </div>
+          )}
+        />
       ) : (
         <DataTable
           columns={columns}

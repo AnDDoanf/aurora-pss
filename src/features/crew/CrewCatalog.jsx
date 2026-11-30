@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -353,8 +354,11 @@ export function CrewCatalog() {
 
       {/* Grid or Table Display */}
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {sortedCrew.map(c => (
+        <InfiniteGallery
+          key={JSON.stringify([search, selectedRarity, sortColumn, sortDirection])}
+          items={sortedCrew}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+          renderItem={(c) => (
             <EntityCard
               key={c.id}
               id={c.id}
@@ -377,8 +381,8 @@ export function CrewCatalog() {
                 { label: 'WPN', value: `${c.weapon} → ${c.finalWeapon}` }
               ]}
             />
-          ))}
-        </div>
+          )}
+        />
       ) : (
         <DataTable
           columns={columns}

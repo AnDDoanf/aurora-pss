@@ -3,6 +3,8 @@ import { CopyPlus, Sparkles, Trash2 } from 'lucide-react';
 import { RarityBadge } from '../../components/ui/RarityBadge';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { getCrewHeadSpriteId } from '../../utils/crewSprites';
+import { getGearBonusSlotCount } from '../items/gearBonuses';
+import { getGearBonusRolls } from './inventoryUtils';
 
 const ABILITY_SPRITES = {
   DeductReload: 2703,
@@ -49,12 +51,13 @@ export function InventoryCard({
 
   const renderEquipmentSlot = (slot) => {
     const selectedItem = itemById.get(String(entry.equipment?.[slot.key] || ''));
-    const secondary = entry.secondaryStats?.[slot.key];
+    const rolls = getGearBonusRolls(entry, slot.key, getGearBonusSlotCount(selectedItem))
+      .filter((bonus) => bonus?.statKey && Number(bonus.value) > 0);
     return (
       <div
         key={slot.key}
         title={selectedItem
-          ? `${selectedItem.name}${secondary?.statKey && secondary?.value ? ` · ${secondary.statKey.toUpperCase()} +${secondary.value}` : ''}`
+          ? [selectedItem.name, ...rolls.map(({ statKey, value }) => `${statKey.toUpperCase()} +${formatNumber(value)}`)].join(' · ')
           : t(`pages.inventory.slots.${slot.key}`)}
         className={`relative flex h-11 w-11 items-center justify-center rounded-md border ${
           selectedItem
@@ -65,6 +68,7 @@ export function InventoryCard({
         {selectedItem ? (
           <SpriteFrame
             spriteId={selectedItem.imageSpriteId}
+            fallbackSpriteId={selectedItem.logoSpriteId}
             alt={selectedItem.name}
             size="sm"
             borderless
@@ -74,10 +78,14 @@ export function InventoryCard({
             {t(`pages.inventory.slotAbbreviations.${slot.key}`)}
           </span>
         )}
-        {secondary?.statKey && Number(secondary.value) > 0 && (
-          <span className="absolute -right-1 -top-1 rounded bg-amber-500 px-1 font-mono text-[7px] font-black text-slate-950">
-            +{formatNumber(secondary.value)}
-          </span>
+        {rolls.length > 0 && (
+          <div className="absolute -right-1 -top-1 flex flex-col items-end gap-0.5">
+            {rolls.map(({ value }, index) => (
+              <span key={index} className="rounded bg-amber-500 px-1 font-mono text-[7px] font-black text-slate-950">
+                +{formatNumber(value)}
+              </span>
+            ))}
+          </div>
         )}
       </div>
     );
@@ -137,50 +145,6 @@ export function InventoryCard({
         </div>
       </div>
 
-      <div className="hidden border-t border-slate-800 p-3">
-        <div className="flex min-h-10 flex-wrap gap-1.5">
-          {slots.length === 0 ? (
-            <div className="w-full rounded-md border border-dashed border-slate-700 px-2 py-2 text-center text-[9px] text-slate-500">
-              {t('pages.inventory.noSlots')}
-            </div>
-          ) : slots.map((slot) => {
-            const selectedItem = itemById.get(String(entry.equipment?.[slot.key] || ''));
-            const secondary = entry.secondaryStats?.[slot.key];
-            return (
-              <div
-                key={slot.key}
-                title={selectedItem
-                  ? `${selectedItem.name}${secondary?.statKey && secondary?.value ? ` · ${secondary.statKey.toUpperCase()} +${secondary.value}` : ''}`
-                  : t(`pages.inventory.slots.${slot.key}`)}
-                className={`relative flex h-10 w-10 items-center justify-center rounded-md border ${
-                  selectedItem
-                    ? 'border-indigo-500/30 bg-indigo-500/10'
-                    : 'border-dashed border-slate-700 bg-slate-950/50'
-                }`}
-              >
-                {selectedItem ? (
-                  <SpriteFrame
-                    spriteId={selectedItem.imageSpriteId}
-                    alt={selectedItem.name}
-                    size="xs"
-                    borderless
-                    className="h-full w-full"
-                  />
-                ) : (
-                  <span className="text-[8px] font-black uppercase text-slate-600">
-                    {t(`pages.inventory.slotAbbreviations.${slot.key}`)}
-                  </span>
-                )}
-                {secondary?.statKey && Number(secondary.value) > 0 && (
-                  <span className="absolute -right-1 -top-1 rounded bg-amber-500 px-1 font-mono text-[7px] font-black text-slate-950">
-                    +{formatNumber(secondary.value)}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
 
       <footer className="flex items-center gap-2 border-t border-slate-800 px-3 py-3">
         <div className="min-w-0 flex-1">

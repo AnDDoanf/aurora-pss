@@ -5,6 +5,7 @@ import {
   clampTrainingAllocation,
   getTrainingCapacity
 } from '../training/trainingCalculations.js';
+import { getGearBonusSlotCount } from '../items/gearBonuses.js';
 
 export const INVENTORY_STORAGE_KEY = 'pss_crew_inventory_v1';
 
@@ -45,6 +46,7 @@ export function createInventoryEntry(crewId) {
     crisprCount: 0,
     training: { ...EMPTY_TRAINING },
     equipment: {},
+    gearBonusOverrides: {},
     secondaryStats: {}
   };
 }
@@ -65,20 +67,19 @@ export function normalizeInventoryEntry(entry, crew) {
       .filter(([slot, itemId]) => allowedSlots.has(slot) && itemId)
       .map(([slot, itemId]) => [slot, String(itemId)])
   );
+  const gearBonusOverrides = Object.fromEntries(
+    Object.entries(entry?.gearBonusOverrides || {}).filter(([slot, value]) => (
+      equipment[slot] && Number.isFinite(value) && value >= 0
+    ))
+  );
   const validTrainingStats = new Set(TRAINING_STATS.map(({ key }) => key));
   const secondaryStats = Object.fromEntries(
-    Object.entries(entry?.secondaryStats || {})
-      .filter(([slot, bonus]) => (
-        allowedSlots.has(slot)
-        && equipment[slot]
-        && validTrainingStats.has(bonus?.statKey)
-        && Number.isFinite(Number(bonus?.value))
-        && Number(bonus.value) > 0
-      ))
-      .map(([slot, bonus]) => [slot, {
-        statKey: bonus.statKey,
-        value: Math.min(Math.max(Number(bonus.value), 0), 999)
-      }])
+    Object.keys(equipment).map((slot) => [slot, getGearBonusRolls(entry, slot, 2).map((bonus) => {
+      const value = Number(bonus?.value);
+      return validTrainingStats.has(bonus?.statKey) && Number.isFinite(value) && value > 0
+        ? { statKey: bonus.statKey, value: Math.min(value, 999) }
+        : null;
+    })]).filter(([, bonuses]) => bonuses.some(Boolean))
   );
 
   return {
@@ -88,8 +89,20 @@ export function normalizeInventoryEntry(entry, crew) {
     crisprCount,
     training,
     equipment,
+    gearBonusOverrides,
     secondaryStats
   };
+}
+
+export function hasDecimalGearBonus(item) {
+  return item?.enhancementType === 'Hp' || item?.enhancementType === 'Stamina';
+}
+
+export function getGearBonusRolls(entry, slot, limit) {
+  const saved = entry?.secondaryStats?.[slot];
+  // Older loadouts store one bonus object per slot.
+  const bonuses = Array.isArray(saved) ? saved : (saved ? [saved] : []);
+  return bonuses.slice(0, limit);
 }
 
 export function calculateInventoryStats(crew, entry, itemById) {
@@ -101,7 +114,10 @@ export function calculateInventoryStats(crew, entry, itemById) {
     if (!item) continue;
 
     if (item.enhancementType && item.enhancementType !== 'None') {
-      const value = Number(item.enhancementValue) || 0;
+      const override = hasDecimalGearBonus(item) ? entry.gearBonusOverrides?.[slot] : undefined;
+      const value = (Number.isFinite(override) && override >= 0)
+        ? override
+        : (Number(item.enhancementValue) || 0);
       const stat = INVENTORY_STATS.find(({ enhancementType }) => enhancementType === item.enhancementType);
       if (stat) {
         bonuses[stat.key] = (bonuses[stat.key] || 0) + value;
@@ -110,11 +126,10 @@ export function calculateInventoryStats(crew, entry, itemById) {
       }
     }
 
-    if (String(item.rarity).toLowerCase() === 'hero') {
-      const secondary = entry?.secondaryStats?.[slot];
-      const secondaryValue = Number(secondary?.value) || 0;
-      if (secondary?.statKey && secondaryValue > 0) {
-        bonuses[secondary.statKey] = (bonuses[secondary.statKey] || 0) + secondaryValue;
+    for (const bonus of getGearBonusRolls(entry, slot, getGearBonusSlotCount(item))) {
+      const value = Number(bonus?.value);
+      if (bonus?.statKey && Number.isFinite(value) && value > 0) {
+        bonuses[bonus.statKey] = (bonuses[bonus.statKey] || 0) + value;
       }
     }
   }

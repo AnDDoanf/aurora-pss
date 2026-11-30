@@ -13,7 +13,7 @@
     "missions": "임무",
     "galaxy": "갤럭시",
     "compare": "비교",
-    "inventory": "인벤토리",
+    "inventory": "장비 세팅",
     "tools": "도구",
     "shipBuilder": "선박 건조업체",
     "capacity": "자극",
@@ -186,7 +186,7 @@
       "remove": "비교에서 제거"
     },
     "inventory": {
-      "title": "승무원 인벤토리",
+      "title": "장비 세팅",
       "description": "중복된 승무원, 개별 훈련 포인트, 호환 장비 및 결합된 통계로 영구 명단을 구축하세요.",
       "loading": "승무원 및 장비 로딩 중...",
       "addCrew": "승무원 추가",
@@ -629,6 +629,7 @@
     }
   },
   "common": {
+    "loadMore": "더 불러오기",
     "loading": "카탈로그 데이터 로드 중...",
     "error": "데이터 로드 중 오류가 발생했습니다.",
     "retry": "재시도",

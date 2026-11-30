@@ -13,7 +13,7 @@
     "missions": "任务",
     "galaxy": "银河",
     "compare": "比较",
-    "inventory": "库存",
+    "inventory": "装备配置",
     "tools": "工具",
     "shipBuilder": "造船厂",
     "capacity": "刺激",
@@ -186,7 +186,7 @@
       "remove": "从比较中删除"
     },
     "inventory": {
-      "title": "船员库存",
+      "title": "装备配置",
       "description": "建立一个持久的名册，其中包含重复的船员、个人训练点、兼容的设备和综合统计数据。",
       "loading": "正在加载人员和设备...",
       "addCrew": "添加船员",
@@ -629,6 +629,7 @@
     }
   },
   "common": {
+    "loadMore": "加载更多",
     "loading": "正在加载目录数据...",
     "error": "加载数据时出错",
     "retry": "重试",

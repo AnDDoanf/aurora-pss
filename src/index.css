@@ -18,6 +18,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --bg-main: #0c0d21;
   --bg-card: #151736;
   --bg-card-header: #1e204c;
@@ -33,6 +34,10 @@
   --font-family: 'Inter', sans-serif;
   --font-heading: 'Outfit', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+}
+
+html.light {
+  color-scheme: light;
 }
 
 body.light-mode {
@@ -924,13 +929,29 @@ body.light-mode .inventory-editor-backdrop {
 @keyframes mobile-nav-slide-in {
   from {
     opacity: 0;
-    transform: translateX(-1.5rem);
+    transform: translateX(1.5rem);
   }
 
   to {
     opacity: 1;
     transform: translateX(0);
   }
+}
+
+@keyframes nav-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nav-dropdown-enter {
+  animation: nav-dropdown-in 160ms ease-out both;
 }
 
 @keyframes modal-enter {
@@ -962,6 +983,7 @@ body.light-mode .inventory-editor-backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .nav-dropdown-enter,
   .mobile-drawer-backdrop,
   .mobile-drawer-panel,
   .player-history-backdrop,

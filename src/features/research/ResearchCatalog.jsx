@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../i18n/useTranslation';
 import { EntityCard } from '../../components/ui/EntityCard';
@@ -128,8 +129,11 @@ export function ResearchCatalog() {
       />
 
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {sortedResearch.map(r => (
+        <InfiniteGallery
+          key={JSON.stringify([search, sortColumn, sortDirection])}
+          items={sortedResearch}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+          renderItem={(r) => (
             <EntityCard
               key={r.id}
               id={r.id}
@@ -143,8 +147,8 @@ export function ResearchCatalog() {
                 { label: 'Max Duration', value: `${Math.round((r.maxResearchTime || 0) / 60)}m` }
               ]}
             />
-          ))}
-        </div>
+          )}
+        />
       ) : (
         <DataTable
           columns={columns}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useParams } from 'react-router-dom';
 import { Award } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -121,8 +122,11 @@ export function CollectionCatalog() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        {collections.map(col => (
+      <InfiniteGallery
+        items={collections}
+        batchSize={6}
+        className="grid grid-cols-1 xl:grid-cols-2 gap-6"
+        renderItem={(col) => (
           <div key={col.id} className="rounded-xl bg-slate-900/90 p-5 space-y-4 shadow-lg backdrop-blur-sm">
             <div className="flex items-center justify-between border-b border-slate-800/20 pb-3">
               <div className="flex items-center space-x-3">
@@ -203,8 +207,8 @@ export function CollectionCatalog() {
               </div>
             </div>
           </div>
-        ))}
-      </div>
+        )}
+      />
 
       {activeIframeCrewId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-6">

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../../i18n/useTranslation';
-import { Sparkles, Palette } from 'lucide-react';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
+import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 
 export function SkinCatalog() {
   const { t } = useTranslation();
@@ -32,25 +32,26 @@ export function SkinCatalog() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {skins.length > 0 ? (
-          skins.map((skin, idx) => (
-            <div key={skin.SkinId || idx} className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-3">
-              <div className="flex items-center space-x-3">
-                <SpriteFrame spriteId={skin.SpriteId} size="md" />
-                <div>
-                  <div className="font-bold text-slate-100">{skin.SkinName || `Skin #${skin.SkinId}`}</div>
-                  <div className="text-[10px] text-slate-400">ID: {skin.SkinId}</div>
-                </div>
+      <InfiniteGallery
+        items={skins}
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+        renderItem={(skin, idx) => (
+          <div key={skin.SkinId || idx} className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-3">
+            <div className="flex items-center space-x-3">
+              <SpriteFrame spriteId={skin.SpriteId} size="md" />
+              <div>
+                <div className="font-bold text-slate-100">{skin.SkinName || `Skin #${skin.SkinId}`}</div>
+                <div className="text-[10px] text-slate-400">ID: {skin.SkinId}</div>
               </div>
             </div>
-          ))
-        ) : (
+          </div>
+        )}
+        emptyContent={(
           <div className="col-span-full p-8 text-center text-xs text-slate-500 rounded-xl border border-slate-800 bg-slate-900">
             No active cosmetic skins catalog entries found.
           </div>
         )}
-      </div>
+      />
     </div>
   );
 }

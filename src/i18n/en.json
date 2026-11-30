@@ -13,7 +13,7 @@
     "missions": "Missions",
     "galaxy": "Galaxy",
     "compare": "Compare",
-    "inventory": "Inventory",
+    "inventory": "Gear Loadout",
     "tools": "Tools",
     "shipBuilder": "Ship Builder",
     "capacity": "Stimulate",
@@ -128,7 +128,8 @@
       "noPath": "No path returned."
     },
     "guide": {
-      "description": "Original strategy guide content by Kafka (2023) and Aurora (2026), integrated into stable document routes."
+      "description": "Original strategy guide content by Kafka (2023) and Aurora (2026), integrated into stable document routes.",
+      "sections": { "crews": "Crews", "rooms": "Rooms", "strategies": "Strategies", "ais": "AIs" }
     },
     "crewCatalog": {
       "title": "Crew Catalog",
@@ -143,6 +144,13 @@
       "description": "Explore and compare player ship hulls across all factions and upgrade levels."
     },
     "itemCatalog": {
+      "equipment": "Equipment",
+      "otherItems": "Other Items",
+      "itemTabs": "Item groups",
+      "allCategories": "All categories",
+      "bonusSlots": "Rolled bonuses",
+      "bonusRollsDescription": "Bonus types and values vary by item copy. Enter your rolls in Gear Loadout.",
+      "legendaryBonusCap": "The second roll is capped at half the first bonus stat's maximum.",
       "title": "Item & Equipment Reference Catalog",
       "description": "Search items, equipment modules, gear, crafting ingredients, and fair market estimates."
     },
@@ -186,21 +194,21 @@
       "remove": "Remove from comparison"
     },
     "inventory": {
-      "title": "Crew Inventory",
+      "title": "Gear Loadout",
       "description": "Build a persistent roster with duplicate crew, individual training points, compatible equipment, and combined stats.",
       "loading": "Loading crew and equipment...",
       "addCrew": "Add crew",
       "searchCrew": "Search crew by name or ID...",
-      "add": "Add to inventory",
-      "clear": "Clear inventory",
-      "clearConfirm": "Remove every crew from this inventory?",
-      "empty": "Your crew inventory is empty.",
+      "add": "Add to Gear Loadout",
+      "clear": "Clear Gear Loadout",
+      "clearConfirm": "Remove every crew member from Gear Loadout?",
+      "empty": "Gear Loadout is empty.",
       "emptyHint": "Select a crew above or add crew from the catalog.",
       "copyNumber": "Copy {number}",
       "nickname": "Optional nickname",
       "duplicate": "Duplicate this crew",
       "remove": "Remove this crew",
-      "removeConfirm": "Remove {name} from your inventory?",
+      "removeConfirm": "Remove {name} from Gear Loadout?",
       "editCrew": "Edit {name}",
       "closeEditor": "Close crew editor",
       "noAbility": "No special ability",
@@ -217,7 +225,8 @@
       "noSlots": "This crew has no equipment slots.",
       "emptySlot": "Empty slot",
       "noBonus": "No stat bonus",
-      "heroSecondary": "Hero secondary bonus",
+      "gearBonusOverride": "Exact {stat} gear bonus (optional)",
+      "bonusRoll": "Bonus roll {number}",
       "secondaryStat": "Secondary stat",
       "selectSecondaryStat": "Select trainable stat",
       "secondaryValue": "Secondary bonus value",
@@ -629,6 +638,7 @@
     }
   },
   "common": {
+    "loadMore": "Load more",
     "loading": "Loading catalog data...",
     "error": "Error loading data",
     "retry": "Retry",
@@ -667,9 +677,9 @@
     "ids": "IDs: {ids}",
     "clearComparison": "Clear comparison selection",
     "compareNow": "Compare now",
-    "inventorySelected": "{count} crew selected for inventory",
+    "inventorySelected": "{count} crew selected for Gear Loadout",
     "inventorySelectedShort": "Selected",
-    "selectForInventory": "Add to inventory",
-    "addToInventory": "Add to inventory"
+    "selectForInventory": "Add to Gear Loadout",
+    "addToInventory": "Add to Gear Loadout"
   }
 }

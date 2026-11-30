@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useLocation, useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Zap, Shield, Award, Sliders, ExternalLink } from 'lucide-react';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { RarityBadge } from '../../components/ui/RarityBadge';
@@ -107,8 +107,44 @@ function parsePrestigeXml(xml) {
   return results;
 }
 
+function PrestigeCrewLink({ to, crew, crewId, showPlus = false, isResult = false }) {
+  const [thumbnail, setThumbnail] = useState(null);
+  const tooltipSrc = thumbnail && thumbnail.crewId === crewId ? thumbnail.src : null;
+
+  return (
+    <Link
+      to={to}
+      className="group/prestige-crew relative flex min-w-0 items-center gap-2 rounded px-1 py-1 transition-colors hover:bg-slate-800/50"
+    >
+      {showPlus && <span aria-hidden="true" className="text-sm font-bold text-slate-400">+</span>}
+      {crew && (
+        <div
+          className="h-10 w-10 shrink-0"
+          onLoadCapture={(event) => setThumbnail({ crewId, src: event.target.currentSrc })}
+        >
+          <SpriteFrame
+            spriteId={crew.profileSpriteId}
+            fallbackSpriteId={getCrewHeadSpriteId(crew)}
+            size="full"
+            borderless
+          />
+        </div>
+      )}
+      <span className={`min-w-0 break-words text-sm leading-snug transition-colors ${isResult ? 'font-bold text-emerald-400 hover:text-emerald-300' : 'font-medium text-slate-200 hover:text-emerald-400'}`}>
+        {crew?.name || `#${crewId}`}
+      </span>
+      {tooltipSrc && (
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-full left-0 z-40 mb-1 hidden rounded-lg border border-slate-700 bg-slate-950 p-2 shadow-xl group-hover/prestige-crew:block group-focus-visible/prestige-crew:block">
+          <img src={tooltipSrc} alt="" className="h-24 w-24 object-contain [image-rendering:pixelated]" />
+        </div>
+      )}
+    </Link>
+  );
+}
+
 export function CrewDetail() {
   const { lang, id } = useParams();
+  const { search } = useLocation();
   const [crew, setCrew] = useState(null);
   const [allCrew, setAllCrew] = useState([]);
   const [collections, setCollections] = useState([]);
@@ -399,23 +435,9 @@ export function CrewDetail() {
                     const c2 = allCrew.find(c => c.id === recipe.id2);
                     return (
                       <div key={idx} className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg bg-slate-950 px-3 py-2">
-                        <Link 
-                          to={`/${lang}/library/crew/${recipe.id1}${window.location.search}`} 
-                          onClick={(e) => handleCrewLinkClick(e, recipe.id1)}
-                          className="flex min-w-0 items-center gap-2 rounded px-1 py-1 transition-colors hover:bg-slate-800/50"
-                        >
-                          {c1 && <SpriteFrame spriteId={c1.profileSpriteId} fallbackSpriteId={getCrewHeadSpriteId(c1)} alt="" size="sm" borderless className="shrink-0" />}
-                          <span className="min-w-0 break-words text-sm leading-snug font-medium text-slate-200 hover:text-emerald-400 transition-colors">{c1?.name || `#${recipe.id1}`}</span>
-                        </Link>
+                        <PrestigeCrewLink to={`/${lang}/library/crew/${recipe.id1}${search}`} crew={c1} crewId={recipe.id1} />
                         <span className="text-base font-bold text-slate-400">+</span>
-                        <Link 
-                          to={`/${lang}/library/crew/${recipe.id2}${window.location.search}`} 
-                          onClick={(e) => handleCrewLinkClick(e, recipe.id2)}
-                          className="flex min-w-0 items-center gap-2 rounded px-1 py-1 transition-colors hover:bg-slate-800/50"
-                        >
-                          {c2 && <SpriteFrame spriteId={c2.profileSpriteId} fallbackSpriteId={getCrewHeadSpriteId(c2)} alt="" size="sm" borderless className="shrink-0" />}
-                          <span className="min-w-0 break-words text-sm leading-snug font-medium text-slate-200 hover:text-emerald-400 transition-colors">{c2?.name || `#${recipe.id2}`}</span>
-                        </Link>
+                        <PrestigeCrewLink to={`/${lang}/library/crew/${recipe.id2}${search}`} crew={c2} crewId={recipe.id2} />
                       </div>
                     );
                   });
@@ -443,24 +465,9 @@ export function CrewDetail() {
                     const result = allCrew.find(c => c.id === recipe.toId);
                     return (
                       <div key={idx} className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg bg-slate-950 px-3 py-2">
-                        <Link 
-                          to={`/${lang}/library/crew/${partnerId}${window.location.search}`} 
-                          onClick={(e) => handleCrewLinkClick(e, partnerId)}
-                          className="flex min-w-0 items-center gap-2 rounded px-1 py-1 transition-colors hover:bg-slate-800/50"
-                        >
-                          <span className="text-sm font-bold text-slate-400">+</span>
-                          {partner && <SpriteFrame spriteId={partner.profileSpriteId} fallbackSpriteId={getCrewHeadSpriteId(partner)} alt="" size="sm" borderless className="shrink-0" />}
-                          <span className="min-w-0 break-words text-sm leading-snug font-medium text-slate-200 hover:text-emerald-400 transition-colors">{partner?.name || `#${partnerId}`}</span>
-                        </Link>
+                        <PrestigeCrewLink to={`/${lang}/library/crew/${partnerId}${search}`} crew={partner} crewId={partnerId} showPlus />
                         <span className="text-base font-bold text-slate-400">→</span>
-                        <Link 
-                          to={`/${lang}/library/crew/${recipe.toId}${window.location.search}`} 
-                          onClick={(e) => handleCrewLinkClick(e, recipe.toId)}
-                          className="flex min-w-0 items-center gap-2 rounded px-1 py-1 transition-colors hover:bg-slate-800/50"
-                        >
-                          {result && <SpriteFrame spriteId={result.profileSpriteId} fallbackSpriteId={getCrewHeadSpriteId(result)} alt="" size="sm" borderless className="shrink-0" />}
-                          <span className="min-w-0 break-words text-sm leading-snug font-bold text-emerald-400 hover:text-emerald-300 transition-colors">{result?.name || `#${recipe.toId}`}</span>
-                        </Link>
+                        <PrestigeCrewLink to={`/${lang}/library/crew/${recipe.toId}${search}`} crew={result} crewId={recipe.toId} isResult />
                       </div>
                     );
                   });
