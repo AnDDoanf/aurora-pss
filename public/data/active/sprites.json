@@ -285587,6 +285587,24 @@
     "height": 196,
     "spriteKey": "TB_Crew06Profile"
   },
+  "33452": {
+    "spriteId": 33452,
+    "imageFileId": 3604,
+    "x": 3,
+    "y": 2020,
+    "width": 511,
+    "height": 50,
+    "spriteKey": "CharacterCollection_TB"
+  },
+  "33453": {
+    "spriteId": 33453,
+    "imageFileId": 3604,
+    "x": 43,
+    "y": 1946,
+    "width": 18,
+    "height": 18,
+    "spriteKey": "CharacterCollection_TB_icon"
+  },
   "33454": {
     "spriteId": 33454,
     "imageFileId": 10682,

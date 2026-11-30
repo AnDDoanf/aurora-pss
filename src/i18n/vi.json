@@ -51,6 +51,7 @@
     "libraryMenu": "Menu thư viện PSS",
     "referenceLibrary": "Thư viện tra cứu Pixel Starships",
     "snapshot": "Snapshot: {date}",
+    "collectionsRefreshed": "Cập nhật bộ sưu tập ngày {date}",
     "snapshotActive": "Snapshot đang hoạt động",
     "attributionDisclaimer": "Xin đặc biệt cảm ơn SavySoda và Pixel Starships; Solevis, Bril, The worst., Stex Ghost, Xeon và Sokitume của PixyShip; Pixel Prestige; FleetData (fleetdata.dolores2.xyz); PSS Reality; Pixel Perfect Guide; cùng các tác giả hướng dẫn Kafka và King Na. Sản phẩm, hình ảnh, dữ liệu, công cụ hoặc thiết kế của họ được tham khảo hay điều chỉnh tại đây. Mọi quyền vẫn thuộc về các chủ sở hữu tương ứng. Đây là dự án người hâm mộ độc lập, phi thương mại và không liên kết hay được họ bảo trợ."
   },
@@ -248,6 +249,8 @@
       }
     },
     "data": {
+      "fullSnapshotTimestamp": "Thời điểm chuẩn hóa toàn bộ dữ liệu",
+      "collectionsRefreshedAt": "Cập nhật bộ sưu tập",
       "title": "Độ mới dữ liệu và phương pháp",
       "description": "Báo cáo minh bạch về snapshot API chính thức, số lượng thực thể, dữ liệu thô và nguồn bên thứ ba."
     },

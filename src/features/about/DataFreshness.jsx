@@ -43,11 +43,20 @@ export function DataFreshness() {
         ) : meta ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-300">
             <div>
-              <span className="text-slate-500">Normalized Timestamp:</span>
+              <span className="text-slate-500">{t('pages.data.fullSnapshotTimestamp')}</span>
               <div className="font-mono text-emerald-300 font-medium text-sm mt-0.5">
-                {new Date(meta.normalizedAt).toLocaleString()}
+                {new Date(meta.normalizedAt).toLocaleString(lang)}
               </div>
             </div>
+
+            {meta.collectionsRefreshedAt && (
+              <div>
+                <span className="text-slate-500">{t('pages.data.collectionsRefreshedAt')}</span>
+                <div className="mt-0.5 font-mono text-sm font-medium text-emerald-300">
+                  {new Date(meta.collectionsRefreshedAt).toLocaleString(lang)}
+                </div>
+              </div>
+            )}
 
             <div>
               <span className="text-slate-500">Ingestion Mode:</span>

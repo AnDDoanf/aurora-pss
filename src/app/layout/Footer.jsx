@@ -27,9 +27,10 @@ export function Footer() {
             <div className="flex min-w-0 items-center space-x-1 text-center text-slate-400 font-mono">
               <Database className="h-4 w-4 text-indigo-400" />
               <span>
-                {snapshotMeta
-                  ? t('layout.snapshot', { date: new Date(snapshotMeta.normalizedAt).toLocaleDateString(lang) })
-                  : t('layout.snapshotActive')}
+                {snapshotMeta ? t(
+                  snapshotMeta.collectionsRefreshedAt ? 'layout.collectionsRefreshed' : 'layout.snapshot',
+                  { date: new Date(snapshotMeta.collectionsRefreshedAt || snapshotMeta.normalizedAt).toLocaleDateString(lang) }
+                ) : t('layout.snapshotActive')}
               </span>
             </div>
 

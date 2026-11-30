@@ -21,7 +21,9 @@ const getTechnicalPerkDescription = (col) => {
     CrewAction: 'When performing a crew action',
     DamageTaken: 'When taking damage',
     ChangeRoom: 'When moving to a different room',
-    TakeDamage: 'When taking damage'
+    TakeDamage: 'When taking damage',
+    Idle: 'While idle',
+    EnemyEncounter: 'When encountering an enemy'
   };
 
   const effectMap = {
@@ -50,7 +52,8 @@ const getTechnicalPerkDescription = (col) => {
     FireWalkSkill: 'ignite room with fire walk'
   };
 
-  const trigger = triggerMap[col.TriggerType] || col.TriggerType || 'On trigger';
+  const triggerType = col.raw?.TriggerType;
+  const trigger = triggerMap[triggerType] || triggerType || 'On trigger';
   const effect = effectMap[col.enhancementType] || col.enhancementType || 'apply bonus';
   
   let valText = '';
@@ -130,7 +133,7 @@ export function CollectionCatalog() {
           <div key={col.id} className="rounded-xl bg-slate-900/90 p-5 space-y-4 shadow-lg backdrop-blur-sm">
             <div className="flex items-center justify-between border-b border-slate-800/20 pb-3">
               <div className="flex items-center space-x-3">
-                <SpriteFrame spriteId={col.iconSpriteId} alt={col.name} size="sm" borderless className="shrink-0" />
+                <SpriteFrame spriteId={col.iconSpriteId} fallbackSpriteId={col.spriteId} alt={col.name} size="sm" borderless className="shrink-0" />
                 <div>
                   <h3 className="font-extrabold text-base text-slate-100">{col.name}</h3>
                   <div className="text-[10px] text-slate-500 font-mono">Collection ID: #{col.id}</div>

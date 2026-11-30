@@ -2,8 +2,8 @@
   "normalizedAt": "2026-07-28T13:35:46.815Z",
   "counts": {
     "files": 9199,
-    "sprites": 31772,
-    "crew": 545,
+    "sprites": 31774,
+    "crew": 556,
     "training": 142,
     "roomGroups": 128,
     "ships": 423,
@@ -12,6 +12,7 @@
     "missiles": 331,
     "research": 322,
     "missions": 354,
-    "collections": 31
-  }
+    "collections": 34
+  },
+  "collectionsRefreshedAt": "2026-11-30T19:14:08.037Z"
 }
