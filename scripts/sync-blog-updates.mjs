@@ -5,7 +5,7 @@ const root = process.cwd();
 const api =
   'https://blog.pixelstarships.com/wp-json/wp/v2/posts' +
   '?after=2020-01-01T00:00:00' +
-  '&before=2026-07-28T00:00:00' +
+  '&before=2027-01-01T00:00:00' +
   '&per_page=100' +
   '&_fields=id,date,link,slug,title';
 
@@ -220,6 +220,7 @@ for (const language of ['en', 'vi']) {
     '---',
     `title: ${JSON.stringify(copy.title)}`,
     'order: 200',
+    'level: "beginner"',
     '---',
     '',
     `### ${copy.heading}`,

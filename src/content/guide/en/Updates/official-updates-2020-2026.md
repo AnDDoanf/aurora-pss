@@ -8,12 +8,17 @@ level: "beginner"
 
 Complete chronological index of official Pixel Starships blog posts. Durable mechanics from these releases are documented in their relevant room, crew, AI, training, and strategy guides.
 
-**139 official posts.**
+**156 official posts.**
 
 #### 2026
 
 | Date | Official post | Type |
 | --- | --- | --- |
+| 2026-11-12 | [Version 1.0 is Now Available! (Galaxy Patch Notes V1.0)](https://blog.pixelstarships.com/2026/11/12/version-1-0-is-now-available-galaxy-patch-notes-v1-0/) | Patch notes |
+| 2026-10-16 | [Sneak Peek: Pixel Starships 1.0!](https://blog.pixelstarships.com/2026/10/16/sneak-peek-pixel-starships-1-0/) | Feature preview |
+| 2026-08-20 | [Thunderbirds X Pixel Starships!](https://blog.pixelstarships.com/2026/08/20/thunderbirds-x-pixel-starships/) | Announcement |
+| 2026-08-17 | [Galaxy Patch Notes V0.999.60](https://blog.pixelstarships.com/2026/08/17/galaxy-patch-notes-v0-999-60/) | Patch notes |
+| 2026-07-31 | [Performance Optimisation Update](https://blog.pixelstarships.com/2026/07/31/performance-optimisation-update/) | System update |
 | 2026-07-06 | [Galaxy Patch Notes V0.999.57](https://blog.pixelstarships.com/2026/07/06/galaxy-patch-notes-v0-999-57/) | Patch notes |
 | 2026-07-03 | [KennysGifs is coming to Pixel Starships!](https://blog.pixelstarships.com/2026/07/03/kennysgifs-is-coming-to-pixel-starships/) | Announcement |
 | 2026-06-17 | [Hull 14 Major Update! (Patch Notes V0.999.55)](https://blog.pixelstarships.com/2026/06/17/hull-14-major-update-patch-notes-v0-999-55/) | Patch notes |
@@ -152,10 +157,22 @@ Complete chronological index of official Pixel Starships blog posts. Durable mec
 | 2020-11-02 | [Galaxy Community Update 3](https://blog.pixelstarships.com/2020/11/02/galaxy-community-update-3/) | System update |
 | 2020-10-22 | [Galaxy Patch Notes V0.961.2](https://blog.pixelstarships.com/2020/10/22/galaxy-patch-notes-v0-961-2/) | Patch notes |
 | 2020-10-12 | [Galaxy Patch Notes V0.961.1](https://blog.pixelstarships.com/2020/10/12/galaxy-patch-notes-v0-961-1/) | Patch notes |
+| 2020-10-07 | [Free to Play Space Games Rarely Feel This Fair, and Pixel Starships Shows Why](https://blog.pixelstarships.com/2020/10/07/free-to-play-space-games/) | Announcement |
+| 2020-10-06 | [Inside the Competitive Tournament Scene That Makes Pixel Starships One of the Best PvP Mobile Games](https://blog.pixelstarships.com/2020/10/06/best-pvp-mobile-games/) | Community / tournament |
+| 2020-10-05 | [The Best Strategy Games Mobile Players Love Still Can’t Match the Depth of Pixel Starships](https://blog.pixelstarships.com/2020/10/05/best-strategy-games-mobile/) | Announcement |
+| 2020-10-04 | [Pixel Starships Offers Deeper Strategy Than Any of the Space Strategy Games We’ve Played This Year](https://blog.pixelstarships.com/2020/10/04/space-strategy-games-2/) | Announcement |
 | 2020-10-01 | [Galaxy Patch Notes V0.961](https://blog.pixelstarships.com/2020/10/01/galaxy-patch-notes-v0-961/) | Patch notes |
 | 2020-09-24 | [Patch (V0.961) Delayed](https://blog.pixelstarships.com/2020/09/24/patch-v0-961-delayed/) | Patch notes |
 | 2020-09-08 | [Galaxy Patch Notes V0.960.3](https://blog.pixelstarships.com/2020/09/08/galaxy-patch-notes-v0-960-3/) | Patch notes |
+| 2020-09-01 | [How Space Exploration Games Turn Curiosity Into Your Greatest Superpower](https://blog.pixelstarships.com/2020/09/01/space-exploration-games/) | Announcement |
+| 2020-08-31 | [Best Mobile Games 2026: The Pocket Adventures You’ll Be Talking About All Year](https://blog.pixelstarships.com/2020/08/31/best-mobile-games-2026/) | Announcement |
+| 2020-08-30 | [Why the Best Strategy Games Never Have a Perfect Plan (And That’s the Fun Part)](https://blog.pixelstarships.com/2020/08/30/best-strategy-games/) | Announcement |
+| 2020-08-29 | [What Makes Strategy Games So Addictive? The Science Behind Every Brilliant Move](https://blog.pixelstarships.com/2020/08/29/strategy-games/) | Announcement |
+| 2020-08-28 | [Why Space Survival Games Make Running Out of Oxygen Surprisingly Fun](https://blog.pixelstarships.com/2020/08/28/space-survival-games/) | Announcement |
+| 2020-08-27 | [What Separates Great Mobile Strategy Games From Ones You Forget in a Week?](https://blog.pixelstarships.com/2020/08/27/mobile-strategy-games/) | Announcement |
+| 2020-08-26 | [How Space Strategy Games Make Every Tiny Star Feel Like a Massive Opportunity](https://blog.pixelstarships.com/2020/08/26/space-strategy-games/) | Announcement |
 | 2020-08-25 | [Galaxy Patch Notes V0.960.2](https://blog.pixelstarships.com/2020/08/25/galaxy-patch-notes-v0-960-2/) | Patch notes |
+| 2020-08-25 | [Best Strategy Games Android Players Can’t Stop Restarting for “One Better Run”](https://blog.pixelstarships.com/2020/08/25/best-strategy-games-android/) | Announcement |
 | 2020-08-07 | [New Tournament Format](https://blog.pixelstarships.com/2020/08/07/new-tournament-format/) | System update |
 | 2020-08-03 | [Galaxy Patch Notes V0.960.0](https://blog.pixelstarships.com/2020/08/03/galaxy-patch-notes-v0-960-0/) | Patch notes |
 | 2020-07-23 | [Gbay Market Change](https://blog.pixelstarships.com/2020/07/23/gbay-market-change/) | Announcement |

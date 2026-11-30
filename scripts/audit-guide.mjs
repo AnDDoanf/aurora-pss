@@ -169,8 +169,23 @@ const ledgerPath = path.join(
 );
 const ledger = JSON.parse(await readFile(ledgerPath, 'utf8'));
 const years = new Set(ledger.map(({ date }) => Number(date.slice(0, 4))));
-if (ledger.length !== 139) {
-  errors.push(`official update ledger has ${ledger.length} posts; expected 139`);
+const ledgerUrls = new Set(ledger.map(({ url }) => url));
+if (ledgerUrls.size !== ledger.length) {
+  errors.push('official update ledger contains duplicate post URLs');
+}
+for (const file of markdownFiles.filter((file) => path.basename(path.dirname(file)) === 'Updates')) {
+  const source = await readFile(file, 'utf8');
+  const postUrls = [...source.matchAll(/^\| \d{4}-\d{2}-\d{2} \| .*\]\((https:\/\/[^)]+)\) \|/gm)]
+    .map((match) => match[1]);
+  const postCount = Number(source.match(/^\*\*(\d+) /m)?.[1]);
+  if (
+    postCount !== ledger.length ||
+    postUrls.length !== ledger.length ||
+    new Set(postUrls).size !== ledgerUrls.size ||
+    postUrls.some((url) => !ledgerUrls.has(url))
+  ) {
+    errors.push(`${path.relative(root, file)}: post list or count differs from the official update ledger`);
+  }
 }
 for (let year = 2020; year <= 2026; year += 1) {
   if (!years.has(year)) errors.push(`official update ledger is missing ${year}`);
@@ -181,6 +196,6 @@ if (errors.length) {
   process.exitCode = 1;
 } else {
   console.log(
-    `Guide audit passed: ${markdownFiles.length} Markdown files, 139 official posts, 2020–2026.`
+    `Guide audit passed: ${markdownFiles.length} Markdown files, ${ledger.length} official posts, 2020–2026.`
   );
 }

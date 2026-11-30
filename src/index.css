@@ -5,6 +5,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:is(html.light, body.light-mode) .rarity-badge {
+  -webkit-text-stroke: 1.5px #0f102b;
+  paint-order: stroke fill;
+}
+
 @layer base {
   a {
     color: inherit;

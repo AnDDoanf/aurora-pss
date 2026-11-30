@@ -8,12 +8,17 @@ level: "beginner"
 
 Danh mục theo thời gian của toàn bộ bài đăng trên blog Pixel Starships chính thức. Cơ chế còn hiệu lực từ các bản phát hành này được cập nhật trong hướng dẫn phòng, crew, AI, training và chiến thuật tương ứng.
 
-**139 bài đăng chính thức.**
+**156 bài đăng chính thức.**
 
 #### 2026
 
 | Ngày | Bài đăng chính thức | Phân loại |
 | --- | --- | --- |
+| 2026-11-12 | [Version 1.0 is Now Available! (Galaxy Patch Notes V1.0)](https://blog.pixelstarships.com/2026/11/12/version-1-0-is-now-available-galaxy-patch-notes-v1-0/) | Ghi chú bản vá |
+| 2026-10-16 | [Sneak Peek: Pixel Starships 1.0!](https://blog.pixelstarships.com/2026/10/16/sneak-peek-pixel-starships-1-0/) | Giới thiệu tính năng |
+| 2026-08-20 | [Thunderbirds X Pixel Starships!](https://blog.pixelstarships.com/2026/08/20/thunderbirds-x-pixel-starships/) | Thông báo |
+| 2026-08-17 | [Galaxy Patch Notes V0.999.60](https://blog.pixelstarships.com/2026/08/17/galaxy-patch-notes-v0-999-60/) | Ghi chú bản vá |
+| 2026-07-31 | [Performance Optimisation Update](https://blog.pixelstarships.com/2026/07/31/performance-optimisation-update/) | Cập nhật hệ thống |
 | 2026-07-06 | [Galaxy Patch Notes V0.999.57](https://blog.pixelstarships.com/2026/07/06/galaxy-patch-notes-v0-999-57/) | Ghi chú bản vá |
 | 2026-07-03 | [KennysGifs is coming to Pixel Starships!](https://blog.pixelstarships.com/2026/07/03/kennysgifs-is-coming-to-pixel-starships/) | Thông báo |
 | 2026-06-17 | [Hull 14 Major Update! (Patch Notes V0.999.55)](https://blog.pixelstarships.com/2026/06/17/hull-14-major-update-patch-notes-v0-999-55/) | Ghi chú bản vá |
@@ -152,10 +157,22 @@ Danh mục theo thời gian của toàn bộ bài đăng trên blog Pixel Starsh
 | 2020-11-02 | [Galaxy Community Update 3](https://blog.pixelstarships.com/2020/11/02/galaxy-community-update-3/) | Cập nhật hệ thống |
 | 2020-10-22 | [Galaxy Patch Notes V0.961.2](https://blog.pixelstarships.com/2020/10/22/galaxy-patch-notes-v0-961-2/) | Ghi chú bản vá |
 | 2020-10-12 | [Galaxy Patch Notes V0.961.1](https://blog.pixelstarships.com/2020/10/12/galaxy-patch-notes-v0-961-1/) | Ghi chú bản vá |
+| 2020-10-07 | [Free to Play Space Games Rarely Feel This Fair, and Pixel Starships Shows Why](https://blog.pixelstarships.com/2020/10/07/free-to-play-space-games/) | Thông báo |
+| 2020-10-06 | [Inside the Competitive Tournament Scene That Makes Pixel Starships One of the Best PvP Mobile Games](https://blog.pixelstarships.com/2020/10/06/best-pvp-mobile-games/) | Cộng đồng / tournament |
+| 2020-10-05 | [The Best Strategy Games Mobile Players Love Still Can’t Match the Depth of Pixel Starships](https://blog.pixelstarships.com/2020/10/05/best-strategy-games-mobile/) | Thông báo |
+| 2020-10-04 | [Pixel Starships Offers Deeper Strategy Than Any of the Space Strategy Games We’ve Played This Year](https://blog.pixelstarships.com/2020/10/04/space-strategy-games-2/) | Thông báo |
 | 2020-10-01 | [Galaxy Patch Notes V0.961](https://blog.pixelstarships.com/2020/10/01/galaxy-patch-notes-v0-961/) | Ghi chú bản vá |
 | 2020-09-24 | [Patch (V0.961) Delayed](https://blog.pixelstarships.com/2020/09/24/patch-v0-961-delayed/) | Ghi chú bản vá |
 | 2020-09-08 | [Galaxy Patch Notes V0.960.3](https://blog.pixelstarships.com/2020/09/08/galaxy-patch-notes-v0-960-3/) | Ghi chú bản vá |
+| 2020-09-01 | [How Space Exploration Games Turn Curiosity Into Your Greatest Superpower](https://blog.pixelstarships.com/2020/09/01/space-exploration-games/) | Thông báo |
+| 2020-08-31 | [Best Mobile Games 2026: The Pocket Adventures You’ll Be Talking About All Year](https://blog.pixelstarships.com/2020/08/31/best-mobile-games-2026/) | Thông báo |
+| 2020-08-30 | [Why the Best Strategy Games Never Have a Perfect Plan (And That’s the Fun Part)](https://blog.pixelstarships.com/2020/08/30/best-strategy-games/) | Thông báo |
+| 2020-08-29 | [What Makes Strategy Games So Addictive? The Science Behind Every Brilliant Move](https://blog.pixelstarships.com/2020/08/29/strategy-games/) | Thông báo |
+| 2020-08-28 | [Why Space Survival Games Make Running Out of Oxygen Surprisingly Fun](https://blog.pixelstarships.com/2020/08/28/space-survival-games/) | Thông báo |
+| 2020-08-27 | [What Separates Great Mobile Strategy Games From Ones You Forget in a Week?](https://blog.pixelstarships.com/2020/08/27/mobile-strategy-games/) | Thông báo |
+| 2020-08-26 | [How Space Strategy Games Make Every Tiny Star Feel Like a Massive Opportunity](https://blog.pixelstarships.com/2020/08/26/space-strategy-games/) | Thông báo |
 | 2020-08-25 | [Galaxy Patch Notes V0.960.2](https://blog.pixelstarships.com/2020/08/25/galaxy-patch-notes-v0-960-2/) | Ghi chú bản vá |
+| 2020-08-25 | [Best Strategy Games Android Players Can’t Stop Restarting for “One Better Run”](https://blog.pixelstarships.com/2020/08/25/best-strategy-games-android/) | Thông báo |
 | 2020-08-07 | [New Tournament Format](https://blog.pixelstarships.com/2020/08/07/new-tournament-format/) | Cập nhật hệ thống |
 | 2020-08-03 | [Galaxy Patch Notes V0.960.0](https://blog.pixelstarships.com/2020/08/03/galaxy-patch-notes-v0-960-0/) | Ghi chú bản vá |
 | 2020-07-23 | [Gbay Market Change](https://blog.pixelstarships.com/2020/07/23/gbay-market-change/) | Thông báo |

@@ -6871,7 +6871,7 @@
     "filename": "MeowProfile.png",
     "awsFilename": "1269.png",
     "size": 942,
-    "category": ""
+    "category": "MainScene"
   },
   "1270": {
     "fileId": 1270,
@@ -6892,7 +6892,7 @@
     "filename": "SquidAlienProfile.png",
     "awsFilename": "1272.png",
     "size": 1140,
-    "category": ""
+    "category": "MainScene"
   },
   "1273": {
     "fileId": 1273,
@@ -7214,7 +7214,7 @@
     "filename": "ZombiFemaleProfile.png",
     "awsFilename": "1319.png",
     "size": 1838,
-    "category": ""
+    "category": "MainScene"
   },
   "1320": {
     "fileId": 1320,
@@ -16993,7 +16993,7 @@
     "filename": "QtaAsianMaleCap_Profile.png",
     "awsFilename": "3754.png",
     "size": 13666,
-    "category": ""
+    "category": "NewGame"
   },
   "3755": {
     "fileId": 3755,
@@ -17287,7 +17287,7 @@
     "filename": "PirateAsianMaleCap_Profile.png",
     "awsFilename": "3796.png",
     "size": 5996,
-    "category": ""
+    "category": "NewGame"
   },
   "3797": {
     "fileId": 3797,
@@ -17329,7 +17329,7 @@
     "filename": "FedAsianMaleCap_Profile.png",
     "awsFilename": "3803.png",
     "size": 8892,
-    "category": ""
+    "category": "NewGame"
   },
   "3804": {
     "fileId": 3804,
@@ -17931,84 +17931,84 @@
     "filename": "FedAsianMaleCap_Profile2.png",
     "awsFilename": "3889.png",
     "size": 8089,
-    "category": ""
+    "category": "NewGame"
   },
   "3890": {
     "fileId": 3890,
     "filename": "FedAsianFemaleCap_Profile2.png",
     "awsFilename": "3890.png",
     "size": 6263,
-    "category": ""
+    "category": "NewGame"
   },
   "3891": {
     "fileId": 3891,
     "filename": "FedBlackMaleCap_Profile2.png",
     "awsFilename": "3891.png",
     "size": 7944,
-    "category": ""
+    "category": "NewGame"
   },
   "3892": {
     "fileId": 3892,
     "filename": "FedBlackfemaleCap_Profile.png",
     "awsFilename": "3892.png",
     "size": 6027,
-    "category": ""
+    "category": "NewGame"
   },
   "3893": {
     "fileId": 3893,
     "filename": "FedWhiteMaleCap_Profile.png",
     "awsFilename": "3893.png",
     "size": 8203,
-    "category": ""
+    "category": "NewGame"
   },
   "3894": {
     "fileId": 3894,
     "filename": "FedWhiteMaleCap_Profile.png",
     "awsFilename": "3894.png",
     "size": 6114,
-    "category": ""
+    "category": "NewGame"
   },
   "3895": {
     "fileId": 3895,
     "filename": "PirateAsianMaleCap_Profile2.png",
     "awsFilename": "3895.png",
     "size": 4203,
-    "category": ""
+    "category": "NewGame"
   },
   "3896": {
     "fileId": 3896,
     "filename": "PirateAsianFemaleCap_Profile2.png",
     "awsFilename": "3896.png",
     "size": 4874,
-    "category": ""
+    "category": "NewGame"
   },
   "3897": {
     "fileId": 3897,
     "filename": "PirateBlackMaleCap_Profile2.png",
     "awsFilename": "3897.png",
     "size": 5040,
-    "category": ""
+    "category": "NewGame"
   },
   "3898": {
     "fileId": 3898,
     "filename": "PirateBlackFemaleCap_Profile2.png",
     "awsFilename": "3898.png",
     "size": 6428,
-    "category": ""
+    "category": "NewGame"
   },
   "3899": {
     "fileId": 3899,
     "filename": "PirateWhiteMaleCap_Profile2.png",
     "awsFilename": "3899.png",
     "size": 5060,
-    "category": ""
+    "category": "NewGame"
   },
   "3900": {
     "fileId": 3900,
     "filename": "PirateWhiteFemaleCap_Profile2.png",
     "awsFilename": "3900.png",
     "size": 8552,
-    "category": ""
+    "category": "NewGame"
   },
   "3901": {
     "fileId": 3901,
@@ -18036,42 +18036,42 @@
     "filename": "QtaAsianMale_Profile2.png",
     "awsFilename": "3904.png",
     "size": 11277,
-    "category": ""
+    "category": "NewGame"
   },
   "3905": {
     "fileId": 3905,
     "filename": "QtaAsianFemaleCap_Profile2.png",
     "awsFilename": "3905.png",
     "size": 10478,
-    "category": ""
+    "category": "NewGame"
   },
   "3906": {
     "fileId": 3906,
     "filename": "QtaBlackMale_Profile2.png",
     "awsFilename": "3906.png",
     "size": 6961,
-    "category": ""
+    "category": "NewGame"
   },
   "3907": {
     "fileId": 3907,
     "filename": "QtaWhiteFemale_Profile2.png",
     "awsFilename": "3907.png",
     "size": 9370,
-    "category": ""
+    "category": "NewGame"
   },
   "3908": {
     "fileId": 3908,
     "filename": "QtaBlackFemaleCap_Profile2.png",
     "awsFilename": "3908.png",
     "size": 7836,
-    "category": ""
+    "category": "NewGame"
   },
   "3909": {
     "fileId": 3909,
     "filename": "QtaWhiteMale_Profile2.png",
     "awsFilename": "3909.png",
     "size": 7273,
-    "category": ""
+    "category": "NewGame"
   },
   "3910": {
     "fileId": 3910,
@@ -64110,6 +64110,83 @@
     "filename": "IonCannonLaserAnimation_Compressed.png",
     "awsFilename": "10659.png",
     "size": 29673,
+    "category": ""
+  },
+  "10676": {
+    "fileId": 10676,
+    "filename": "TB_Crew01Profile.png",
+    "awsFilename": "10676.png",
+    "size": 25550,
+    "category": ""
+  },
+  "10677": {
+    "fileId": 10677,
+    "filename": "TB_Crew02Profile.png",
+    "awsFilename": "10677.png",
+    "size": 34545,
+    "category": ""
+  },
+  "10678": {
+    "fileId": 10678,
+    "filename": "TB_Crew03Profile.png",
+    "awsFilename": "10678.png",
+    "size": 25974,
+    "category": ""
+  },
+  "10679": {
+    "fileId": 10679,
+    "filename": "TB_Crew04Profile.png",
+    "awsFilename": "10679.png",
+    "size": 29884,
+    "category": ""
+  },
+  "10680": {
+    "fileId": 10680,
+    "filename": "TB_Crew05Profile.png",
+    "awsFilename": "10680.png",
+    "size": 20811,
+    "category": ""
+  },
+  "10681": {
+    "fileId": 10681,
+    "filename": "TB_Crew06Profile.png",
+    "awsFilename": "10681.png",
+    "size": 26679,
+    "category": ""
+  },
+  "10694": {
+    "fileId": 10694,
+    "filename": "TB_PetProfile.png",
+    "awsFilename": "10694.png",
+    "size": 6306,
+    "category": ""
+  },
+  "10887": {
+    "fileId": 10887,
+    "filename": "NeptuneProfile.png",
+    "awsFilename": "10887.png",
+    "size": 18539,
+    "category": ""
+  },
+  "10895": {
+    "fileId": 10895,
+    "filename": "GrimlyProfile.png",
+    "awsFilename": "10895.png",
+    "size": 51967,
+    "category": ""
+  },
+  "10923": {
+    "fileId": 10923,
+    "filename": "PontianakProfile.png",
+    "awsFilename": "10923.png",
+    "size": 27041,
+    "category": ""
+  },
+  "10947": {
+    "fileId": 10947,
+    "filename": "ShambuProfile.png",
+    "awsFilename": "10947.png",
+    "size": 59425,
     "category": ""
   }
 }

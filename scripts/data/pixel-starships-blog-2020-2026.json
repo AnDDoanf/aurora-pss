@@ -243,6 +243,15 @@
     "type": "System update"
   },
   {
+    "id": 3708,
+    "date": "2020-08-25",
+    "year": 2020,
+    "slug": "best-strategy-games-android",
+    "title": "Best Strategy Games Android Players Can’t Stop Restarting for “One Better Run”",
+    "url": "https://blog.pixelstarships.com/2020/08/25/best-strategy-games-android/",
+    "type": "Announcement"
+  },
+  {
     "id": 705,
     "date": "2020-08-25",
     "year": 2020,
@@ -250,6 +259,69 @@
     "title": "Galaxy Patch Notes V0.960.2",
     "url": "https://blog.pixelstarships.com/2020/08/25/galaxy-patch-notes-v0-960-2/",
     "type": "Patch notes"
+  },
+  {
+    "id": 3712,
+    "date": "2020-08-26",
+    "year": 2020,
+    "slug": "space-strategy-games",
+    "title": "How Space Strategy Games Make Every Tiny Star Feel Like a Massive Opportunity",
+    "url": "https://blog.pixelstarships.com/2020/08/26/space-strategy-games/",
+    "type": "Announcement"
+  },
+  {
+    "id": 3717,
+    "date": "2020-08-27",
+    "year": 2020,
+    "slug": "mobile-strategy-games",
+    "title": "What Separates Great Mobile Strategy Games From Ones You Forget in a Week?",
+    "url": "https://blog.pixelstarships.com/2020/08/27/mobile-strategy-games/",
+    "type": "Announcement"
+  },
+  {
+    "id": 3722,
+    "date": "2020-08-28",
+    "year": 2020,
+    "slug": "space-survival-games",
+    "title": "Why Space Survival Games Make Running Out of Oxygen Surprisingly Fun",
+    "url": "https://blog.pixelstarships.com/2020/08/28/space-survival-games/",
+    "type": "Announcement"
+  },
+  {
+    "id": 3727,
+    "date": "2020-08-29",
+    "year": 2020,
+    "slug": "strategy-games",
+    "title": "What Makes Strategy Games So Addictive? The Science Behind Every Brilliant Move",
+    "url": "https://blog.pixelstarships.com/2020/08/29/strategy-games/",
+    "type": "Announcement"
+  },
+  {
+    "id": 3731,
+    "date": "2020-08-30",
+    "year": 2020,
+    "slug": "best-strategy-games",
+    "title": "Why the Best Strategy Games Never Have a Perfect Plan (And That’s the Fun Part)",
+    "url": "https://blog.pixelstarships.com/2020/08/30/best-strategy-games/",
+    "type": "Announcement"
+  },
+  {
+    "id": 3736,
+    "date": "2020-08-31",
+    "year": 2020,
+    "slug": "best-mobile-games-2026",
+    "title": "Best Mobile Games 2026: The Pocket Adventures You’ll Be Talking About All Year",
+    "url": "https://blog.pixelstarships.com/2020/08/31/best-mobile-games-2026/",
+    "type": "Announcement"
+  },
+  {
+    "id": 3741,
+    "date": "2020-09-01",
+    "year": 2020,
+    "slug": "space-exploration-games",
+    "title": "How Space Exploration Games Turn Curiosity Into Your Greatest Superpower",
+    "url": "https://blog.pixelstarships.com/2020/09/01/space-exploration-games/",
+    "type": "Announcement"
   },
   {
     "id": 728,
@@ -277,6 +349,42 @@
     "title": "Galaxy Patch Notes V0.961",
     "url": "https://blog.pixelstarships.com/2020/10/01/galaxy-patch-notes-v0-961/",
     "type": "Patch notes"
+  },
+  {
+    "id": 3766,
+    "date": "2020-10-04",
+    "year": 2020,
+    "slug": "space-strategy-games-2",
+    "title": "Pixel Starships Offers Deeper Strategy Than Any of the Space Strategy Games We’ve Played This Year",
+    "url": "https://blog.pixelstarships.com/2020/10/04/space-strategy-games-2/",
+    "type": "Announcement"
+  },
+  {
+    "id": 3770,
+    "date": "2020-10-05",
+    "year": 2020,
+    "slug": "best-strategy-games-mobile",
+    "title": "The Best Strategy Games Mobile Players Love Still Can’t Match the Depth of Pixel Starships",
+    "url": "https://blog.pixelstarships.com/2020/10/05/best-strategy-games-mobile/",
+    "type": "Announcement"
+  },
+  {
+    "id": 3775,
+    "date": "2020-10-06",
+    "year": 2020,
+    "slug": "best-pvp-mobile-games",
+    "title": "Inside the Competitive Tournament Scene That Makes Pixel Starships One of the Best PvP Mobile Games",
+    "url": "https://blog.pixelstarships.com/2020/10/06/best-pvp-mobile-games/",
+    "type": "Community / tournament"
+  },
+  {
+    "id": 3779,
+    "date": "2020-10-07",
+    "year": 2020,
+    "slug": "free-to-play-space-games",
+    "title": "Free to Play Space Games Rarely Feel This Fair, and Pixel Starships Shows Why",
+    "url": "https://blog.pixelstarships.com/2020/10/07/free-to-play-space-games/",
+    "type": "Announcement"
   },
   {
     "id": 768,
@@ -1248,6 +1356,51 @@
     "slug": "galaxy-patch-notes-v0-999-57",
     "title": "Galaxy Patch Notes V0.999.57",
     "url": "https://blog.pixelstarships.com/2026/07/06/galaxy-patch-notes-v0-999-57/",
+    "type": "Patch notes"
+  },
+  {
+    "id": 3604,
+    "date": "2026-07-31",
+    "year": 2026,
+    "slug": "performance-optimisation-update",
+    "title": "Performance Optimisation Update",
+    "url": "https://blog.pixelstarships.com/2026/07/31/performance-optimisation-update/",
+    "type": "System update"
+  },
+  {
+    "id": 3634,
+    "date": "2026-08-17",
+    "year": 2026,
+    "slug": "galaxy-patch-notes-v0-999-60",
+    "title": "Galaxy Patch Notes V0.999.60",
+    "url": "https://blog.pixelstarships.com/2026/08/17/galaxy-patch-notes-v0-999-60/",
+    "type": "Patch notes"
+  },
+  {
+    "id": 3668,
+    "date": "2026-08-20",
+    "year": 2026,
+    "slug": "thunderbirds-x-pixel-starships",
+    "title": "Thunderbirds X Pixel Starships!",
+    "url": "https://blog.pixelstarships.com/2026/08/20/thunderbirds-x-pixel-starships/",
+    "type": "Announcement"
+  },
+  {
+    "id": 3786,
+    "date": "2026-10-16",
+    "year": 2026,
+    "slug": "sneak-peek-pixel-starships-1-0",
+    "title": "Sneak Peek: Pixel Starships 1.0!",
+    "url": "https://blog.pixelstarships.com/2026/10/16/sneak-peek-pixel-starships-1-0/",
+    "type": "Feature preview"
+  },
+  {
+    "id": 3864,
+    "date": "2026-11-12",
+    "year": 2026,
+    "slug": "version-1-0-is-now-available-galaxy-patch-notes-v1-0",
+    "title": "Version 1.0 is Now Available! (Galaxy Patch Notes V1.0)",
+    "url": "https://blog.pixelstarships.com/2026/11/12/version-1-0-is-now-available-galaxy-patch-notes-v1-0/",
     "type": "Patch notes"
   }
 ]

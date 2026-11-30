@@ -285532,5 +285532,104 @@
     "width": 200,
     "height": 46,
     "spriteKey": "IonCannonLaserAnimation_Compressed03"
+  },
+  "33446": {
+    "spriteId": 33446,
+    "imageFileId": 10676,
+    "x": 0,
+    "y": 0,
+    "width": 121,
+    "height": 179,
+    "spriteKey": "TB_Crew01Profile"
+  },
+  "33447": {
+    "spriteId": 33447,
+    "imageFileId": 10677,
+    "x": 0,
+    "y": 0,
+    "width": 151,
+    "height": 190,
+    "spriteKey": "TB_Crew02Profile"
+  },
+  "33448": {
+    "spriteId": 33448,
+    "imageFileId": 10678,
+    "x": 0,
+    "y": 0,
+    "width": 170,
+    "height": 195,
+    "spriteKey": "TB_Crew03Profile"
+  },
+  "33449": {
+    "spriteId": 33449,
+    "imageFileId": 10679,
+    "x": 0,
+    "y": 0,
+    "width": 160,
+    "height": 200,
+    "spriteKey": "TB_Crew04Profile"
+  },
+  "33450": {
+    "spriteId": 33450,
+    "imageFileId": 10680,
+    "x": 0,
+    "y": 0,
+    "width": 123,
+    "height": 200,
+    "spriteKey": "TB_Crew05Profile"
+  },
+  "33451": {
+    "spriteId": 33451,
+    "imageFileId": 10681,
+    "x": 0,
+    "y": 0,
+    "width": 153,
+    "height": 196,
+    "spriteKey": "TB_Crew06Profile"
+  },
+  "33486": {
+    "spriteId": 33486,
+    "imageFileId": 10694,
+    "x": 0,
+    "y": 0,
+    "width": 98,
+    "height": 112,
+    "spriteKey": "TB_PetProfile"
+  },
+  "34158": {
+    "spriteId": 34158,
+    "imageFileId": 10887,
+    "x": 0,
+    "y": 0,
+    "width": 124,
+    "height": 149,
+    "spriteKey": "NeptuneProfile"
+  },
+  "34196": {
+    "spriteId": 34196,
+    "imageFileId": 10895,
+    "x": 0,
+    "y": 0,
+    "width": 238,
+    "height": 170,
+    "spriteKey": "GrimlyProfile"
+  },
+  "34257": {
+    "spriteId": 34257,
+    "imageFileId": 10923,
+    "x": 0,
+    "y": 0,
+    "width": 138,
+    "height": 169,
+    "spriteKey": "PontianakProfile"
+  },
+  "34480": {
+    "spriteId": 34480,
+    "imageFileId": 10947,
+    "x": 0,
+    "y": 0,
+    "width": 247,
+    "height": 180,
+    "spriteKey": "ShambuProfile"
   }
 }
