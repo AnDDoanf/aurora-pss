@@ -285587,6 +285587,96 @@
     "height": 196,
     "spriteKey": "TB_Crew06Profile"
   },
+  "33454": {
+    "spriteId": 33454,
+    "imageFileId": 10682,
+    "x": 1,
+    "y": 1,
+    "width": 19,
+    "height": 19,
+    "spriteKey": "TB_Accessorylv101"
+  },
+  "33457": {
+    "spriteId": 33457,
+    "imageFileId": 10683,
+    "x": 1,
+    "y": 1,
+    "width": 22,
+    "height": 23,
+    "spriteKey": "TB_Accessorylv201"
+  },
+  "33463": {
+    "spriteId": 33463,
+    "imageFileId": 10684,
+    "x": 0,
+    "y": 0,
+    "width": 107,
+    "height": 111,
+    "spriteKey": "TB_AccessoryProfile"
+  },
+  "33476": {
+    "spriteId": 33476,
+    "imageFileId": 10687,
+    "x": 0,
+    "y": 2,
+    "width": 22,
+    "height": 9,
+    "spriteKey": "TB_BodyEquiplv1"
+  },
+  "33477": {
+    "spriteId": 33477,
+    "imageFileId": 10688,
+    "x": 0,
+    "y": 2,
+    "width": 24,
+    "height": 9,
+    "spriteKey": "TB_BodyEquiplv2"
+  },
+  "33478": {
+    "spriteId": 33478,
+    "imageFileId": 10689,
+    "x": 0,
+    "y": 0,
+    "width": 83,
+    "height": 105,
+    "spriteKey": "TB_BodyEquipProfile"
+  },
+  "33479": {
+    "spriteId": 33479,
+    "imageFileId": 10690,
+    "x": 0,
+    "y": 2,
+    "width": 12,
+    "height": 5,
+    "spriteKey": "TB_LegEquiplv1"
+  },
+  "33481": {
+    "spriteId": 33481,
+    "imageFileId": 10691,
+    "x": 0,
+    "y": 2,
+    "width": 12,
+    "height": 5,
+    "spriteKey": "TB_LegEquiplv2"
+  },
+  "33483": {
+    "spriteId": 33483,
+    "imageFileId": 10692,
+    "x": 0,
+    "y": 0,
+    "width": 49,
+    "height": 114,
+    "spriteKey": "TB_LegEquipProfile"
+  },
+  "33484": {
+    "spriteId": 33484,
+    "imageFileId": 10693,
+    "x": 1,
+    "y": 1,
+    "width": 20,
+    "height": 9,
+    "spriteKey": "TB_Pet01"
+  },
   "33486": {
     "spriteId": 33486,
     "imageFileId": 10694,
@@ -285614,6 +285704,105 @@
     "height": 170,
     "spriteKey": "GrimlyProfile"
   },
+  "34207": {
+    "spriteId": 34207,
+    "imageFileId": 129,
+    "x": 640,
+    "y": 116,
+    "width": 22,
+    "height": 22,
+    "spriteKey": "Hammer"
+  },
+  "34208": {
+    "spriteId": 34208,
+    "imageFileId": 129,
+    "x": 638,
+    "y": 143,
+    "width": 22,
+    "height": 22,
+    "spriteKey": "Mjolnir"
+  },
+  "34209": {
+    "spriteId": 34209,
+    "imageFileId": 10897,
+    "x": 0,
+    "y": 2,
+    "width": 14,
+    "height": 5,
+    "spriteKey": "SpaceShorts"
+  },
+  "34211": {
+    "spriteId": 34211,
+    "imageFileId": 10898,
+    "x": 0,
+    "y": 2,
+    "width": 16,
+    "height": 5,
+    "spriteKey": "SpaceShorters"
+  },
+  "34213": {
+    "spriteId": 34213,
+    "imageFileId": 10899,
+    "x": 0,
+    "y": 2,
+    "width": 26,
+    "height": 19,
+    "spriteKey": "MiningHelmet"
+  },
+  "34214": {
+    "spriteId": 34214,
+    "imageFileId": 10899,
+    "x": 27,
+    "y": 1,
+    "width": 26,
+    "height": 20,
+    "spriteKey": "MiningBeardHelmet"
+  },
+  "34215": {
+    "spriteId": 34215,
+    "imageFileId": 10900,
+    "x": 1,
+    "y": 1,
+    "width": 29,
+    "height": 21,
+    "spriteKey": "Pet_Pebbly01"
+  },
+  "34217": {
+    "spriteId": 34217,
+    "imageFileId": 10901,
+    "x": 0,
+    "y": 0,
+    "width": 110,
+    "height": 121,
+    "spriteKey": "MjolnirProfile"
+  },
+  "34218": {
+    "spriteId": 34218,
+    "imageFileId": 10902,
+    "x": 0,
+    "y": 0,
+    "width": 78,
+    "height": 120,
+    "spriteKey": "MiningHelmetProfile"
+  },
+  "34219": {
+    "spriteId": 34219,
+    "imageFileId": 10903,
+    "x": 0,
+    "y": 0,
+    "width": 146,
+    "height": 112,
+    "spriteKey": "PebblyPetProfile"
+  },
+  "34220": {
+    "spriteId": 34220,
+    "imageFileId": 10904,
+    "x": 0,
+    "y": 0,
+    "width": 104,
+    "height": 116,
+    "spriteKey": "SpaceShortsProfile"
+  },
   "34257": {
     "spriteId": 34257,
     "imageFileId": 10923,
@@ -285623,6 +285812,51 @@
     "height": 169,
     "spriteKey": "PontianakProfile"
   },
+  "34268": {
+    "spriteId": 34268,
+    "imageFileId": 129,
+    "x": 639,
+    "y": 1,
+    "width": 32,
+    "height": 20,
+    "spriteKey": "Beergun_green"
+  },
+  "34269": {
+    "spriteId": 34269,
+    "imageFileId": 129,
+    "x": 672,
+    "y": 1,
+    "width": 32,
+    "height": 20,
+    "spriteKey": "Beergun_red"
+  },
+  "34270": {
+    "spriteId": 34270,
+    "imageFileId": 129,
+    "x": 639,
+    "y": 22,
+    "width": 32,
+    "height": 20,
+    "spriteKey": "Beergun_blue"
+  },
+  "34271": {
+    "spriteId": 34271,
+    "imageFileId": 10925,
+    "x": 0,
+    "y": 2,
+    "width": 30,
+    "height": 13,
+    "spriteKey": "TrekPrototypeDreadplate"
+  },
+  "34273": {
+    "spriteId": 34273,
+    "imageFileId": 10926,
+    "x": 0,
+    "y": 0,
+    "width": 163,
+    "height": 120,
+    "spriteKey": "TrekPrototypeDreadplateProfile"
+  },
   "34480": {
     "spriteId": 34480,
     "imageFileId": 10947,
@@ -285631,5 +285865,86 @@
     "width": 247,
     "height": 180,
     "spriteKey": "ShambuProfile"
+  },
+  "34493": {
+    "spriteId": 34493,
+    "imageFileId": 10953,
+    "x": 0,
+    "y": 0,
+    "width": 121,
+    "height": 119,
+    "spriteKey": "CrawdadChitinProfile"
+  },
+  "34494": {
+    "spriteId": 34494,
+    "imageFileId": 10957,
+    "x": 0,
+    "y": 1,
+    "width": 22,
+    "height": 9,
+    "spriteKey": "DecapodShell"
+  },
+  "34496": {
+    "spriteId": 34496,
+    "imageFileId": 10956,
+    "x": 0,
+    "y": 1,
+    "width": 24,
+    "height": 10,
+    "spriteKey": "CrawdadChitin"
+  },
+  "34498": {
+    "spriteId": 34498,
+    "imageFileId": 10954,
+    "x": 0,
+    "y": 0,
+    "width": 110,
+    "height": 115,
+    "spriteKey": "ImperialRoeProfile"
+  },
+  "34499": {
+    "spriteId": 34499,
+    "imageFileId": 10960,
+    "x": 1,
+    "y": 1,
+    "width": 13,
+    "height": 17,
+    "spriteKey": "FrozenRoe01"
+  },
+  "34501": {
+    "spriteId": 34501,
+    "imageFileId": 10961,
+    "x": 1,
+    "y": 1,
+    "width": 17,
+    "height": 19,
+    "spriteKey": "ImperialRoe01"
+  },
+  "34503": {
+    "spriteId": 34503,
+    "imageFileId": 10955,
+    "x": 0,
+    "y": 0,
+    "width": 109,
+    "height": 116,
+    "spriteKey": "KombuKickersProfile"
+  },
+  "34504": {
+    "spriteId": 34504,
+    "imageFileId": 10959,
+    "x": 0,
+    "y": 1,
+    "width": 12,
+    "height": 5,
+    "spriteKey": "NoriWraps"
+  },
+  "34506": {
+    "spriteId": 34506,
+    "imageFileId": 10958,
+    "x": 0,
+    "y": 1,
+    "width": 16,
+    "height": 5,
+    "spriteKey": "KombuKickers"
   }
 }
