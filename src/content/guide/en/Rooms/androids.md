@@ -10,17 +10,7 @@ Android rooms manufacture droids for repair, defense, healing, assassination, or
 
 ##### Expanded droid room {#expanded-droid-room}
 
-![PSS guide illustration 90](/guide-images/en/androids.png)
-
-Visiri Mechbay (VM, 2×2) – a multitasking Android room, equivalent to AS level 6 but uses less power.
-
-![PSS guide illustration 91](/guide-images/en/androids-2.png)
-
-Zongzi Factory (ZF, 2×2) – only produces Zongzi Droid (hybrid between defense and repair droid)
-
-![PSS guide illustration 92](/guide-images/en/androids-3.png)
-
-Ghostly Factory (GF, 2×2) – only produces Ghostly Holo Droids (defense droids)
+Visiri Mechbay is a general-purpose android room. Zongzi Factory and Ghostly Factory produce their own specialized droids.
 
 ##### Current Android Studio droids
 

@@ -8,6 +8,14 @@ level: "beginner"
 
 Phòng Teleport triển khai và gọi boarder trở về; phòng anti-teleport cản hoặc đẩy chúng. Crew quay về cần Teleport Room gốc còn hoạt động và không thể quay về khi tàu gốc đang cloak.
 
+#### Các họ phòng dịch chuyển và chống đổ bộ
+
+- **Triển khai crew** — [Teleport](/vi/library/rooms/18) đưa boarder tới phòng địch; [Mass Teleporter](/vi/library/rooms/703) có thể chuyển nhiều crew mỗi lần nạp. V0.999.60 thay đổi reload của Teleport, Mass Teleporter và Teleport Repulsor. Xem giá trị theo cấp phòng trước khi đồng bộ AI.
+- **Đón hoặc đẩy boarder** — [Teleport Interdictor Gate](/vi/library/rooms/781) đổi điểm đến của đợt dịch chuyển sang phòng chứa cổng. [Teleport Repulsor](/vi/library/rooms/782) cản một lượt dịch chuyển khi đã nạp, giữ crew địch trên tàu gốc.
+- **Chặn đường sau khi đổ bộ** — [Security Gate](/vi/library/rooms/263), [Small Gas Trap](/vi/library/rooms/438) và họ [Zaki Tentacle Garden / Disintegrator Gate](/vi/library/rooms/469). Security Gate có thể phát hiện và gây sát thương lên crew cloak kể từ V0.999.58. Chọn đường dẫn để crew sửa chữa và phòng thủ không bị cô lập khi địch vào.
+
+Nguồn: [giới thiệu phòng Hull 13](https://blog.pixelstarships.com/2024/09/06/sneak-peak-level-13-rooms-and-modules/), [Hull 14 V0.999.55](https://blog.pixelstarships.com/2026/06/17/hull-14-major-update-patch-notes-v0-999-55/) và [ghi chú V0.999.58–60](https://blog.pixelstarships.com/2026/08/17/galaxy-patch-notes-v0-999-60/).
+
 #### Cơ chế của phòng TLP {#cơ-chế-của-phòng-tlp}
 
 ![PSS guide illustration 21](/guide-images/vi/teleport-va-anti-teleport.png)

@@ -68,17 +68,13 @@ const manuallyMergedRoomSections = new Set([
   49, 50, 51, 63
 ]);
 
+// Stats, skills, roles, combat, and basic training are maintained in the Crew guide.
+const manuallyMaintainedCrewSections = new Set([
+  4, 5, 6, 7, 8, 9, 16, 17, 18, 19, 20, 21, 22, 23, 24
+]);
+
 const mergedTrainingDocuments = {
   en: [
-    {
-      sectionNumbers: new Set([16, 17, 18, 19, 20, 21, 22, 23, 24]),
-      fileName: 'crew-training-fundamentals.md',
-      group: 'Crews',
-      sectionNumber: 16,
-      title: 'Crew Training Fundamentals',
-      anchor: 'crew-training-fundamentals',
-      relinkImages: true
-    },
     {
       sectionNumbers: new Set([25, 26, 27]),
       fileName: 'advanced-crew-training.md',
@@ -90,15 +86,6 @@ const mergedTrainingDocuments = {
     }
   ],
   vi: [
-    {
-      sectionNumbers: new Set([16, 17, 18, 19, 20, 21, 22, 23, 24]),
-      fileName: 'nen-tang-train-crew.md',
-      group: 'Crews',
-      sectionNumber: 16,
-      title: 'Nền tảng train crew',
-      anchor: 'nen-tang-train-crew',
-      relinkImages: true
-    },
     {
       sectionNumbers: new Set([25, 26, 27]),
       fileName: 'phuong-phap-train-crew-nang-cao.md',
@@ -195,7 +182,9 @@ export const writeSplitGuide = async (markdown, outputDirectory) => {
   });
 
   let outputFragments = fragments.filter(
-    ({ sectionNumber }) => !manuallyMergedRoomSections.has(sectionNumber)
+    ({ sectionNumber }) =>
+      !manuallyMergedRoomSections.has(sectionNumber) &&
+      !manuallyMaintainedCrewSections.has(sectionNumber)
   );
   const language = path.basename(outputDirectory);
   const documentsToMerge = [

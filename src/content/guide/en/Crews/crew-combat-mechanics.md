@@ -1,43 +1,59 @@
 ---
-title: "Crew combat mechanics"
+title: "Crew Combat and Command Order"
 order: 8
 level: "beginner"
 ---
 
-## Operational mechanism of amphibious and anti-landing engagement {#operational mechanism-of-landing-and-anti-landing-engagement}
+#### Starting positions and room slots
 
-Landing refers to our ship's crew going through the teleportation door located in the TLP room to teleport into a designated room on the enemy ship, activating the ability to attack the enemy ship's room and crew. Thereby disrupting the enemy ship's ability to operate, reducing the pressure the enemy ship puts on your ship and creating conditions for the weapons on your ship to create damage on the ship's hull leading to victory.
+The **origin room** is where a crew member starts. The **current room** is where they are standing. The **target room** is where their current order sends them. A crew member can be in one room while targeting another.
 
-Landing can be considered one of the most dangerous tactics in PSS. So having an anti-landing plan is also a part of the job that you must pay attention to. This article clarifies the game's mechanics surrounding landing and anti-landing combat, to serve as a premise before going into landing and anti-landing AI.
+Rooms have limited standing positions. Allies and enemies can occupy opposing positions in the same room. A crew member who reaches a position can contribute to room support, repair, or normal attacks as eligible. Keep an open route from the origin room to the target. Check doors, lifts, and how many crew you are sending into the same space.
 
-### Crew combat mechanics {#crew combat mechanics}
+![Opposing crew positions in a room](/guide-images/en/crew-combat-mechanics.png)
 
-#### Slot room
+Treat a crowded room as a separate skill threat. Room-wide effects can reach crew who are still moving through the room even when the normal duel has yet to start. Pre-position defenders near likely entry points, and account for travel time and enemy control effects when boarding.
 
-We know that each room has a limited number of crew that can stand to buff. We call each standing position a slot, and the number of crew that can stand for buffs is the slot number. In this article we name them A, B, C... in order of seniority.
+#### Command patterns
 
-![PSS guide illustration 19](/guide-images/en/crew-combat-mechanics.png)A, B, C
+| Job | Starting position | Example target rules, in priority order |
+| --- | --- | --- |
+| Gunner | Inside the weapon room it supports. | Use the room as the origin. End with **None → Target Origin Room**. Add an emergency reassignment only if it is part of your plan. |
+| Repairer | One short route away from the priority system. | **Origin Room HP < 100% → Target Origin Room** for a dedicated repairer. A roving repairer can use **Friendly Room HP ≤ 50% → Target Condition Room**, followed by **None → Target Origin Room**. |
+| Anti-board defender | Near your teleporter, reactor, or likely landing room. | **Friendly Room Has Enemy Crew → Target Condition Room**, followed by **None → Target Origin Room**. Give stationary defenders an origin-room rule to keep them at the intended chokepoint. |
+| Utility Crew | In the friendly room they support, or near a powered teleporter for an enemy-room assignment. | For friendly support, use **None → Target Origin Room** as the fallback and time **Use Special Power** separately. For a utility boarder, target the enemy room and hold the cast until arrival. Athletes trigger Team Spirit by attacking or repairing in the affected room. |
+| Boarder | Near a powered teleporter with an open approach. | Target a chosen enemy room. A target on the enemy ship sends the crew via the teleporter when the route is available. Coordinate the lead crew’s arrival with the rest of the squad. |
 
-Each room has two sets of A/B/C slots for each faction. That means a 2×3 room can accommodate 6 crews – including 3 friendly factions and 3 enemy factions. Sets A, B, C for your crew are arranged in order from left to right, and sets for the enemy crew are from right to left, meaning C', B', A'. This helps create the scene of two crews standing on either side and snarling at each other like you often see in pvp.
+Check opposing crew activity and first arrival in a replay. [Teleport and anti-teleport](/en/guide/rooms/teleport-and-anti-teleport) covers the boarding route.
 
-![PSS guide illustration 20](/guide-images/en/crew-combat-mechanics-2.png)A and A’
+#### Naming and command order
 
-The crew's slots in the room are arranged according to the crew's [seniority](http://local.nguyenbinhson.com/crew/seniority-101/). That means, suppose the room has slots A and B with two young crew standing. If an old crew enters, the two young crews will move to slots B and C, giving slot A to the old crew. Similarly, when the old crew is no longer in the room, the two young crews will move to reclaim slots A and B.
+Crew seniority determines which eligible crew member acts first when several allies are ready to take the same action. The game sorts seniority by the crew member’s name in alphanumeric order. Use a Name Tag to change the name. The developer specifies that number characters rank above letters. [Official seniority changes](https://blog.pixelstarships.com/2022/10/31/introducing-the-galactic-council/)
 
-#### Get into position
+If both **Z Repair** and **A Repair** have the same repair target rule and become eligible on the same tick, **Z Repair** has higher alphabetical priority and is processed first. Both may still respond if the condition remains true. To reserve a backup, give the second crew a lower HP threshold or a different target.
 
-Crews need to stand in a slot to be able to participate in hand-to-hand combat – including both attacking and being an attack target. This means that the crew cannot walk and shoot at the same time. And the crew moving across the room will also not be able to be targeted by the enemy crew standing in the room.
+![Both repairers qualify for the same command on the same tick. Z Repair is processed before A Repair.](/guide-images/en/crew-combat-mechanics-command-order.webp)
 
-Any crew that enters the room on their own (not using TLP to enter the room) will have to continue until they reach the slot. Crew teleporting into a room will immediately reach the slot, but in return will have to endure 0.5 seconds of freezing. Crews that are already in the slot can of course immediately start combat.
+Rule order also matters inside each crew’s AI. Put more specific rules before broad fallbacks. Travel distance, the current target, and the ability’s own requirements can change when each crew becomes eligible. Check the result in a test battle with both crew starting from the positions you intend to use.
 
-#### Lock on target and fight
+#### When to use skills
 
-You must lock on the target before you can attack. When fighting hand-to-hand, the target chosen for each side to attack first will always be the crew at A and A'. Whenever the crew at A dies, the crew at B will step forward to take over that slot and become the new target.
+![Two opposing crew in the same room with their HP visible](/guide-images/en/crew-combat-mechanics-2.png)
 
-It is not necessary for the crew to stand in the slot to start being targeted, in fact they begin to have the ability to be targeted from the moment they intend to stand in slot A.
+- **One boarder arrives first.** Save Critical Strike for the first enemy in the defended room. Use First Aid when your defender has lost enough HP to benefit and can survive until the cast.
+- **Several enemies pile into a reactor.** Use Lethal Gas for area damage or Cryo Blast to buy time for nearby repairers. Give the defender a short route so they arrive while the enemies are still grouped.
+- **A reactor is under focused fire.** Send the priority repairer first and reserve Urgent Repair until the room has lost meaningful HP. Put a second repairer on a lower threshold so your other systems stay staffed.
+- **Your crew needs to cross a dangerous room.** Phase Shift protects the moving crew.
 
-So if the crew is running business and passes by a room with an enemy crew, they will not be able to be shot at by the enemy crew. However, if the crew intends to run into the exact room where the enemy crew is (the target room has the enemy crew), then as soon as the two crews face each other, they will start targeting each other. Of course, the new one running into the room will be at a slight disadvantage because it has to run to its slot to start shooting.
+See [Skill activation and AI](/en/guide/crews/crew-skills) for separate targeting and casting rules. [Official crew and stasis changes](https://blog.pixelstarships.com/2024/04/09/galaxy-patch-notes-v0-998-16/)
 
-As mentioned above, crews that are not targeted will not be attacked. But they can be affected by skills from combat in the room, such as healing, toxic gas, ice waves...
+#### Utility counterplay
 
-Crews will attack, once every second, on the locked crew. This means that a crew can be attacked by the group, but it will always only attack the locked crew. The amount of damage dealt in hand-to-hand combat will be equal to the crew's attack stat.
+| Enemy plan | Utility setup | Timing |
+| --- | --- | --- |
+| Opening burst into a key room | Start a **Stasis Shield** crew in the expected target room. | Cast just before the burst lands. Stasis also pauses the room’s output, so let it use an important activation first if the timing allows. A reactor in stasis stops supplying power. |
+| Their cloak, boarding wave, or opening volley comes online first | Start a **Rush Command** crew in your Cloak Generator, Teleport (TPL), or Ion Cannon. | Rush while the room still has reload progress to gain. Use the earlier activation to cloak before the volley, get your boarders across before the enemy shuts down TPL, or fire Ion Cannon before their defensive cycle. |
+| EMP shuts down your Cloak, TPL, or Ion Cannon | Field **three Athletes** to unlock **Team Spirit**. Assign an Athlete to the room you need back online. | An eligible attack or repair action in that room clears its debuffs, including EMP, on an **8-second cooldown**. Give the Athlete a way to repair the damaged room or fight an intruder there. An idle Athlete needs an eligible action to trigger the cleanse. |
+| Enemy shield generator is about to recharge the shield in the opening exchange | Board the Shield Generator with **System Hack** or **Ultra Dismantle**. Focus your opening volley on the same window. | Use **System Hack** to hold the room’s reload while EMP lasts. Stored progress is retained, so stagger follow-up disables if you need to keep the room locked. Use **Ultra Dismantle** after your boarders or weapons soften the room to take it offline until the enemy repairs it. |
+
+[Athletes trigger and cooldown](https://blog.pixelstarships.com/2025/06/18/galaxy-patch-notes-v0-999-25/) · [EMP and room progress](https://blog.pixelstarships.com/2025/04/15/galaxy-patch-notes-v0-999-20/)

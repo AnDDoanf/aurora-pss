@@ -6,68 +6,59 @@ level: "beginner"
 
 ### Trigger condition {#trigger-condition}
 
-An AI implementation is a statement of the form `IF <CONDITION> THEN <ACTION>` .
+Each AI rule pairs a condition with an action. The game checks rows from top to bottom. **None** is always true, so it works as a fallback at the bottom of a list. The first eligible action of each type takes priority. Power, ammunition, and targeting are separate action types.
 
-The game calculates the entire game state 40 times per second, called 40 frames. At each frame, if `<CONDITION>` is true, the room or crew will receive `<ACTION>` to perform at that frame.
+![In-game AI condition picker](/guide-images/en/trigger-condition.png)
 
-*We see a crew going from room A to room B in 1 second. In reality, that crew received 40 consecutive orders to move in 1 second.*
+#### Rule order
 
-Here are examples of some conditions:
+Turn the room off during its cooldown and restore power when it can work again.
 
-![PSS guide illustration 24](/guide-images/en/trigger-condition.png)
+```ai-rules
+Current Room On Cooldown => Set Zero Power
+None => Set Maximum Power
+```
 
-It looks like there are many, but actually there are only two or three different types:
+Reversing the order gives maximum power priority in every pass. The cooldown check loses its chance to set power.
 
-* No conditions, just do it anytime  
-* The SHIP's HP is something like that  
-* This CREW's HP is somehow like that  
-* HP of this ROOM / room the crew is standing in / room of a certain type \- something like that  
-* This ROOM / the room where the crew is standing / the room is of a certain type \- has something (has own crew, has enemy crew, no own crew, no enemy crew...)
+```ai-rules
+None => Set Maximum Power
+Current Room On Cooldown => Set Zero Power
+```
 
-Conditions are always checked from top to bottom, if you set AI as follows:
+#### Basic missile room
 
-1. 1\. If you're TIRED, rest  
-2. 2\. DO NOT \- stand
+These three rows set power, select the cheapest available ammunition, and target a valid random enemy room in the same pass.
 
-Then it's okay, if you're tired, you rest, if you're not tired, that setting is not activated, and line 2 is activated, and you stand. But if you set:
+```ai-rules
+None => Set Maximum Power
+None => Set Cheapest Items
+None => Target Random Enemy Room
+```
 
-1. 1\. DO NOT \- stand  
-2. 2\. If you're TIRED, rest
+#### Prioritize enemy missile rooms
 
-The condition in order 1 is always true and you will never get a break. That is the conflict of conditions, it can be disadvantageous or beneficial, depending on how you take advantage of it.
+Line 3 checks whether any enemy missile room still has HP. Line 4 takes over when no eligible missile room remains.
 
-Now let's look at a basic installation of the MSL (missile) room:
+```ai-rules
+None => Set Maximum Power
+None => Set Cheapest Items
+Enemy Missile Room HP > 0% => Target Enemy Missile Room
+None => Target Random Enemy Room
+```
 
-1. 1\. NO\- maximum power  
-2. 2\. DON'T choose cheap items  
-3. 3\. NO \- look at random enemy rooms
+#### Switch targets after hull damage
 
-The word NO above means there are no conditions, it means you can do it, not you can't. And with AI on, all three actions are performed. MSL will fire cheap items, with maximum energy, into random enemy rooms.
+The missile room targets a valid random enemy room at full hull HP. Once your ship drops below its starting HP, line 3 prioritizes an enemy missile room when one is eligible. Line 4 is the fallback.
 
-Upgrading the above example:
+```ai-rules
+None => Set Maximum Power
+None => Set Cheapest Items
+Your Ship HP < 100% => Target Enemy Missile Room
+None => Target Random Enemy Room
+```
 
-1. 1\. NO\- maximum power  
-2. 2\. DON'T choose cheap items  
-3. 3\. DO NOT \- aim at enemy missile defenses  
-4. 4\. NO \- look at random enemy rooms
-
-Similar to the previous example, but the SIGHT action on line three has been selected, so even though the condition on line 4 is still true, your department will always execute the command on line 3 first if the enemy ship has MSL(missiles). Thus your MSL will destroy enemy missile room after enemy missile room, UNTIL YOUR DEFENSE CAN NO LONGER SIGHT THE ENEMY MISSILE ROOM due to:
-
-1. The enemy ship has no missiles  
-2. All enemy missile defenses have been broken
-
-… then action line 4 will be selected.
-
-Let's look at another example:
-
-1. 1\. NO\- maximum power  
-2. 2\. DON'T choose cheap items  
-3. 3\. Your ship's HP \< 100% \ - watch for enemy missiles  
-4. 4\. NO \- look at random enemy rooms
-
-Here, right from the beginning of the fight, your HP is 100%, line 3 is not activated, your MSL will fire random missile defenses, but once you have received hull damage, your HP will now always be 100% low and the MSL will fire enemy missile defenses. However, once there are no more missiles to aim at, the MSL will fire at random missiles again.
-
-Of course we don't want to shoot room after room, we want to destroy the hull, so we need to do something else.
+See the [Condition and Action List](/en/guide/ais/condition-action-list) for game API labels and requirements.
 
 #### Current condition groups
 

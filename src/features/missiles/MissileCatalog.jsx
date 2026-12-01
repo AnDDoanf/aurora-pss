@@ -6,6 +6,7 @@ import { EntityCard } from '../../components/ui/EntityCard';
 import { DataTable } from '../../components/ui/DataTable';
 import { FilterDrawer } from '../../components/ui/FilterDrawer';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
+import { projectileShieldDamage, projectileTracking } from '../../utils/projectileStats';
 
 export function MissileCatalog() {
   const { lang } = useParams();
@@ -50,14 +51,15 @@ export function MissileCatalog() {
     const topLevel = g.levels[g.levels.length - 1];
     const rootLevel = g.levels[0];
     
-    const baseName = (rootLevel.MissileName || '').replace(/\s+Lv\d+/i, '').trim();
+    const baseName = (rootLevel.MissileDesignName || '').replace(/\s+Lv\d+/i, '').trim();
 
     return {
       id: rootLevel.MissileDesignId,
-      name: baseName || topLevel.MissileName || 'Ammunition',
+      name: baseName || topLevel.MissileDesignName || 'Ammunition',
       spriteId: topLevel.SpriteId || rootLevel.SpriteId,
       maxSystemDamage: topLevel.SystemDamage || 0,
-      maxShieldDamage: topLevel.ShieldDamage || 0,
+      maxShieldDamage: projectileShieldDamage(topLevel),
+      maxTracking: projectileTracking(topLevel),
       maxCharacterDamage: topLevel.CharacterDamage || 0,
       levels: g.levels
     };
@@ -67,7 +69,7 @@ export function MissileCatalog() {
     if (!search.trim()) return true;
     const query = search.toLowerCase();
     return m.levels.some(levelMissile => 
-      (levelMissile.MissileName || '').toLowerCase().includes(query) || 
+      (levelMissile.MissileDesignName || '').toLowerCase().includes(query) ||
       String(levelMissile.MissileDesignId).includes(query)
     );
   });
@@ -100,7 +102,8 @@ export function MissileCatalog() {
       )
     },
     { key: 'SystemDamage', header: 'Sys Dmg', cell: (m) => m.maxSystemDamage || 0 },
-    { key: 'ShieldDamage', header: 'Shd Dmg', cell: (m) => m.maxShieldDamage || 0 },
+    { key: 'maxShieldDamage', header: t('pages.guide.dps.damage.shield'), cell: (m) => m.maxShieldDamage },
+    { key: 'maxTracking', header: t('pages.guide.dps.tracking'), cell: (m) => m.maxTracking },
     { key: 'CharacterDamage', header: 'Crew Dmg', cell: (m) => m.maxCharacterDamage || 0 }
   ];
 
@@ -141,7 +144,8 @@ export function MissileCatalog() {
               targetPath={`/${lang}/library/missiles/${m.id}`}
               stats={[
                 { label: 'Sys Dmg', value: m.maxSystemDamage || 0 },
-                { label: 'Shd Dmg', value: m.maxShieldDamage || 0 },
+                { label: t('pages.guide.dps.damage.shield'), value: m.maxShieldDamage },
+                { label: t('pages.guide.dps.tracking'), value: m.maxTracking },
                 { label: 'Crew Dmg', value: m.maxCharacterDamage || 0 }
               ]}
             />

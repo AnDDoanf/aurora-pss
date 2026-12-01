@@ -1,5 +1,7 @@
 import fs from 'fs';
 import path from 'path';
+import { localizedRoomGuideSlug } from '../src/features/guide/roomGuideRoutes.js';
+import { crewGuideSlugs } from '../src/features/guide/crewGuideRoutes.js';
 
 const SITE_URL = (process.env.SITE_URL || 'https://pixelstarships.guide').replace(/\/$/, '');
 const activeDir = path.join(process.cwd(), 'public', 'data', 'active');
@@ -20,6 +22,7 @@ const staticRoutes = [
   '/guide/rooms',
   '/guide/strategies',
   '/guide/ais',
+  '/guide/ais/condition-action-list',
   '/library/crew',
   '/library/rooms',
   '/library/ships',
@@ -48,6 +51,12 @@ const urls = [];
 for (const lang of languages) {
   for (const route of staticRoutes) {
     urls.push(`${SITE_URL}/${lang}${route}`);
+  }
+  for (const slug of ['non-combat-rooms', 'utility-rooms']) {
+    urls.push(`${SITE_URL}/${lang}/guide/rooms/${localizedRoomGuideSlug(slug, lang)}`);
+  }
+  for (const slug of crewGuideSlugs(lang)) {
+    urls.push(`${SITE_URL}/${lang}/guide/crews/${slug}`);
   }
 }
 

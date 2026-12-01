@@ -1,3 +1,6 @@
+import { localizedRoomGuideSlug } from '../features/guide/roomGuideRoutes';
+import { localizedCrewGuideSlug } from '../features/guide/crewGuideRoutes';
+
 export const LANGUAGES = [
   { code: 'en', label: 'English', hreflang: 'en' },
   { code: 'vi', label: 'Tiếng Việt', hreflang: 'vi' },
@@ -13,7 +16,11 @@ export const LANGUAGE_CODES = LANGUAGES.map(({ code }) => code);
 export const isSupportedLanguage = (code) => LANGUAGE_CODES.includes(code);
 export const replaceLanguageInPath = (pathname, language) => {
   const prefixPattern = new RegExp(`^/(${LANGUAGE_CODES.join('|')})(?=/|$)`);
-  return prefixPattern.test(pathname)
+  const path = prefixPattern.test(pathname)
     ? pathname.replace(prefixPattern, `/${language}`)
     : `/${language}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
+  return path.replace(/^(\/[^/]+\/guide\/(rooms|crews))\/([^/]+)(\/?$)/, (_path, root, group, slug, trailingSlash) => {
+    const localizedSlug = group === 'rooms' ? localizedRoomGuideSlug : localizedCrewGuideSlug;
+    return `${root}/${localizedSlug(slug, language)}${trailingSlash}`;
+  });
 };

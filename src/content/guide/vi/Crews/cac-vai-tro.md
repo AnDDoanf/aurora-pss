@@ -6,14 +6,14 @@ level: "beginner"
 
 ### Các vai trò {#các-vai-trò}
 
-Tùy vào chiến thuật của tàu mà sẽ có các role khác nhau cho crew của bạn. Nhìn chung, có khoảng 8 vai trò khác nhau trong meta hiện tại:
+Phân vai cho thủy thủ theo chiến thuật của tàu.
 
 * Đứng súng: sử dụng chỉ số vũ khí  
 * Khoa học: sử dụng chỉ số khoa học  
 * Kỹ sư: sử dụng chỉ số kỹ sư  
 * Phi công: sử dụng chỉ số phi công  
 * Sửa chữa: sử dụng khả năng sống dai, chạy khỏe, kỹ năng sửa chữa nhanh  
-* Thúc giục: sủ dụng kỹ năng thúc giục  
+* Hỗ trợ chiến thuật (Utility Crew): dùng kỹ năng hoặc perk bộ sưu tập đúng thời điểm để khắc chế một chiến thuật cụ thể
 * Đổ bộ: sử dụng chỉ số tấn công, kỹ năng tất sát, kỹ năng phá hủy, đóng băng, gây cháy, hỏa bước, sống dai cũng là một lợi thế  
 * Chống đổ bộ: sử dụng chỉ số tấn công, kỹ năng tất sát, đóng băng, sống dai là một lợi thế
 
@@ -30,11 +30,15 @@ Một số crew có thể dùng được ở nhiều vai trò, nhưng thường 
 
 Để biết có thể sử dụng một crew vào việc gì, hãy nhìn vào thông tin của nó:
 
-![PSS guide illustration 17](/guide-images/vi/cac-vai-tro.png)![PSS guide illustration 18](/guide-images/vi/cac-vai-tro-2.png)
+![PSS guide illustration 17](/guide-images/vi/cac-vai-tro.png)![PSS guide illustration 18](/guide-images/shared/vi/crew-profile.png)
 
 Y tá nam thích hợp để làm một crew sửa chữa, nó có chỉ số sửa chữa không tệ, máu không quá thấp và khi kết hợp với kỹ năng sẽ cho khả năng sống lâu.
 
 Đô đốc Serena là một crew đứng súng tiềm năng với chỉ số Vũ khí cao ngất ngưởng, và kỹ năng Tử quyền trao thêm cho crew này khả năng diệt crew địch đổ bộ.
+
+#### Hỗ trợ chiến thuật (Utility Crew)
+
+Giao cho thủy thủ hỗ trợ một phòng và một mục tiêu về thời điểm. **Stasis Shield** bảo vệ phòng quan trọng qua một đợt dồn sát thương. **Rush Command** giúp Cloak, phòng dịch chuyển (TPL) hoặc Ion Cannon kích hoạt sớm hơn. Thủy thủ **Athletes** có thể dùng Team Spirit để xóa EMP khỏi một trong các phòng đó. Đội đổ bộ hỗ trợ dùng **System Hack** hoặc **Ultra Dismantle** để ngắt hoạt động của phòng địch vào lúc quan trọng. Đây có thể là nhiệm vụ chính hoặc nhiệm vụ phụ của pháo thủ, người sửa chữa hay người đổ bộ. Xem [các tình huống khắc chế](/vi/guide/crews/co-che-combat-cua-crew).
 
 #### Bao nhiêu crew cho mỗi role
 
@@ -55,6 +59,6 @@ Mỗi vai trò có một kỹ năng liên quan đề xuất. Tuy vậy, các cre
 * Đứng súng, khoa học, động cơ: nên có kỹ năng hồi máu hay chữa thương. Crew đứng súng có thể có thêm vai trò thúc giục, phòng thủ, hay sửa chữa.  
 * Phi công: nên có kỹ năng thúc giục, chữa thương, hồi máu. Có thể đóng thêm vai trò sửa chữa, chống đổ bộ.  
 * Sửa chữa: nên có kỹ năng hồi máu, chữa thương, sửa chữa tức thời. Có thể đóng thêm vai trò thúc giục, chống đổ bộ.  
-* Thúc giục: bắt buộc phải có kỹ năng thúc giục  
+* Hỗ trợ chiến thuật: chọn Stasis Shield, Rush Command, Team Spirit, System Hack hoặc Ultra Dismantle theo phòng và đợt mở màn cần khắc chế.
 * Đổ bộ: nên có kỹ năng khí độc, tử quyền, hack, phá hủy, đóng băng, gây cháy, hỏa bước, hồi máu. Trước khi đổ bộ, các crew đổ bộ có thể đóng bất kỳ vai trò nào khác phù hợp với chỉ số của chúng.  
 * Chống đổ bộ: tốt nhất nên có đóng băng, tử quyền, khí độc, hồi máu. Crew chống đổ bộ KHÔNG có vai trò phụ, nói đúng hơn, chống đổ bộ LÀ một vai trò phụ, bạn nên có thật nhiều crew có thể đóng được vai trò phụ này, bên cạnh vai trò chính của chúng.

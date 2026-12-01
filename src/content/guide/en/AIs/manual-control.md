@@ -4,29 +4,24 @@ order: 14
 level: "beginner"
 ---
 
-### Manual control {#manual-control}
+During a ship battle, manual commands let you change room power, switch ammo, select a target, or activate a crew skill. Use the battle controls for the room or crew you want to direct.
 
-When you take manual control, you're actually adding a NO:do-whatever AI setting to the top of the AI settings list. Your command to do something falls into one of four action groups, just like other AI settings, and the effect when you override it will be different in each group:
+#### Room power
 
-#### Adjust energy consumption
+Select the room and adjust its assigned power with the power control. The ship shares the power supplied by its reactors, so check how much power is available and make sure your shields, weapons, or teleporter still have the power they need. Room power changes are locked while a volley is firing. [Official volley-fire rules](https://blog.pixelstarships.com/2024/09/11/galaxy-patch-notes-v0-999-10/)
 
-You adjust the room's energy consumption by scrolling up and down.
+#### Ammunition
 
-The maximum amount of energy you can pull is equal to the room's current HP. In the opposite direction, the maximum energy level that the reactor provides is equal to its current HP.
+Select an ammo-using room, open its ammo selector, and pick an available round. This changes the ammunition for that room. Check the selected round and remaining stock before the next shot.
 
-\*Energy is a shared resource in all rooms. When you override the energy usage in one room, all energy management AIs in other rooms will no longer function, which is extremely dangerous if you encounter an opponent who is equal or stronger than you.
+#### Room targets and crew movement
 
-#### Choose ammo
+- **Room:** Select a weapon room and choose its target through the battle controls. If the target is destroyed or becomes invalid, check where the room is aiming before the next shot.
+- **Crew:** Select a crew member and send them to the room you want them to reach. Use a destination with a valid route. Moving to an enemy ship requires a working boarding route.
+- **Anti-craft:** Use the room’s manual **Target Mode** command to change which craft it prioritizes. [Official Target Mode notes](https://blog.pixelstarships.com/2026/06/17/hull-14-major-update-patch-notes-v0-999-55/)
 
-You choose bullets by choosing bullets, that's all. And the room will shoot with that bullet forever. This setting does not affect other rooms.
+#### Activate a crew skill
 
-#### Select target
+Double-tap the crew member to request their special ability. The crew needs an available use and must meet the skill’s requirements. For example, wait until the defender shares a room with a boarder before requesting **Critical Strike**. Some self-targeted skills, such as **First Aid** and **Phase Shift**, can trigger while the crew is away from its target room. [Official crew ability notes](https://blog.pixelstarships.com/2020/10/01/galaxy-patch-notes-v0-961/)
 
-When you select a target for a room or crew, the room will shoot targets that match the conditions you set until all possible rooms are destroyed. For crew, the crew will choose the room closest to them that satisfies the conditions.
-
-#### Use abilities
-
-You can force a crew to use an ability manually, by double-tapping the crew. This only works when the crew is in a place where they can use their abilities. Understandably, you cannot use the Destroy/Fire/Hack skill on your own ship.
-
-\*\*\*A very important note about the mechanism:  
-Crew's priority in using skills depends on their standing position inside or outside the room. To make it easier to understand, let's assume: Your Crew A is standing inside MLZ and has the skill Crit/Poison Gas. Your ship now has an enemy Crew B landing on it with the purpose of destroying your ship. The enemy crew also has the Crit/Gas skill. Crew B went to Crew A's room, the 2 Crew found each other \<3. At this point, you would probably think that 2 crews A and B would perform the Death Fist at the same time\!? But NO, Crew B will use the Death Fist and finish off Crew A first. In short, the priority of performing skill for crew entering the room from outside will always be higher than the crew standing in the room regardless of whether they are the enemy or our side.
+See [Crew Skills and AI](/en/guide/crews/crew-skills) for skill triggers and [Crew Combat and Command Order](/en/guide/crews/crew-combat-mechanics) for positioning and crew priority.

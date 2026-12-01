@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ImageOff, Sparkles } from 'lucide-react';
 import { publicUrl } from '../../utils/publicUrl';
 import { loadSpritesMap } from '../../utils/spriteUtils';
@@ -6,32 +6,27 @@ import { loadSpritesMap } from '../../utils/spriteUtils';
 export function SpriteFrame({
   spriteId,
   fallbackSpriteId,
+  ...props
+}) {
+  return <SpriteFrameImage key={JSON.stringify([spriteId, fallbackSpriteId])} spriteId={spriteId} fallbackSpriteId={fallbackSpriteId} {...props} />;
+}
+
+function SpriteFrameImage({
+  spriteId,
+  fallbackSpriteId,
   alt = '',
   size = 'md',
   borderless = false,
+  loading: loadMode = 'eager',
   className = ''
 }) {
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [currentUrl, setCurrentUrl] = useState(null);
-  const [activeSpriteId, setActiveSpriteId] = useState(null);
+  const initialSpriteId = spriteId || fallbackSpriteId;
+  const [currentUrl, setCurrentUrl] = useState(() => initialSpriteId ? publicUrl(`/assets/sprites/${initialSpriteId}.webp`) : null);
+  const [activeSpriteId, setActiveSpriteId] = useState(initialSpriteId);
   const [triedMappedAsset, setTriedMappedAsset] = useState(false);
-  const [usingFallbackSprite, setUsingFallbackSprite] = useState(false);
-
-  useEffect(() => {
-    const initialSpriteId = spriteId || fallbackSpriteId;
-    setError(false);
-    setLoading(true);
-    setTriedMappedAsset(false);
-    setUsingFallbackSprite(!spriteId && Boolean(fallbackSpriteId));
-    setActiveSpriteId(initialSpriteId || null);
-    if (initialSpriteId) {
-      setCurrentUrl(publicUrl(`/assets/sprites/${initialSpriteId}.webp`));
-    } else {
-      setCurrentUrl(null);
-      setError(true);
-    }
-  }, [spriteId, fallbackSpriteId]);
+  const [usingFallbackSprite, setUsingFallbackSprite] = useState(!spriteId && Boolean(fallbackSpriteId));
 
   const tryFallbackSprite = () => {
     if (
@@ -87,7 +82,7 @@ export function SpriteFrame({
   if (borderless) {
     return (
       <div className={`relative flex items-center justify-center ${sizeClasses} ${className}`}>
-        {loading && (
+        {loading && loadMode === 'eager' && (
           <div className="absolute inset-0 flex items-center justify-center animate-pulse">
             <Sparkles className="h-4 w-4 text-slate-500" />
           </div>
@@ -95,9 +90,11 @@ export function SpriteFrame({
         <img
           src={currentUrl}
           alt={alt}
+          loading={loadMode}
+          decoding="async"
           onLoad={() => setLoading(false)}
           onError={handleImageError}
-          className={`w-full h-full object-contain [image-rendering:pixelated] transition-opacity duration-150 ${loading ? 'opacity-0' : 'opacity-100'}`}
+          className="relative w-full h-full object-contain [image-rendering:pixelated]"
         />
       </div>
     );
@@ -105,7 +102,7 @@ export function SpriteFrame({
 
   return (
     <div className={`relative flex items-center justify-center overflow-hidden rounded-lg bg-slate-900/60 border border-slate-800 p-1 ${sizeClasses} ${className}`}>
-      {loading && (
+      {loading && loadMode === 'eager' && (
         <div className="absolute inset-0 flex items-center justify-center bg-slate-900 animate-pulse">
           <Sparkles className="h-4 w-4 text-slate-700" />
         </div>
@@ -113,9 +110,11 @@ export function SpriteFrame({
       <img
         src={currentUrl}
         alt={alt}
+        loading={loadMode}
+        decoding="async"
         onLoad={() => setLoading(false)}
         onError={handleImageError}
-        className={`max-w-full max-h-full object-contain [image-rendering:pixelated] transition-opacity duration-150 ${loading ? 'opacity-0' : 'opacity-100'}`}
+        className="relative max-w-full max-h-full object-contain [image-rendering:pixelated]"
       />
     </div>
   );

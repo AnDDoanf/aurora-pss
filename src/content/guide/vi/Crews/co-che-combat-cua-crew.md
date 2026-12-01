@@ -1,43 +1,59 @@
 ---
-title: "Cơ chế combat của crew"
+title: "Giao tranh và thứ tự thực thi lệnh"
 order: 8
 level: "beginner"
 ---
 
-## Cơ chế hoạt động của đổ bộ và giao tranh chống đổ bộ {#cơ-chế-hoạt-động-của-đổ-bộ-và-giao-tranh-chống-đổ-bộ}
+#### Vị trí xuất phát và ô đứng trong phòng
 
-Đổ bộ nói đến việc crew của tàu chúng ta thông qua cửa dịch chuyển đặt trong phòng TLP để dịch chuyển vào một phòng chỉ định trên tàu địch, kích hoạt khả năng tấn công phòng và crew của tàu địch. Thông qua đó làm trục trặc khả năng hoạt động của tàu địch, làm giảm áp lực mà tàu địch gây lên tàu của bạn và tạo điều kiện để các vũ khí trên tàu của bạn tạo ra sát thương lên thân tàu nhằm dẫn tới chiến thắng.
+**Origin Room** là phòng xuất phát. **Current Room** là phòng thủy thủ đang đứng. **Target Room** là phòng mà lệnh hiện tại chỉ định. Thủy thủ có thể đang ở một phòng nhưng đang nhắm phòng khác.
 
-Đổ bộ có thể coi là một trong những chiến thuật nguy hiểm nhất trong PSS. Vậy nên có kể hoạch chống đổ bộ cũng là một phần việc mà bạn phải để tâm đến. Bài viết này làm rõ các cơ chế của trò chơi xoay quanh đổ bộ và combat chống đổ bộ, nhằm làm tiền đề trước khi đi vào AI đổ bộ và chống đổ bộ.
+Số ô đứng trong mỗi phòng có giới hạn. Hai phe có thể đứng đối diện nhau trong cùng một phòng. Sau khi vào vị trí, thủy thủ đủ điều kiện có thể hỗ trợ phòng, sửa phòng hoặc đánh thường. Chừa đường từ phòng xuất phát đến mục tiêu, kiểm tra cửa và thang, rồi xem có bao nhiêu người cùng đi vào một phòng.
 
-### Cơ chế combat của crew {#cơ-chế-combat-của-crew}
+![Vị trí đối diện của thủy thủ hai phe](/guide-images/vi/co-che-combat-cua-crew.png)
 
-#### Slot phòng
+Phòng đông người dễ chịu kỹ năng diện rộng. Kỹ năng theo phòng có thể tác động đến thủy thủ đang di chuyển dù giao tranh thường chưa bắt đầu. Đặt đội phòng thủ gần điểm địch có thể vào. Khi đổ bộ, tính thời gian di chuyển và các hiệu ứng cản đường của địch.
 
-Chúng ta biết là mỗi phòng có một số lượng giới hạn crew có thể đứng buff. Chúng ta gọi mỗi vị trí đứng là một slot, và số lượng crew có thể đứng buff là số slot. Trong bài viết này chúng ta đặt tên là A, B, C… theo thứ tự về thâm niên.
+#### Mẫu lệnh
 
-![PSS guide illustration 19](/guide-images/vi/co-che-combat-cua-crew.png)A, B, C
+| Vai trò | Vị trí xuất phát | Lệnh chọn mục tiêu mẫu, theo thứ tự ưu tiên |
+| --- | --- | --- |
+| Pháo thủ | Trong phòng vũ khí cần hỗ trợ. | Dùng phòng vũ khí làm phòng xuất phát. Cuối danh sách đặt **None → Target Origin Room**. Chỉ thêm lệnh rời phòng khẩn cấp khi chiến thuật cần. |
+| Sửa chữa | Cách hệ thống quan trọng một đoạn ngắn. | **Origin Room HP < 100% → Target Origin Room** cho người sửa phòng cố định. Người sửa lưu động có thể dùng **Friendly Room HP ≤ 50% → Target Condition Room**, rồi **None → Target Origin Room**. |
+| Chống đổ bộ | Gần phòng dịch chuyển, lò phản ứng hoặc nơi địch hay đáp xuống. | **Friendly Room Has Enemy Crew → Target Condition Room**, rồi **None → Target Origin Room**. Với người cần đứng giữ một chốt, ưu tiên lệnh theo phòng xuất phát. |
+| Hỗ trợ chiến thuật (Utility Crew) | Trong phòng phe mình cần hỗ trợ, hoặc gần phòng dịch chuyển có điện nếu được giao mục tiêu trên tàu địch. | Khi hỗ trợ phòng phe mình, dùng **None → Target Origin Room** làm lệnh dự phòng và đặt riêng thời điểm **Use Special Power**. Khi đổ bộ, chọn phòng địch rồi giữ kỹ năng đến khi tới nơi. Thủy thủ Athletes kích hoạt Team Spirit khi tấn công hoặc sửa chữa trong phòng bị ảnh hưởng. |
+| Đổ bộ | Gần phòng dịch chuyển có điện và có lối tiếp cận. | Chọn phòng địch làm mục tiêu. Khi đường dịch chuyển khả dụng, thủy thủ sẽ đi qua phòng dịch chuyển. Đồng bộ thời điểm người đi đầu và cả đội đến nơi. |
 
-Mỗi phòng có hai bộ slot A/B/C cho mỗi phe. Tức là một phòng 2×3 có thể chứa được 6 crew – bao gồm 3 phe mình và 3 phe địch. Bộ A, B, C dành cho crew của bạn thì xếp theo thứ tự từ trái sang phải, còn bộ dành cho crew phe địch thì từ phải sang trái nghĩa là C’, B’, A’. Điều này giúp tạo nên quang cảnh hai crew đứng ở hai phía và chíu chíu nhau như bạn thường thấy khi pvp.
+Xem ai đến trước và phe địch hành động thế nào trong bản xem lại. [Dịch chuyển và chống dịch chuyển](/vi/guide/rooms/teleport-va-anti-teleport) giải thích đường đổ bộ.
 
-![PSS guide illustration 20](/guide-images/vi/co-che-combat-cua-crew-2.png)A và A’
+#### Đặt tên và thứ tự thực thi lệnh
 
-Slot của các crew trong phòng được xếp đặt theo [thâm niên](http://local.nguyenbinhson.com/crew/seniority-101/) của crew. Nghĩa là giả sử phòng đã có slot A và B có hai crew trẻ đứng. Nếu một crew già bước vào thì hai crew trẻ sẽ dịch bước sang slot B và C, nhường slot A cho crew già. Tương tự như vậy, khi crew già không còn ở trong phòng nữa thì hai crew trẻ sẽ di chuyển để nhận lại slot A và B.
+Thứ tự ưu tiên của thủy thủ quyết định ai hành động trước khi nhiều thủy thủ cùng phe sẵn sàng làm một việc. Trò chơi xếp thứ tự theo chữ và số trong tên. Dùng Name Tag để đổi tên. Nhà phát triển xác nhận ký tự số có thứ tự ưu tiên cao hơn chữ cái. [Thay đổi thứ tự ưu tiên chính thức](https://blog.pixelstarships.com/2022/10/31/introducing-the-galactic-council/)
 
-#### Vào vị trí
+Nếu **Z Repair** và **A Repair** có cùng lệnh chọn phòng để sửa và cùng đủ điều kiện trong một tick, **Z Repair** có thứ tự chữ cái cao hơn và được xử lý trước. Cả hai vẫn có thể chạy lệnh nếu điều kiện tiếp tục đúng. Nếu muốn chỉ gọi người thứ hai khi cần, đặt ngưỡng HP thấp hơn hoặc giao mục tiêu khác cho người đó.
 
-Crew cần phải đứng vào slot thì mới có thể tham gia combat tay đôi – bao gồm cả tấn công lẫn làm mục tiêu tấn công. Điều này có nghĩa là crew không thể vừa đi vừa bắn được. Và crew đang di chuyển ngang qua phòng cũng sẽ không thể bị crew địch đang đứng trong phòng ngắm làm mục tiêu.
+![Hai thủy thủ cùng đủ điều kiện chạy lệnh sửa chữa trong cùng một nhịp. Z Repair được xử lý trước A Repair.](/guide-images/vi/co-che-combat-cua-crew-command-order.webp)
 
-Crew nào tự đi vào phòng (không phải bằng TLP mà vào được phòng) sẽ phải đi tiếp cho đến khi tới được slot. Crew dịch chuyển tức thời vào phòng trong phòng thì ngay lập tức đến được slot, nhưng bù lại sẽ phải chịu 0.5s đứng hình. Crew nào vốn đã đứng sẵn ở slot từ trước thì tất nhiên có thể ngay lập tức bắt đầu combat.
+Thứ tự dòng lệnh trong AI của từng thủy thủ cũng quan trọng. Đặt lệnh cụ thể trước lệnh dự phòng chung. Quãng đường, mục tiêu hiện tại và yêu cầu riêng của kỹ năng có thể thay đổi thời điểm mỗi người đủ điều kiện. Hãy thử trong trận tập với đúng vị trí xuất phát dự kiến.
 
-#### Khóa mục tiêu và combat
+#### Khi nào dùng kỹ năng
 
-Phải khóa được mục tiêu thì mới tấn công được. Khi combat tay đôi, mục tiêu được chọn để các bên tấn công trước sẽ luôn là crew tại A và A’. Hễ crew tại A chết đi thì crew tại B sẽ bước tới đảm nhiệm slot đó và trở thành mục tiêu mới.
+![Hai thủy thủ đối địch trong cùng một phòng, với số HP hiển thị](/guide-images/vi/co-che-combat-cua-crew-2.png)
 
-Không nhất thiết crew phải đứng tại slot thì mới bắt đầu bị ngắm bắn, trên thực tế chúng bắt đầu có khả năng bị ngắm bắn từ khi chúng có ý định đứng vào slot A.
+- **Một kẻ đổ bộ tới trước.** Giữ Critical Strike cho địch đầu tiên trong phòng phòng thủ. Dùng First Aid sau khi đã mất đủ máu và vẫn sống được đến lúc kích hoạt.
+- **Nhiều địch tập trung trong lò phản ứng.** Dùng Lethal Gas để đánh cả nhóm hoặc Cryo Blast để câu giờ cho đội sửa chữa. Đặt người phòng thủ gần đó để tới khi địch còn tập trung.
+- **Lò phản ứng bị dồn hỏa lực.** Cho người sửa ưu tiên đi trước và giữ Urgent Repair cho lúc phòng đã hư hại đáng kể. Đặt ngưỡng thấp hơn cho người thứ hai để các hệ thống khác vẫn có người trực.
+- **Thủy thủ cần qua phòng nguy hiểm.** Phase Shift bảo vệ người đang di chuyển.
 
-Vậy là crew đang chạy công chuyện ngang qua phòng có crew địch thì sẽ không thể bị crew địch ngắm bắn. Tuy vậy, nếu crew có ý định chạy vào chính phòng có crew địch (phòng mục tiêu có crew địch) thì ngay khi hai con crew giáp mặt nhau, chúng sẽ bắt đầu target nhau. Tất nhiên con mới chạy vào phòng sẽ thiệt thòi một chút bởi nó phải chạy tới slot của mình thì mới bắt đầu bắn được.
+Xem [Kích hoạt kỹ năng và AI](/vi/guide/crews/ky-nang-cua-crew) để đặt riêng lệnh chọn phòng và lệnh dùng kỹ năng. [Thay đổi thủy thủ và Stasis chính thức](https://blog.pixelstarships.com/2024/04/09/galaxy-patch-notes-v0-998-16/)
 
-Như trên đã nói, các crew không bị khóa mục tiêu thì sẽ không bị tấn công. Nhưng chúng có thể bị ảnh hưởng bởi các skill đến từ combat trong phòng, chẳng hạn hồi máu, khí độc, sóng băng…
+#### Khắc chế bằng thủy thủ hỗ trợ
 
-Các crew sẽ tấn công, một giây một lần, vào crew bị khóa. Điều này có nghĩa là một crew có thể bị đánh hội đồng, nhưng lại thì lúc nào cũng chỉ bèm duy nhất vào crew đang khóa. Lượng sát thương gây ra khi đánh tay đôi sẽ bằng với chỉ số tấn công của crew.
+| Chiến thuật của địch | Cách bố trí | Thời điểm |
+| --- | --- | --- |
+| Dồn hỏa lực đầu trận vào phòng quan trọng | Đặt thủy thủ có **Stasis Shield** trong phòng dự kiến bị nhắm. | Dùng ngay trước khi đợt tấn công chạm mục tiêu. Stasis cũng tạm dừng hoạt động của phòng, nên nếu kịp, hãy để phòng kích hoạt trước. Lò phản ứng ngừng cấp điện trong thời gian Stasis. |
+| Địch tàng hình, đổ bộ hoặc khai hỏa trước | Đặt thủy thủ có **Rush Command** trong Cloak Generator, phòng dịch chuyển (TPL) hoặc Ion Cannon. | Dùng Rush khi phòng còn tiến độ nạp để cộng thêm. Tận dụng lượt kích hoạt sớm để tàng hình trước loạt bắn, đưa đội đổ bộ sang trước khi địch khóa TPL hoặc bắn Ion Cannon trước lượt phòng thủ của địch. |
+| EMP khóa Cloak, TPL hoặc Ion Cannon | Dùng **ba thủy thủ Athletes** để mở **Team Spirit**. Bố trí một người trong phòng cần khôi phục. | Khi người đó tấn công hoặc sửa chữa đủ điều kiện trong phòng, perk xóa hiệu ứng bất lợi như EMP và có **hồi chiêu 8 giây**. Tạo cơ hội sửa phòng bị hư hoặc đánh kẻ đổ bộ. EMP chỉ gây hiệu ứng có thể khiến người đang trực chưa có hành động để kích hoạt perk. |
+| Máy phát khiên địch sắp nạp khiên trong đợt giao tranh đầu tiên | Đổ bộ vào Shield Generator với **System Hack** hoặc **Ultra Dismantle**. Canh loạt bắn của mình trùng với thời gian phòng bị khóa. | **System Hack** giữ tiến độ nạp đứng yên khi EMP còn hiệu lực. Phòng giữ tiến độ đã tích lũy, nên giãn cách các lượt vô hiệu hóa nếu cần khóa lâu hơn. Dùng **Ultra Dismantle** sau khi đội đổ bộ hoặc vũ khí đã bào HP phòng để phá phòng cho đến khi địch sửa lại. |
+
+[Điều kiện và hồi chiêu của Athletes](https://blog.pixelstarships.com/2025/06/18/galaxy-patch-notes-v0-999-25/) · [EMP và tiến độ nạp phòng](https://blog.pixelstarships.com/2025/04/15/galaxy-patch-notes-v0-999-20/)

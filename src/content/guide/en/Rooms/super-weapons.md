@@ -4,24 +4,12 @@ order: 5
 level: "beginner"
 ---
 
-### Super Weapons
+### Faction superweapons
 
-Faction superweapons use mutually exclusive size sets: smaller sets permit more rooms at lower individual strength, while the original rooms retain the large-set limit.
+Galaxy introduced faction superweapons, including the Federation Superlaser, the Pirate nuclear launcher, and the Qtarian launcher. Small, medium, and large sets have different installation limits. Check your hull and faction before planning around a particular set.
 
-##### Faction superweapons
+#### Burst damage and launch cycles
 
-The Galaxy expansion added one large superweapon for each faction:
+Compare high-power lasers, heavy missile barrages, and single-use attacks using the room cards. Direct DPS is a sustained average. Volley timing, travel time, area of effect, and the result of a single activation matter when coordinating superweapons with other rooms.
 
-- **Federation Superlaser:** a direct energy weapon.
-- **Pirate Nuclear Launcher:** launches a heavy nuclear payload.
-- **Qtarian Superweapon:** launches the Qtarian faction projectile.
-
-![Federation Superlaser firing](/guide-images/en/super-weapons.gif)
-
-![Pirate Nuclear Launcher firing](/guide-images/en/super-weapons-2.gif)
-
-![Qtarian Superweapon firing](/guide-images/en/super-weapons-3.gif)
-
-Small and medium variants were added later. Superweapons now belong to mutually exclusive size sets: smaller sets permit more rooms at lower individual strength, while the original rooms retain the large-set limit.
-
-Current references: [V0.999](https://blog.pixelstarships.com/2024/05/16/galaxy-patch-notes-v0-999/), [V0.999.16](https://blog.pixelstarships.com/2024/12/17/ugc-stickers-galaxy-patch-notes-v0-999-16/), [Hull 14 V0.999.55](https://blog.pixelstarships.com/2026/06/17/hull-14-major-update-patch-notes-v0-999-55/), and [V0.999.57](https://blog.pixelstarships.com/2026/07/06/galaxy-patch-notes-v0-999-57/).
+Source: [Galaxy superweapons preview](https://blog.pixelstarships.com/2020/04/29/galaxy-superweapons-preview/) and [superweapon variants](https://blog.pixelstarships.com/2024/12/17/ugc-stickers-galaxy-patch-notes-v0-999-16/).

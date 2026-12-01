@@ -66,7 +66,9 @@ for (const language of ['en', 'vi']) {
           'cloak-and-radar.md',
           'anti-craft.md',
           'teleport-and-anti-teleport.md',
-          'androids.md'
+          'androids.md',
+          'non-combat-rooms.md',
+          'utility-rooms.md'
         ]
       : [
           'gioi-thieu.md',
@@ -79,7 +81,9 @@ for (const language of ['en', 'vi']) {
           'cloak-va-radar.md',
           'anti-craft.md',
           'teleport-va-anti-teleport.md',
-          'android.md'
+          'android.md',
+          'phong-ngoai-giao-tranh.md',
+          'phong-tien-ich.md'
         ];
   const actualRoomFiles = files
     .filter((file) => path.basename(path.dirname(file)) === 'Rooms')
@@ -89,12 +93,12 @@ for (const language of ['en', 'vi']) {
     actualRoomFiles.length !== expectedRoomFiles.length ||
     expectedRoomFiles.some((file) => !actualRoomFiles.includes(file))
   ) {
-    errors.push(`${language}: Rooms must contain exactly the eleven merged topics`);
+    errors.push(`${language}: Rooms must contain all ${expectedRoomFiles.length} expected topics`);
   }
   const expectedTrainingFiles =
     language === 'en'
-      ? ['advanced-crew-training.md', 'crew-training-fundamentals.md']
-      : ['nen-tang-train-crew.md', 'phuong-phap-train-crew-nang-cao.md'];
+      ? ['advanced-crew-training.md', 'gear-loadout.md']
+      : ['gear-loadout.md', 'phuong-phap-train-crew-nang-cao.md'];
   for (const expected of expectedTrainingFiles) {
     if (
       !files.some(
@@ -146,7 +150,7 @@ for (const language of ['en', 'vi']) {
     )) {
       const publicPath = path.join(root, 'public', ...match[1].split('/').slice(1));
       const imageName = path.basename(publicPath);
-      if (!imageName.startsWith(slug)) {
+      if (!match[1].startsWith('/guide-images/shared/') && !imageName.startsWith(slug)) {
         errors.push(`${relative}: image ${imageName} does not match slug ${slug}`);
       }
       try {

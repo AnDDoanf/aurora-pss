@@ -6,68 +6,59 @@ level: "beginner"
 
 ### Điều kiện kích hoạt {#điều-kiện-kích-hoạt}
 
-Một cài đặt AI là một phát ngôn dạng `NẾU <ĐIỀU KIỆN> THÌ <HÀNH ĐỘNG>` .
+Mỗi dòng AI ghép một điều kiện với một hành động. Game xét các dòng từ trên xuống. **None** luôn thỏa, nên có thể dùng làm lệnh dự phòng ở cuối danh sách. Hành động hợp lệ đầu tiên của mỗi loại được ưu tiên. Cấp điện, chọn đạn và chọn mục tiêu là ba loại hành động riêng.
 
-Game thực hiện tính trạng thái toàn bộ trò chơi mỗi giây 40 lần, gọi là 40 frame, tại mỗi framenếu mà `<ĐIỀU KIỆN>` là đúng thì phòng hay crew sẽ nhận `<HÀNH ĐỘNG>` để thực hiện tại frame đó.
+![Danh sách điều kiện AI trong game](/guide-images/vi/dieu-kien-kich-hoat.png)
 
-*Ta thấy một crew đi từ phòng A sang phòng B hết 1s, trong thực tế, crew đó đã nhận 40 lệnh di chuyển liên tiếp trong 1 gây.*
+#### Thứ tự thực thi
 
-Dưới đây là ví dụ về một số điều kiện:
+Ngắt điện khi phòng đang hồi chiêu và cấp điện trở lại khi phòng có thể hoạt động.
 
-![PSS guide illustration 24](/guide-images/vi/dieu-kien-kich-hoat.png)
+```ai-rules
+Current Room On Cooldown => Set Zero Power
+None => Set Maximum Power
+```
 
-Trông thì nhiều, nhưng thật ra chỉ có hai ba loại khác nhau:
+Khi đảo thứ tự, lệnh cấp điện tối đa luôn được ưu tiên. Dòng kiểm tra hồi chiêu mất cơ hội đặt mức điện.
 
-* Không cần điều kiện, lúc nào cũng làm  
-* HP của TÀU như thế nào đó  
-* HP của CREW này như thế nào đó  
-* HP của PHÒNG này / phòng mà crew đang đứng / phòng thuộc một loại nào đó \- như thế nào đó  
-* PHÒNG này / phòng mà crew đang đứng / phòng thuộc một loại nào đó \- có gì đó (có crew mình, có crew địch, không có crew mình, không có crew địch…)
+```ai-rules
+None => Set Maximum Power
+Current Room On Cooldown => Set Zero Power
+```
 
-Điều kiện luôn được kiểm tra từ trên xuống, nếu bặn đặt AI như sau:
+#### Cài đặt cơ bản cho phòng tên lửa
 
-1. 1\. MỆT thì nghỉ  
-2. 2\. KHÔNG \- đứng
+Ba dòng này cấp điện, chọn loại đạn rẻ nhất hiện có và chọn ngẫu nhiên một phòng địch hợp lệ trong cùng một lượt xét.
 
-Thì chẳng sao, nếu bạn mệt, bạn sẽ nghỉ, nếu bạn không mệt, cài đặt đó không được kích hoạt, và dòng 2 sẽ được kích hoạt, và bạn đứng. Nhưng nếu bạn đặt:
+```ai-rules
+None => Set Maximum Power
+None => Set Cheapest Items
+None => Target Random Enemy Room
+```
 
-1. 1\. KHÔNG \- đứng  
-2. 2\. MỆT thì nghỉ
+#### Ưu tiên phòng tên lửa địch
 
-Điều kiện tại lệnh 1 luôn đúng và bạn sẽ không bao giờ được nghỉ cả. Đó chính là xung đột điều kiện, nó có thể bất lợi, hoặc có lợi, tùy bạn lợi dụng.
+Dòng 3 kiểm tra xem phòng tên lửa nào của địch còn HP. Dòng 4 được dùng khi hết phòng tên lửa hợp lệ.
 
-Giờ hãy xem một cài đặt cơ bản của phòng MSL (tên lửa):
+```ai-rules
+None => Set Maximum Power
+None => Set Cheapest Items
+Enemy Missile Room HP > 0% => Target Enemy Missile Room
+None => Target Random Enemy Room
+```
 
-1. 1\. KHÔNG \- tối đa năng lượng  
-2. 2\. KHÔNG \- chọn đồ rẻ  
-3. 3\. KHÔNG \- ngắm phòng địch ngẫu nhiên
+#### Đổi mục tiêu sau khi thân tàu chịu sát thương
 
-Chữ KHÔNG ở trên có nghĩa không có điều kiện, hở ra là làm chứ không phải là không được. Và với AI trên, cả ba hành động đều được thực hiện. MSL sẽ bắn bằng đồ rẻ, với năng lượng tối đa, vào phòng địch ngẫu nhiên.
+Ở mức HP đầy, phòng tên lửa nhắm ngẫu nhiên một phòng địch hợp lệ. Khi HP thân tàu thấp hơn mức đầu trận, dòng 3 ưu tiên phòng tên lửa địch nếu có mục tiêu hợp lệ. Dòng 4 là lệnh dự phòng.
 
-Nâng cấp ví dụ trên:
+```ai-rules
+None => Set Maximum Power
+None => Set Cheapest Items
+Your Ship HP < 100% => Target Enemy Missile Room
+None => Target Random Enemy Room
+```
 
-1. 1\. KHÔNG \- tối đa năng lượng  
-2. 2\. KHÔNG \- chọn đồ rẻ  
-3. 3\. KHÔNG \- ngắm phòng tên lửa địch  
-4. 4\. KHÔNG \- ngắm phòng địch ngẫu nhiên
-
-Tương tự như ví dụ trước, nhưng thao tác NGẮM ở dòng ba đã được lựa chọn, do đó dù cho điều kiện ở dòng 4 vẫn đúng, nhưng phòng của bạn sẽ luôn thực hiện lệnh ở dòng 3 trước nếu như tàu địch có MSL(tên lửa). Như vậy MSL của bạn sẽ bắn vỡ hết phòng tên lửa địch này đến phòng tên lửa địch khác, CHO ĐẾN KHI MÀ PHÒNG CỦA BẠN KHÔNG NGẮM ĐƯỢC PHÒNG TÊN LỬA ĐỊCH NỮA do:
-
-1. Tàu địch không có tên lửa  
-2. Tất cả phòng tên lửa địch đã vỡ
-
-… thì khi đó hành động dòng 4 mới được chọn.
-
-Hãy xem xét một ví dụ khác:
-
-1. 1\. KHÔNG \- tối đa năng lượng  
-2. 2\. KHÔNG \- chọn đồ rẻ  
-3. 3\. HP tàu bạn \< 100% \- ngắm phòng tên lửa địch  
-4. 4\. KHÔNG \- ngắm phòng địch ngẫu nhiên
-
-Ở đây, ngay từ đầu trận combat, HP của bạn là 100%, dòng 3 không được kích hoạt, MSL của bạn sẽ bắn phòng ngẫu nhiên, nhưng một khi bạn đã nhận sát thương thân tàu, HP của bạn lúc này sẽ luôn thấp 100% và MSL sẽ bắn phòng tên lửa địch. Tuy vậy, một khi không có phòng tên lửa để mà ngắm nữa, MSL sẽ lại bắn phòng ngẫu nhiên.
-
-Tất nhiên chúng ta không muốn bắn hết phòng này sang phòng khác, chúng ta muốn phá hoại thân tàu, nên chúng ta cần làm gì đó khác.
+Xem [Danh sách điều kiện và hành động](/vi/guide/ais/condition-action-list) để tra tên và yêu cầu theo API game.
 
 #### Các nhóm điều kiện hiện tại
 

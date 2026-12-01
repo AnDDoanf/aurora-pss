@@ -3,6 +3,7 @@ import { Plus, Trash2, Zap, Sword, Crosshair, Sparkles, Package } from 'lucide-r
 import { calculateWeaponMetrics } from '../utils/capacityCalculations';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { SpriteFrame } from '../../../components/ui/SpriteFrame';
+import { projectileShieldDamage, projectileTracking, usesMissileTracking } from '../../../utils/projectileStats';
 
 export function WeaponConfigurator({
   weapons = [],
@@ -76,6 +77,7 @@ export function WeaponConfigurator({
         VolleyDelay: raw.VolleyDelay || raw.MissileDesign?.VolleyDelay || 0,
         SystemDamage: raw.MissileDesign?.SystemDamage || 0,
         ShieldDamage: raw.MissileDesign?.ShieldDamage || 0,
+        MissileType: raw.MissileDesign?.MissileType,
         CharacterDamage: raw.MissileDesign?.CharacterDamage || 0,
         HullDamage: raw.MissileDesign?.HullDamage || 0,
         DirectSystemDamage: raw.MissileDesign?.DirectSystemDamage || 0,
@@ -237,6 +239,7 @@ export function WeaponConfigurator({
                                 VolleyDelay: raw.VolleyDelay || targetLvlData.VolleyDelay || raw.MissileDesign?.VolleyDelay || 0,
                                 SystemDamage: raw.MissileDesign?.SystemDamage || 0,
                                 ShieldDamage: raw.MissileDesign?.ShieldDamage || 0,
+                                MissileType: raw.MissileDesign?.MissileType,
                                 CharacterDamage: raw.MissileDesign?.CharacterDamage || 0,
                                 HullDamage: raw.MissileDesign?.HullDamage || 0,
                                 DirectSystemDamage: raw.MissileDesign?.DirectSystemDamage || 0,
@@ -349,7 +352,9 @@ export function WeaponConfigurator({
                           <option value="">-- Built-in Ammo --</option>
                           {allMissiles.map(m => (
                             <option key={m.MissileDesignId} value={m.MissileDesignId}>
-                              {m.MissileDesignName} (Sys:{m.SystemDamage} | Shd:{m.ShieldDamage} | Hull:{m.HullDamage})
+                              {m.MissileDesignName} ({t('pages.guide.dps.damage.system')} {m.SystemDamage} | {usesMissileTracking(m)
+                                ? `${t('pages.guide.dps.tracking')} ${projectileTracking(m)}`
+                                : `${t('pages.guide.dps.damage.shield')} ${projectileShieldDamage(m)}`} | {t('pages.guide.dps.damage.hull')} {m.HullDamage})
                             </option>
                           ))}
                         </select>

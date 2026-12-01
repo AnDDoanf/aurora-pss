@@ -90,7 +90,7 @@ const loadGuide = (language, modules) => {
         leftPath.localeCompare(rightPath)
     );
   const introductionFile = files.find(([filePath]) =>
-    filePath.endsWith('/introduction.md')
+    !groupFromPath(filePath) && fileNameFromPath(filePath) === 'introduction.md'
   );
 
   if (!introductionFile) {
@@ -107,7 +107,7 @@ const loadGuide = (language, modules) => {
     : introductionMarkdown;
 
   const sections = files
-    .filter(([filePath]) => !filePath.endsWith('/introduction.md'))
+    .filter(([filePath]) => filePath !== introductionFile[0])
     .map(([filePath, guideFile], index) => {
       const group = groupFromPath(filePath);
 

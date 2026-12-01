@@ -1,12 +1,18 @@
 import fs from 'fs';
 import path from 'path';
 import { XMLParser } from 'fast-xml-parser';
+import { normalizeAiRules } from '../../src/features/guide/aiRuleCatalog.js';
 
 const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '',
   parseAttributeValue: true,
   processEntities: false
+});
+const aiParser = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: '',
+  parseAttributeValue: true
 });
 
 function extractRecordsFromObject(obj) {
@@ -29,9 +35,9 @@ function extractRecordsFromObject(obj) {
 /**
  * Helper to ensure parsed entity container returns array of items
  */
-function extractRecords(xmlContent) {
+function extractRecords(xmlContent, xmlParser = parser) {
   if (!xmlContent) return [];
-  const parsed = parser.parse(xmlContent);
+  const parsed = xmlParser.parse(xmlContent);
   return extractRecordsFromObject(parsed);
 }
 
@@ -45,12 +51,12 @@ export function normalizeSnapshot(snapshotDir) {
 
   console.log(`[Normalizer] Normalizing XML snapshots from ${rawDir}...`);
 
-  const readRaw = (endpoint) => {
+  const readRaw = (endpoint, xmlParser) => {
     const filename = endpoint.replace(/\//g, '_') + '.xml';
     const filePath = path.join(rawDir, filename);
     if (!fs.existsSync(filePath)) return [];
     const xml = fs.readFileSync(filePath, 'utf8');
-    return extractRecords(xml);
+    return extractRecords(xml, xmlParser);
   };
 
   // 1. Files & Sprites
@@ -161,8 +167,8 @@ export function normalizeSnapshot(snapshotDir) {
   const roomsRaw = readRaw('RoomService/ListRoomDesigns2');
   const roomPurchasesRaw = readRaw('RoomService/ListRoomDesignPurchase');
   const roomSpritesRaw = readRaw('RoomDesignSpriteService/ListRoomDesignSprites2');
-  const roomActionsRaw = readRaw('RoomService/ListActionTypes2');
-  const roomConditionsRaw = readRaw('RoomService/ListConditionTypes2');
+  const roomActionsRaw = readRaw('RoomService/ListActionTypes2', aiParser);
+  const roomConditionsRaw = readRaw('RoomService/ListConditionTypes2', aiParser);
 
   const roomGroups = {};
   for (const r of roomsRaw) {
@@ -288,6 +294,13 @@ export function normalizeSnapshot(snapshotDir) {
   writeJson('training.json', trainingCatalog);
   writeJson('rooms.json', Object.values(roomGroups));
   writeJson('roomPurchases.json', roomPurchasesRaw);
+  if (roomActionsRaw.length && roomConditionsRaw.length) {
+    writeJson('ai-rules.json', {
+      updatedAt: new Date().toISOString(),
+      Condition: normalizeAiRules(roomConditionsRaw, 'Condition'),
+      Action: normalizeAiRules(roomActionsRaw, 'Action'),
+    });
+  }
   writeJson('ships.json', shipsCatalog);
   writeJson('items.json', itemsCatalog);
   writeJson('crafts.json', craftsRaw);

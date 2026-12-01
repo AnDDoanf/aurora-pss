@@ -6,14 +6,14 @@ level: "intermediate"
 
 ### Roles {#roles}
 
-Depending on the ship's tactics, there will be different roles for your crew. Overall, there are about 8 different roles in the current meta:
+Assign crew roles based on your ship’s tactics.
 
 * Stand gun: use weapon index  
 * Science: use science index  
 * Engineer: use engineer index  
 * Pilot: uses pilot index  
 * Repair: use the ability to survive, run strong, and quickly repair skills  
-* Urging: use urging skills  
+* Utility Crew: use a timed skill or collection perk to counter a specific enemy strategy
 * Landing: using attack stats, sure-kill skills, destruction skills, freezing, incendiary, fire steps, and longevity are also an advantage  
 * Anti-landing: using attack stats, sure-kill skills, freezing, and longevity is an advantage
 
@@ -30,11 +30,15 @@ Some crews can be used in multiple roles, but usually you will end up choosing o
 
 To know what a crew can be used for, look at its information:
 
-![PSS guide illustration 17](/guide-images/en/roles.png)![PSS guide illustration 18](/guide-images/en/roles-2.png)
+![PSS guide illustration 17](/guide-images/en/roles.png)![PSS guide illustration 18](/guide-images/shared/en/crew-profile.png)
 
 A male nurse is suitable to be a repair crew, it has a good repair index, not too low health and when combined with skills will give the ability to live long.
 
 Admiral Serena is a potential gun crew with extremely high Weapons stats, and the Death Fist skill gives this crew the ability to destroy landing enemy crews.
+
+#### Utility Crew
+
+Give a utility specialist one room and one timing goal. A **Stasis Shield** specialist protects a key room through a burst. A **Rush Command** specialist brings forward an activation from Cloak, Teleport (TPL), or Ion Cannon. An **Athletes** specialist can clear EMP from one of those rooms through Team Spirit. A utility boarder uses **System Hack** or **Ultra Dismantle** to interrupt an enemy room at the moment it matters. This can be a primary assignment or a second job for a gunner, repairer, or boarder. See [utility counterplay examples](/en/guide/crews/crew-combat-mechanics).
 
 #### How many crew for each role
 
@@ -55,6 +59,6 @@ Each role has a suggested associated skill. However, for crews that have seconda
 * Gun, science, engine: should have healing or healing skills. The gun crew may have additional roles in urging, defending, or repairing.  
 * Pilot: should have urging, healing, and healing skills. Can play an additional role in repair and anti-landing.  
 * Repair: should have healing, healing, and instant repair skills. Can play an additional role in urging and preventing landings.  
-* Urging: must have urging skills  
+* Utility Crew: choose Stasis Shield, Rush Command, Team Spirit, System Hack, or Ultra Dismantle for the room and opening you want to counter.
 * Landing: should have skills of toxic gas, death power, hacking, destruction, freezing, incendiary, fire step, and healing. Before landing, landing crews can play any other role appropriate to their stats.  
 * Anti-landing: it is best to have freezing, death rights, toxic gas, and healing. The anti-landing crew does NOT have a secondary role, rather, the anti-landing crew IS a secondary role, you should have a lot of crews that can play this secondary role, in addition to their main role.

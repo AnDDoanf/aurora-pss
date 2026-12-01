@@ -17,6 +17,25 @@ const requestPss = async (path, config = {}) => {
   }
 };
 
+export async function listCatalogDesigns(endpoint, tag, languageKey = 'en', signal) {
+  const { data } = await requestPss(endpoint, {
+    // Keep browser catalog requests separate from cached server requests that omit CORS headers.
+    params: { languageKey, deviceType: 'Windows', guideCatalog: Math.floor(Date.now() / 900000) },
+    headers: { Accept: 'application/xml' },
+    responseType: 'text',
+    timeout: 10000,
+    signal
+  });
+  const xml = new DOMParser().parseFromString(data, 'text/xml');
+  const designs = [...xml.getElementsByTagName(tag)];
+  if (designs.length === 0 || xml.getElementsByTagName('parsererror').length > 0) {
+    throw new Error(`Invalid PSS catalog response for ${endpoint}`);
+  }
+  return designs.map(node => Object.fromEntries([...node.attributes].map(({ name, value }) => [
+    name, /^-?\d+(?:\.\d+)?$/.test(value) ? Number(value) : value,
+  ])));
+}
+
 export const getTournamentStatus = (now = new Date()) => {
   const year = now.getUTCFullYear();
   const month = now.getUTCMonth();

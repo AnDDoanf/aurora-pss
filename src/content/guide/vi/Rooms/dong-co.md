@@ -6,12 +6,10 @@ level: "beginner"
 
 ### Động cơ
 
-Động cơ dùng một bể evasion có thể hồi lại. Engine Room có capacity 25, Ship Thrusters có capacity 15 ở mọi cấp; crew ENG tăng tốc hồi, còn missile tracking làm giảm evasion.
+Động cơ cung cấp evasion cho đòn tấn công có thể né. So sánh mức né tránh tối đa, lượng hồi và khoảng thời gian giữa các lượt hồi ở cấp phòng đã chọn. Crew có **ENG** hỗ trợ hồi evasion. Đạn có tracking làm giảm evasion hiệu quả, nên bố trí động cơ cần xét loại đạn địch dùng.
 
-##### Động cơ (Engines) mở rộng {#động-cơ-(engines)-mở-rộng}
+#### Các họ động cơ
 
-![PSS guide illustration 112](/guide-images/vi/dong-co.png)
+Fusion Drive Engine hỗ trợ hồi né tránh. Large Engine là họ động cơ cỡ lớn trong dữ liệu Starbase.
 
-Fusion Drive Engine (FDE, 3×2) – tương đương một động cơ level 6, chỉ có thể nhận được thông qua gói hỗ trợ muộn mua trên website.
-
-Current references: [V0.999](https://blog.pixelstarships.com/2024/05/16/galaxy-patch-notes-v0-999/), [V0.999.16](https://blog.pixelstarships.com/2024/12/17/ugc-stickers-galaxy-patch-notes-v0-999-16/), [Hull 14 V0.999.55](https://blog.pixelstarships.com/2026/06/17/hull-14-major-update-patch-notes-v0-999-55/), and [V0.999.57](https://blog.pixelstarships.com/2026/07/06/galaxy-patch-notes-v0-999-57/).
+Nguồn: [ghi chú V0.999.58–60](https://blog.pixelstarships.com/2026/08/17/galaxy-patch-notes-v0-999-60/).

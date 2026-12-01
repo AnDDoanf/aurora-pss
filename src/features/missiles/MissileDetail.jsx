@@ -2,9 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
+import { useTranslation } from '../../i18n/useTranslation';
+import { projectileShieldDamage, projectileTracking, usesMissileTracking } from '../../utils/projectileStats';
 
 export function MissileDetail() {
   const { lang, id } = useParams();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [missile, setMissile] = useState(null);
   const [lineage, setLineage] = useState([]);
@@ -49,7 +52,7 @@ export function MissileDetail() {
           <span className="text-xs font-semibold text-slate-400 mr-2">Missile Levels:</span>
           {lineage.map(m => {
             const isActive = String(m.MissileDesignId) === String(id);
-            const levelMatch = (m.MissileName || '').match(/Lv\s*(\d+)/i);
+            const levelMatch = (m.MissileDesignName || '').match(/(?:Lv|Level)\s*(\d+)/i);
             const levelLabel = levelMatch ? `Lv ${levelMatch[1]}` : `Lv ${m.MissileDesignId}`;
             return (
               <button
@@ -71,9 +74,9 @@ export function MissileDetail() {
       <div className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
-            <SpriteFrame spriteId={missile.SpriteId} alt={missile.MissileName} size="xl" />
+            <SpriteFrame spriteId={missile.SpriteId} alt={missile.MissileDesignName} size="xl" />
             <div className="min-w-0 flex-1">
-              <h1 className="break-words text-xl font-extrabold text-slate-100 sm:text-3xl">{missile.MissileName || 'Ammunition Design'}</h1>
+              <h1 className="break-words text-xl font-extrabold text-slate-100 sm:text-3xl">{missile.MissileDesignName || 'Ammunition Design'}</h1>
               <p className="text-xs text-slate-400 mt-1">
                 Missile Design ID: <span className="font-mono text-slate-300">#{missile.MissileDesignId}</span>
               </p>
@@ -87,8 +90,8 @@ export function MissileDetail() {
             <div className="text-lg font-bold text-rose-400 mt-1">{missile.SystemDamage || 0}</div>
           </div>
           <div className="rounded-lg bg-slate-950 p-3 text-center border border-slate-800">
-            <div className="text-slate-500">Shield Damage</div>
-            <div className="text-lg font-bold text-sky-400 mt-1">{missile.ShieldDamage || 0}</div>
+            <div className="text-slate-500">{t(usesMissileTracking(missile) ? 'pages.guide.dps.tracking' : 'pages.guide.dps.damage.shield')}</div>
+            <div className="text-lg font-bold text-sky-400 mt-1">{usesMissileTracking(missile) ? projectileTracking(missile) : projectileShieldDamage(missile)}</div>
           </div>
           <div className="rounded-lg bg-slate-950 p-3 text-center border border-slate-800">
             <div className="text-slate-500">Crew Damage</div>

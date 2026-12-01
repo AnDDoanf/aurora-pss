@@ -4,24 +4,12 @@ order: 5
 level: "beginner"
 ---
 
-### Siêu vũ khí
+### Siêu vũ khí theo phe
 
-Siêu vũ khí theo phe dùng các bộ kích thước loại trừ lẫn nhau: bộ nhỏ cho phép nhiều phòng hơn nhưng từng phòng yếu hơn, còn phòng gốc giữ giới hạn bộ lớn.
+Galaxy bổ sung các siêu vũ khí theo phe như Federation Superlaser, bệ phóng hạt nhân Pirate và bệ phóng Qtarian. Các bộ nhỏ, vừa và lớn có giới hạn lắp đặt khác nhau. Kiểm tra hull và phe trước khi bố trí tàu quanh một bộ cụ thể.
 
-##### Siêu vũ khí theo phe
+#### Sát thương dồn và chu kỳ phóng
 
-Bản mở rộng Galaxy bổ sung một siêu vũ khí cỡ lớn cho mỗi phe:
+So sánh laser công suất lớn, loạt tên lửa hạng nặng và craft dùng một lần trên các thẻ phòng. DPS trực tiếp là giá trị trung bình theo chu kỳ. Thời gian bắn loạt, thời gian bay, vùng ảnh hưởng và sát thương của một lần kích hoạt đều quan trọng khi phối hợp siêu vũ khí với các phòng khác.
 
-- **Federation Superlaser:** vũ khí năng lượng bắn trực tiếp.
-- **Pirate Nuclear Launcher:** phóng đầu đạn hạt nhân hạng nặng.
-- **Qtarian Superweapon:** phóng đạn đặc trưng của phe Qtarian.
-
-![Federation Superlaser khai hỏa](/guide-images/vi/sieu-vu-khi.gif)
-
-![Pirate Nuclear Launcher khai hỏa](/guide-images/vi/sieu-vu-khi-2.gif)
-
-![Qtarian Superweapon khai hỏa](/guide-images/vi/sieu-vu-khi-3.gif)
-
-Các biến thể nhỏ và vừa được bổ sung sau đó. Siêu vũ khí hiện được chia thành các bộ kích thước loại trừ lẫn nhau: bộ nhỏ cho phép đặt nhiều phòng hơn nhưng từng phòng yếu hơn, còn phòng gốc giữ giới hạn của bộ lớn.
-
-Current references: [V0.999](https://blog.pixelstarships.com/2024/05/16/galaxy-patch-notes-v0-999/), [V0.999.16](https://blog.pixelstarships.com/2024/12/17/ugc-stickers-galaxy-patch-notes-v0-999-16/), [Hull 14 V0.999.55](https://blog.pixelstarships.com/2026/06/17/hull-14-major-update-patch-notes-v0-999-55/), and [V0.999.57](https://blog.pixelstarships.com/2026/07/06/galaxy-patch-notes-v0-999-57/).
+Nguồn: [giới thiệu siêu vũ khí Galaxy](https://blog.pixelstarships.com/2020/04/29/galaxy-superweapons-preview/) và [các biến thể siêu vũ khí](https://blog.pixelstarships.com/2024/12/17/ugc-stickers-galaxy-patch-notes-v0-999-16/).

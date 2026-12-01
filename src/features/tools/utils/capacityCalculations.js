@@ -1,3 +1,5 @@
+import { projectileShieldDamage } from '../../../utils/projectileStats';
+
 /**
  * Ship Capacity Analytics Calculation Utility
  */
@@ -60,14 +62,18 @@ export function calculateWeaponMetrics(weapon, bonusStats = {}, customBonuses = 
   let V = baseStats.Volley || 1;
   let volleyDelayTicks = baseStats.VolleyDelay || 0;
   let baseSysDmg = baseStats.SystemDamage || 0;
-  let baseShieldDmg = baseStats.ShieldDamage || 0;
+  // Older saved loadouts only record RoomType for the built-in projectile.
+  const baseProjectile = !baseStats.MissileType && ['Missile', 'StationMissile'].includes(baseStats.RoomType)
+    ? { ...baseStats, MissileType: 'Rocket' }
+    : baseStats;
+  let baseShieldDmg = projectileShieldDamage(baseProjectile);
   let baseCrewDmg = baseStats.CharacterDamage || 0;
   let baseHullDmg = baseStats.HullDamage || 0;
   let baseApDmg = baseStats.DirectSystemDamage || 0;
 
   if (selectedAmmo) {
     baseSysDmg = selectedAmmo.SystemDamage ?? baseSysDmg;
-    baseShieldDmg = selectedAmmo.ShieldDamage ?? baseShieldDmg;
+    baseShieldDmg = projectileShieldDamage(selectedAmmo);
     baseCrewDmg = selectedAmmo.CharacterDamage ?? baseCrewDmg;
     baseHullDmg = selectedAmmo.HullDamage ?? baseHullDmg;
     baseApDmg = selectedAmmo.DirectSystemDamage ?? baseApDmg;
@@ -84,7 +90,7 @@ export function calculateWeaponMetrics(weapon, bonusStats = {}, customBonuses = 
     if (selectedCraft.MissileDesign) {
       const md = selectedCraft.MissileDesign;
       baseSysDmg = md.SystemDamage ?? baseSysDmg;
-      baseShieldDmg = md.ShieldDamage ?? baseShieldDmg;
+      baseShieldDmg = projectileShieldDamage(md);
       baseCrewDmg = md.CharacterDamage ?? baseCrewDmg;
       baseHullDmg = md.HullDamage ?? baseHullDmg;
       baseApDmg = md.DirectSystemDamage ?? baseApDmg;

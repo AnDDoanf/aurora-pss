@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Layers, Minus, Plus } from 'lucide-react';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { CategoryBadge } from '../../components/ui/CategoryBadge';
+import { useTranslation } from '../../i18n/useTranslation';
+import { projectileShieldDamage, projectileTracking } from '../../utils/projectileStats';
 
 function parsePrice(str) {
   if (!str) return null;
@@ -30,7 +32,7 @@ function meaningful(val) {
   return true;
 }
 
-function buildStatCards(raw, prevRaw, selectedCraft, allMissiles, craftCount = 1) {
+function buildStatCards(raw, prevRaw, selectedCraft, allMissiles, craftCount, t) {
   const diff = (cur, prev, unit = '') => {
     if (!cur) return null;
     const d = prev != null ? cur - prev : 0;
@@ -57,7 +59,8 @@ function buildStatCards(raw, prevRaw, selectedCraft, allMissiles, craftCount = 1
   const weaponCards = md ? [
     md.SystemDamage > 0 && { label: 'System Dmg / DPS', value: dmgDps(md.SystemDamage, md.Volley), color: 'text-orange-400' },
     md.HullDamage > 0 && { label: 'Hull Dmg / DPS', value: dmgDps(md.HullDamage, md.Volley), color: 'text-red-400' },
-    md.ShieldDamage > 0 && { label: 'Shield Dmg / DPS', value: dmgDps(md.ShieldDamage, md.Volley), color: 'text-sky-400' },
+    projectileShieldDamage(md) > 0 && { label: 'Shield Dmg / DPS', value: dmgDps(projectileShieldDamage(md), md.Volley), color: 'text-sky-400' },
+    projectileTracking(md) > 0 && { label: t('pages.guide.dps.tracking'), value: projectileTracking(md), color: 'text-teal-400' },
     md.CharacterDamage > 0 && { label: 'Char Dmg / DPS', value: dmgDps(md.CharacterDamage, md.Volley), color: 'text-purple-400' },
     md.CraftDamage > 0 && { label: 'Craft Dmg / DPS', value: dmgDps(md.CraftDamage, md.Volley), color: 'text-amber-400' },
     md.DirectSystemDamage > 0 && { label: 'Direct Sys Dmg', value: dmgDps(md.DirectSystemDamage, md.Volley), color: 'text-orange-400' },
@@ -111,7 +114,8 @@ function buildStatCards(raw, prevRaw, selectedCraft, allMissiles, craftCount = 1
     selectedCraft.EntityCount > 1 && { label: 'Squad Size', value: selectedCraft.EntityCount, color: 'text-indigo-400' },
     craftMissile && craftMissile.SystemDamage > 0 && { label: 'Combined Sys Dmg / DPS', value: craftDmgDps(craftMissile.SystemDamage, selectedCraft.Volley), color: 'text-orange-400' },
     craftMissile && craftMissile.HullDamage > 0 && { label: 'Combined Hull Dmg / DPS', value: craftDmgDps(craftMissile.HullDamage, selectedCraft.Volley), color: 'text-red-400' },
-    craftMissile && craftMissile.ShieldDamage > 0 && { label: 'Combined Shield Dmg / DPS', value: craftDmgDps(craftMissile.ShieldDamage, selectedCraft.Volley), color: 'text-sky-400' },
+    projectileShieldDamage(craftMissile) > 0 && { label: 'Combined Shield Dmg / DPS', value: craftDmgDps(projectileShieldDamage(craftMissile), selectedCraft.Volley), color: 'text-sky-400' },
+    projectileTracking(craftMissile) > 0 && { label: t('pages.guide.dps.tracking'), value: projectileTracking(craftMissile), color: 'text-teal-400' },
     craftMissile && craftMissile.CharacterDamage > 0 && { label: 'Combined Char Dmg / DPS', value: craftDmgDps(craftMissile.CharacterDamage, selectedCraft.Volley), color: 'text-purple-400' },
   ].filter(Boolean) : [];
 
@@ -209,6 +213,7 @@ function getCompatibleCrafts(room, allCrafts) {
 
 export function RoomDetail() {
   const { lang, id } = useParams();
+  const { t } = useTranslation();
   const [roomGroup, setRoomGroup] = useState(null);
   const [allMissiles, setAllMissiles] = useState([]);
   const [allCrafts, setAllCrafts] = useState([]);
@@ -297,7 +302,7 @@ export function RoomDetail() {
     ? { ...raw, MissileDesign: activeMissile }
     : raw;
 
-  const statCards = buildStatCards(effectiveRaw, prevRaw, activeCraft, allMissiles, activeCraftCount);
+  const statCards = buildStatCards(effectiveRaw, prevRaw, activeCraft, allMissiles, activeCraftCount, t);
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 py-4">

@@ -37,21 +37,27 @@ Tương tự như trên thì lệnh giảm 1 năng lượng cũng sẽ có tác 
 
 Giờ quan sát một ví dụ thực tế:
 
-1. KHÔNG: đặt tối đa năng lượng  
-2. KHÔNG: chọn đồ rẻ  
-3. KHÔNG: ngắm phòng ngẫu nhiên
+```ai-rules
+None => Cấp điện tối đa
+None => Chọn đạn rẻ
+None => Nhắm phòng địch ngẫu nhiên
+```
 
 AI này sẽ bắn vỡ hết phòng này đến phòng khác, và chúng ta không muốn điều đó (hãy đọc các bài về nghệ thuật quân sự), vậy nên chúng ta sẽ chọn một phòng cụ thể, để ngắm:
 
-1. KHÔNG: đặt tối đa năng lượng  
-2. KHÔNG: chọn đồ rẻ  
-3. KHÔNG: ngắm phòng lazer địch
+```ai-rules
+None => Cấp điện tối đa
+None => Chọn đạn rẻ
+None => Nhắm phòng laser địch
+```
 
 AI trên tốt hơn một chút, nhưng vẫn chưa đủ. Sau khi bắn vỡ phòng lazer, MSL sẽ bắn phòng lazer khác, cho đến khi hết, và sẽ rất thảm họa nếu phía địch có crew đi sửa (chắc chắn rồi). Thế nên chúng ta chọn một loại phòng mà chỉ có một hoặc hai phòng:
 
-1. KHÔNG: đặt tối đa năng lượng  
-2. KHÔNG: chọn đồ rẻ  
-3. KHÔNG: ngắm phòng khiên địch
+```ai-rules
+None => Cấp điện tối đa
+None => Chọn đạn rẻ
+None => Nhắm phòng khiên địch
+```
 
 Ở AI trên, khi phòng khiên địch đã vỡ, MSL không có cài đặt AI nào bảo nó bắn phòng gì nữa cả, và nó sẽ bắn phòng cuối cùng mà nó vừa nhận lệnh bắn, tức là bắn phòng khiên địch mãi, và gây ra sát thương thân tàu – điều chúng ta muốn.
 
@@ -75,11 +81,15 @@ Về AI cho crew, có một số lưu ý như sau:
 
 Bạn hãy xem thử một ví dụ về crew AI và suy ngẫm xem nó làm gì:
 
-1. HP phòng khiên bạn \< 100%: chọn phòng thỏa mãn điều kiện  
-2. HP phòng ngẫu nhiên \< 50%: chọn phòng thỏa mãn điều kiện  
-3. KHÔNG: chọn phòng MLZ
+Đặt phòng MLZ làm phòng xuất phát của thủy thủ trong ví dụ này.
 
-Giả sử Crew đang đứng ở phòng MLZ và đang cải thiện (buff) tốc độ bắn của phòng. Lúc này phòng REA của bạn bị hỏa lực của địch bắn vào và HP của REA đã giảm xuống hơn 50%. Lúc này vì phòng khiên của bạn vẫn đang bình an nên crew sẽ chạy đến sửa REA, trong lúc chạy đến thì REA đã bị phá hủy hoàn toàn và nhận sát thương lên thân tàu. Crew bạn tiến hành sửa REA cho đến khi REA được 50% HP thì dòng 2 sẽ không thỏa điều kiện nữa và crew sẽ quay lại MLZ. Đến đây chắc các bạn cũng đã hiểu, tiếp tục giả sử như REA đã bị phá hủy và địch tiếp tục ngắm bắn phòng khiên của bạn, ngay lúc này vì dòng 1 có độ ưu tiên cao hơn cho nên Crew của bạn sẽ quay quắt 180 độ để đến phòng khiên thực hiện việc sửa chữa trước, mặc cho REA đã bị phá hủy.
+```ai-rules
+HP phòng khiên phe mình < 100% => Chọn phòng thỏa điều kiện
+HP phòng phe mình ≤ 50% => Chọn phòng thỏa điều kiện
+None => Về phòng xuất phát
+```
+
+Giả sử Crew đang đứng ở phòng MLZ và đang cải thiện (buff) tốc độ bắn của phòng. Lúc này phòng REA của bạn bị hỏa lực của địch bắn vào và HP của REA đã giảm xuống hơn 50%. Lúc này vì phòng khiên của bạn vẫn đang bình an nên crew sẽ chạy đến sửa REA, trong lúc chạy đến thì REA đã bị phá hủy hoàn toàn và nhận sát thương lên thân tàu. Crew bạn tiến hành sửa REA cho đến khi REA vượt 50% HP thì dòng 2 sẽ không thỏa điều kiện nữa và crew sẽ quay lại MLZ. Đến đây chắc các bạn cũng đã hiểu, tiếp tục giả sử như REA đã bị phá hủy và địch tiếp tục ngắm bắn phòng khiên của bạn, ngay lúc này vì dòng 1 có độ ưu tiên cao hơn cho nên Crew của bạn sẽ quay quắt 180 độ để đến phòng khiên thực hiện việc sửa chữa trước, mặc cho REA đã bị phá hủy.
 
 #### Action hiện tại và ưu tiên năng lượng
 

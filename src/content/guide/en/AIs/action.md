@@ -37,21 +37,27 @@ Similar to above, the command to reduce energy by 1 will have the same effect as
 
 Now observe a practical example:
 
-1. NO: set maximum power  
-2. DON'T: choose cheap items  
-3. DON'T: look at random rooms
+```ai-rules
+None => Set Maximum Power
+None => Set Cheapest Items
+None => Target Random Enemy Room
+```
 
 This AI will blow up room after room, and we don't want that (read articles about military art), so we'll choose a specific room, to aim at:
 
-1. NO: set maximum power  
-2. DON'T: choose cheap items  
-3. DON'T: aim at enemy lasers
+```ai-rules
+None => Set Maximum Power
+None => Set Cheapest Items
+None => Target Enemy Laser
+```
 
 The above AI is a little better, but still not enough. After destroying the laser room, MSL will shoot another laser room until it's gone, and it will be disastrous if the enemy has a crew to repair it (for sure). So we choose a room type that only has one or two rooms:
 
-1. NO: set maximum power  
-2. DON'T: choose cheap items  
-3. NO: look at the enemy's shield room
+```ai-rules
+None => Set Maximum Power
+None => Set Cheapest Items
+None => Target Enemy Shield Room
+```
 
 In the above AI, when the enemy shield room is broken, MSL has no AI settings telling it to shoot any other room, and it will shoot the last room that it just received the order to fire, which means shooting the enemy shield room forever, and causing damage to the ship's hull - what we want.
 
@@ -75,11 +81,15 @@ Regarding AI for crew, there are some notes as follows:
 
 Let's look at an example of Crew AI and ponder what it does:
 
-1. Your room's HP \< 100%: choose a room that meets the conditions  
-2. Random room HP \< 50%: choose a room that meets the conditions  
-3. DON'T: choose MLZ room
+Set the MLZ room as this crew member’s origin before applying the example.
 
-Suppose Crew is standing in MLZ room and is improving (buffing) the room's fire rate. At this time, your REA room is hit by enemy fire and the REA's HP has decreased by more than 50%. At this time, because your shield room is still safe, the crew will run to repair the REA. While running, the REA will be completely destroyed and receive damage to the ship's hull. Your Crew repairs the REA until the REA has 50% HP, then line 2 will no longer meet the conditions and the crew will return to MLZ. At this point you probably understand, continue to assume that the REA has been destroyed and the enemy continues to aim at your shield room, right now because line 1 has higher priority, your Crew will turn 180 degrees to go to the shield room to perform repairs first, even though the REA has been destroyed.
+```ai-rules
+Your Shield Room HP < 100% => Target Condition Room
+Friendly Room HP <= 50% => Target Condition Room
+None => Target Origin Room
+```
+
+Suppose Crew is standing in MLZ room and is improving (buffing) the room's fire rate. At this time, your REA room is hit by enemy fire and the REA's HP has decreased by more than 50%. At this time, because your shield room is still safe, the crew will run to repair the REA. While running, the REA will be completely destroyed and receive damage to the ship's hull. Your Crew repairs the REA until the REA rises above 50% HP, then line 2 will no longer meet the conditions and the crew will return to MLZ. At this point you probably understand, continue to assume that the REA has been destroyed and the enemy continues to aim at your shield room, right now because line 1 has higher priority, your Crew will turn 180 degrees to go to the shield room to perform repairs first, even though the REA has been destroyed.
 
 #### Current actions and power priority
 

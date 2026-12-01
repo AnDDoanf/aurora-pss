@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -7,7 +7,41 @@ import { guides } from '../content/guide/loader';
 import { useTranslation } from '../i18n/useTranslation';
 import { GuideSidebar } from '../features/guide/GuideSidebar';
 import { GuideToc } from '../features/guide/GuideToc';
+import { GuideCodeBlock } from '../features/guide/GuideCodeBlock';
+import { AiRuleReference } from '../features/guide/AiRuleReference';
+import { WeaponDpsOverview } from '../features/guide/WeaponDpsOverview';
+import { RoomStatsOverview } from '../features/guide/RoomStatsOverview';
+import { roomStatsSections } from '../features/guide/roomGuideStats';
+import { weaponSections } from '../features/guide/weaponDps';
+import { localizedRoomGuideSlug, roomGuideChapter } from '../features/guide/roomGuideRoutes';
+import { localizedCrewGuideSlug } from '../features/guide/crewGuideRoutes';
+import { LANGUAGES } from '../i18n/languages';
 import { publicUrl } from '../utils/publicUrl';
+
+const markdownComponents = {
+  h1: ({node, ...props}) => <h2 className="text-xl sm:text-2xl font-bold text-slate-100 mt-8 mb-4 border-b border-slate-800/40 pb-2" {...props} />,
+  h2: ({node, ...props}) => <h3 className="text-lg sm:text-xl font-bold text-indigo-300 mt-6 mb-3 scroll-mt-24" {...props} />,
+  h3: ({node, ...props}) => <h4 className="text-base sm:text-lg font-bold text-slate-200 mt-4 mb-2 scroll-mt-24" {...props} />,
+  h4: ({node, ...props}) => <h5 className="text-base font-bold text-slate-200 mt-4 mb-2 scroll-mt-24" {...props} />,
+  pre: ({node, ...props}) => <GuideCodeBlock {...props} />,
+  code: ({node, className, ...props}) => (
+    <code className={className || 'rounded bg-slate-950 px-1.5 py-0.5 font-mono text-xs text-indigo-300'} {...props} />
+  ),
+  a: ({node, href, ...props}) => /^\/[a-z]{2}\/(?:guide|library)(?:\/|$)/.test(href || '')
+    ? <Link to={href} className="text-indigo-400 hover:underline font-bold" {...props} />
+    : <a href={href?.startsWith('/') ? publicUrl(href) : href} className="text-indigo-400 hover:underline font-bold" {...props} />,
+  img: ({node, src, ...props}) => <img src={publicUrl(src)} loading="lazy" className="h-auto max-w-full" {...props} />,
+  ul: ({node, ...props}) => <ul className="list-disc pl-6 space-y-1 my-3" {...props} />,
+  ol: ({node, ...props}) => <ol className="list-decimal pl-6 space-y-1 my-3" {...props} />,
+  table: ({node, ...props}) => (
+    <div className="max-w-full overflow-x-auto rounded-lg border border-slate-800">
+      <table className="w-full border-collapse text-left text-sm" {...props} />
+    </div>
+  ),
+  th: ({node, ...props}) => <th className="border-b border-slate-700 bg-slate-800/60 px-3 py-2 align-top text-slate-100" {...props} />,
+  td: ({node, ...props}) => <td className="border-b border-slate-800 px-3 py-2 align-top" {...props} />,
+  blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-indigo-500 pl-4 italic text-slate-400 my-4 bg-slate-950/40 py-2 rounded-r" {...props} />
+};
 
 const RECENT_READS_KEY = 'pss_guide_recent_reads';
 
@@ -24,7 +58,7 @@ function saveRecentRead(sec, lang) {
   if (!sec) return;
   try {
     const history = getRecentReads();
-    const filtered = history.filter(item => item.id !== sec.id || item.lang !== lang);
+    const filtered = history.filter(item => item.id !== sec.id || item.group !== sec.group || item.lang !== lang);
     const newItem = {
       id: sec.id,
       group: sec.group,
@@ -47,33 +81,16 @@ const levelWeight = {
   advanced: 3
 };
 
-const renderLevelBadge = (level, lang) => {
-  const isVi = lang === 'vi';
-  switch (level) {
-    case 'intermediate':
-      return (
-        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-950/80 text-amber-300">
-          {isVi ? 'Trung cấp' : 'Intermediate'}
-        </span>
-      );
-    case 'advanced':
-      return (
-        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-950/80 text-purple-300">
-          {isVi ? 'Nâng cao' : 'Advanced'}
-        </span>
-      );
-    default:
-      return (
-        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-950/80 text-indigo-300">
-          {isVi ? 'Sơ cấp' : 'Beginner'}
-        </span>
-      );
-  }
+const levelColors = {
+  beginner: 'bg-indigo-950/80 text-indigo-300',
+  intermediate: 'bg-amber-950/80 text-amber-300',
+  advanced: 'bg-purple-950/80 text-purple-300',
 };
 
 export default function Guide() {
   const { lang = 'en', '*': guidePath = '' } = useParams();
-  const { t } = useTranslation();
+  const { t, lang: currentLanguage } = useTranslation();
+  const locale = LANGUAGES.find(language => language.code === currentLanguage).hreflang;
 
   const guide = guides[lang] || guides.en;
   const [group, sectionId] = guidePath.split('/').filter(Boolean);
@@ -82,7 +99,10 @@ export default function Guide() {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const groupSections = guide.sections.filter((section) => section.group.toLowerCase() === group);
-  let matchedSection = groupSections.find((section) => section.id === sectionId)
+  let localizedSectionId = sectionId;
+  if (group === 'rooms') localizedSectionId = localizedRoomGuideSlug(sectionId, lang);
+  if (group === 'crews') localizedSectionId = localizedCrewGuideSlug(sectionId, lang);
+  let matchedSection = groupSections.find((section) => section.id === localizedSectionId)
     ?? groupSections[0]
     ?? guide.sections.find((section) => section.id === (sectionId || group));
 
@@ -90,7 +110,8 @@ export default function Guide() {
   if (!matchedSection) {
     const latestRead = recentReads.find(item => item.lang === lang) || recentReads[0];
     if (latestRead) {
-      const foundInCurrentGuide = guide.sections.find(s => s.id === latestRead.id);
+      const latestId = latestRead.group === 'Crews' ? localizedCrewGuideSlug(latestRead.id, lang) : latestRead.id;
+      const foundInCurrentGuide = guide.sections.find(s => s.id === latestId && s.group === latestRead.group);
       if (foundInCurrentGuide) {
         matchedSection = foundInCurrentGuide;
       }
@@ -101,21 +122,26 @@ export default function Guide() {
   }
 
   const currentSection = matchedSection;
+  const chapter = currentSection?.group === 'Rooms' ? roomGuideChapter(currentSection.id) : undefined;
+  const showDps = weaponSections.includes(chapter);
+  const showStats = showDps || roomStatsSections.has(chapter);
+  const difficulty = Object.hasOwn(levelColors, currentSection?.level) ? currentSection.level : 'beginner';
 
   useEffect(() => {
     if (currentSection) {
       saveRecentRead(currentSection, lang);
       setRecentReads(getRecentReads());
     }
-  }, [currentSection?.id, lang]);
+  }, [currentSection?.id, currentSection?.group, lang]);
 
   const [search, setSearch] = useState('');
   const [selectedLevel, setSelectedLevel] = useState('ALL');
   const [sortBy, setSortBy] = useState('order');
 
-  const currentIndex = guide.sections.findIndex(s => s.id === currentSection?.id);
-  const prevSection = currentIndex > 0 ? guide.sections[currentIndex - 1] : null;
-  const nextSection = currentIndex >= 0 && currentIndex < guide.sections.length - 1 ? guide.sections[currentIndex + 1] : null;
+  const chapters = guide.sections.filter(section => section.group === currentSection?.group);
+  const currentIndex = chapters.findIndex(section => section.id === currentSection?.id);
+  const prevSection = currentIndex > 0 ? chapters[currentIndex - 1] : null;
+  const nextSection = currentIndex >= 0 ? chapters[currentIndex + 1] : null;
 
   const filteredSections = useMemo(() => {
     let list = guide.sections.filter(s => {
@@ -136,6 +162,18 @@ export default function Guide() {
 
     return list;
   }, [guide.sections, search, selectedLevel, sortBy]);
+
+  const markdownRef = useRef(null);
+  const markdown = (
+    <div ref={markdownRef} className={`prose prose-invert max-w-none text-slate-300 text-sm sm:text-base leading-relaxed space-y-4 ${showStats ? 'border-t border-slate-700 pt-4' : ''}`}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={markdownComponents}
+      >
+        {currentSection?.content}
+      </ReactMarkdown>
+    </div>
+  );
 
   return (
     <div className="space-y-8 pb-20 w-full">
@@ -169,10 +207,11 @@ export default function Guide() {
             <button
               onClick={() => setIsHistoryOpen(!isHistoryOpen)}
               className="flex items-center space-x-2 px-3.5 py-2.5 rounded-lg bg-slate-900 text-xs font-bold text-slate-300 hover:text-indigo-400 transition-colors shadow-sm border border-slate-800/40"
-              title={lang === 'vi' ? 'Lịch sử đọc' : 'Recent Reads'}
+              title={t('pages.guide.recentReads')}
+              aria-expanded={isHistoryOpen}
             >
               <Clock className="h-4 w-4 text-indigo-400" />
-              <span className="hidden sm:inline">{lang === 'vi' ? 'Bài đọc gần đây' : 'Recent Reads'}</span>
+              <span className="hidden sm:inline">{t('pages.guide.recentReads')}</span>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isHistoryOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -181,9 +220,9 @@ export default function Guide() {
                 <div className="rounded-lg bg-slate-950 p-3 shadow-2xl border border-slate-800 space-y-2">
                   <div className="flex items-center justify-between border-b border-slate-800/40 pb-2">
                     <span className="text-xs font-black uppercase text-indigo-400 tracking-wider">
-                      {lang === 'vi' ? 'Bài đọc gần đây' : 'Recent Reads'}
+                      {t('pages.guide.recentReads')}
                     </span>
-                    <button onClick={() => setIsHistoryOpen(false)} className="text-slate-400 hover:text-white">
+                    <button onClick={() => setIsHistoryOpen(false)} aria-label={t('pages.guide.closeHistory')} className="text-slate-400 hover:text-white">
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -198,9 +237,9 @@ export default function Guide() {
                           className="block p-2 rounded-md hover:bg-slate-900 transition-all text-xs group border-b border-slate-900/50 last:border-0"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold text-indigo-400 uppercase font-mono">{item.group}</span>
+                            <span className="text-[10px] font-bold text-indigo-400 uppercase font-mono">{t(`pages.guide.sections.${item.group.toLowerCase()}`, item.group)}</span>
                             <span className="text-[9px] text-slate-400">
-                              {new Date(item.readAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              {new Date(item.readAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
                           <div className="font-bold text-slate-200 group-hover:text-indigo-300 transition-colors mt-0.5 truncate">
@@ -210,7 +249,7 @@ export default function Guide() {
                       ))
                     ) : (
                       <div className="p-4 text-center text-xs text-slate-400">
-                        {lang === 'vi' ? 'Chưa có lịch sử đọc bài viết nào.' : 'No recent reading history.'}
+                        {t('pages.guide.noHistory')}
                       </div>
                     )}
                   </div>
@@ -234,19 +273,21 @@ export default function Guide() {
             /* Document Reading View */
             <div className="flex flex-col xl:flex-row gap-8 items-start">
               
-              <article className="flex-1 min-w-0 rounded-lg bg-slate-900 p-6 sm:p-10 space-y-6 shadow-sm">
+              <article className="w-full xl:w-auto flex-1 min-w-0 rounded-lg bg-slate-900 p-6 sm:p-10 space-y-6 shadow-sm">
                 
                 {/* Article Top Meta */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/40">
                   <div className="flex items-center space-x-2">
                     <span className="text-xs font-mono font-bold text-indigo-400 uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-950/80">
-                      {currentSection.group}
+                      {t(`pages.guide.sections.${currentSection.group.toLowerCase()}`)}
                     </span>
                     <span className="text-xs text-slate-400">/</span>
                     <span className="text-xs font-bold text-slate-300">{currentSection.title}</span>
                   </div>
 
-                  {renderLevelBadge(currentSection.level, lang)}
+                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${levelColors[difficulty]}`}>
+                    {t(`pages.guide.difficulty.${difficulty}`)}
+                  </span>
                 </div>
 
                 {/* Article Header Title */}
@@ -254,28 +295,35 @@ export default function Guide() {
                   {currentSection.title}
                 </h1>
 
-                {/* Markdown Content */}
-                <div className="prose prose-invert max-w-none text-slate-300 text-sm sm:text-base leading-relaxed space-y-4">
-                  <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
-                    components={{
-                      h1: ({node, ...props}) => <h2 className="text-xl sm:text-2xl font-bold text-slate-100 mt-8 mb-4 border-b border-slate-800/40 pb-2" {...props} />,
-                      h2: ({node, ...props}) => <h3 className="text-lg sm:text-xl font-bold text-indigo-300 mt-6 mb-3" {...props} />,
-                      h3: ({node, ...props}) => <h4 className="text-base sm:text-lg font-bold text-slate-200 mt-4 mb-2" {...props} />,
-                      code: ({node, inline, ...props}) => 
-                        inline 
-                          ? <code className="bg-slate-950 text-indigo-300 px-1.5 py-0.5 rounded text-xs font-mono" {...props} />
-                          : <pre className="bg-slate-950 p-4 rounded-lg overflow-x-auto text-xs font-mono border border-slate-800/40 my-4" {...props} />,
-                      a: ({node, ...props}) => <a className="text-indigo-400 hover:underline font-bold" {...props} />,
-                      img: ({node, src, ...props}) => <img src={publicUrl(src)} {...props} />,
-                      ul: ({node, ...props}) => <ul className="list-disc pl-6 space-y-1 my-3" {...props} />,
-                      ol: ({node, ...props}) => <ol className="list-decimal pl-6 space-y-1 my-3" {...props} />,
-                      blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-indigo-500 pl-4 italic text-slate-400 my-4 bg-slate-950/40 py-2 rounded-r" {...props} />
-                    }}
-                  >
-                    {currentSection.content}
-                  </ReactMarkdown>
-                </div>
+                {showDps ? (
+                  <WeaponDpsOverview key={chapter} section={chapter}>{markdown}</WeaponDpsOverview>
+                ) : showStats ? (
+                  <RoomStatsOverview key={chapter} section={chapter}>{markdown}</RoomStatsOverview>
+                ) : currentSection.group === 'AIs' && currentSection.id === 'condition-action-list' ? (
+                  <>{markdown}<AiRuleReference /></>
+                ) : markdown}
+
+                {chapter === 'overview' && (
+                  <>
+                    <nav aria-label={t('pages.guide.topics')} className="space-y-3">
+                      <h2 className="text-lg font-bold text-slate-100">{t('pages.guide.topics')}</h2>
+                      <ul className="grid gap-2 sm:grid-cols-2">
+                        {guide.sections.filter(section => section.group === 'Rooms' && section.id !== currentSection.id).map(section => (
+                          <li key={section.id}>
+                            <Link
+                              to={`/${lang}/guide/rooms/${section.id}`}
+                              className="flex h-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-sm font-semibold text-slate-200 hover:border-indigo-500 hover:text-indigo-200"
+                            >
+                              {section.title}
+                              <ArrowRight className="h-4 w-4 shrink-0 text-indigo-400" aria-hidden="true" />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </nav>
+                    <WeaponDpsOverview key={chapter} section={chapter} />
+                  </>
+                )}
 
                 {/* Footer Prev/Next Buttons */}
                 <div className="pt-8 border-t border-slate-800/40 flex items-center justify-between gap-4 text-xs font-bold">
@@ -303,12 +351,12 @@ export default function Guide() {
               </article>
 
               {/* Table of Contents Scroll-Spy */}
-              <GuideToc content={currentSection.content} />
+              <GuideToc content={currentSection.content} contentRef={markdownRef} />
             </div>
           ) : (
             /* Fallback View */
             <div className="p-8 text-center text-slate-400">
-              No document found.
+              {t('pages.guide.noDocument')}
             </div>
           )}
 

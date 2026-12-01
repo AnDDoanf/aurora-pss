@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
 import { loadEnv } from 'vite';
+import { legacyCrewGuideSlugs } from '../src/features/guide/crewGuideRoutes.js';
 
 const rootDir = process.cwd();
 const fileEnv = loadEnv(process.env.NODE_ENV || 'production', rootDir, '');
@@ -73,8 +74,16 @@ const siteOrigin = new URL(siteUrl).origin;
 const configuredBase = base === '/' ? '/' : base.replace(/\/$/, '');
 let routeEntryCount = 0;
 
-for (const match of sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-  const routeUrl = new URL(match[1]);
+const routeUrls = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+for (const url of [...routeUrls]) {
+  const locale = url.match(/\/([^/]+)\/guide\/crews$/)?.[1];
+  if (locale) {
+    routeUrls.push(...legacyCrewGuideSlugs(locale).map(slug => `${url}/${slug}`));
+  }
+}
+
+for (const url of routeUrls) {
+  const routeUrl = new URL(url);
   if (routeUrl.origin !== siteOrigin) continue;
 
   const routePath = decodeURIComponent(routeUrl.pathname);
