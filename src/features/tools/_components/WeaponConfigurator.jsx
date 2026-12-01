@@ -4,6 +4,11 @@ import { calculateWeaponMetrics } from '../utils/capacityCalculations';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { SpriteFrame } from '../../../components/ui/SpriteFrame';
 import { projectileShieldDamage, projectileTracking, usesMissileTracking } from '../../../utils/projectileStats';
+import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
+import { Dropdown } from '../../../components/ui/Dropdown';
+import { Input } from '../../../components/ui/Input';
+import { Text } from '../../../components/ui/Text';
 
 export function WeaponConfigurator({
   weapons = [],
@@ -93,7 +98,7 @@ export function WeaponConfigurator({
   };
 
   return (
-    <div className="bg-slate-900/90 rounded-xl p-4 space-y-4 shadow-lg backdrop-blur-sm">
+    <Card variant="raised" className="p-4 space-y-4 backdrop-blur-sm">
       {/* Section Header */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-800/20">
         <div className="flex items-center space-x-2">
@@ -101,34 +106,34 @@ export function WeaponConfigurator({
             <Sword className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-slate-100 uppercase tracking-wider">
+            <Text variant="unstyled" as="h3" className="text-sm font-extrabold text-slate-100 uppercase tracking-wider">
               {t('pages.capacity.weaponRoomsTitle')}
-            </h3>
-            <p className="text-[11px] text-slate-400">
+            </Text>
+            <Text variant="unstyled" as="p" className="text-[11px] text-slate-400">
               {t('pages.capacity.weaponRoomsDescription')}
-            </p>
+            </Text>
           </div>
         </div>
 
-        <button
+        <Button variant="primary" size="compact"
           onClick={() => setShowRoomPicker(!showRoomPicker)}
-          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition-all shadow-sm"
+          className="flex items-center space-x-1.5 text-xs font-semibold transition-all shadow-sm"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>{t('pages.capacity.addWeapon')}</span>
-        </button>
+        </Button>
       </div>
 
       {/* Room Picker Drawer */}
       {showRoomPicker && (
-        <div className="bg-slate-950/90 p-3 rounded-lg space-y-3 shadow-inner">
+        <Card variant="unstyled" className="bg-slate-950/90 p-3 rounded-lg space-y-3 shadow-inner">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-indigo-300">{t('pages.capacity.selectWeapon')}</span>
-            <button onClick={() => setShowRoomPicker(false)} className="text-xs text-slate-400 hover:text-white">{t('pages.capacity.close')}</button>
+            <Button variant="ghost" onClick={() => setShowRoomPicker(false)} className="text-xs">{t('pages.capacity.close')}</Button>
           </div>
 
           <div className="flex items-center gap-2">
-            <select
+            <Dropdown variant="unstyled"
               value={selectedRoomName}
               onChange={(e) => setSelectedRoomName(e.target.value)}
               className="flex-1 bg-slate-900 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-sans"
@@ -139,17 +144,17 @@ export function WeaponConfigurator({
                   {r.name} ({r.type || 'Weapon'})
                 </option>
               ))}
-            </select>
+            </Dropdown>
 
-            <button
+            <Button variant="primary" size="large"
               disabled={!selectedRoomName}
               onClick={handleAddSelectedRoom}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-bold text-white rounded-lg transition-all"
+              className="disabled:opacity-50 text-xs font-bold transition-all"
             >
               {t('pages.capacity.addRoom')}
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Weapons Table - Each Room a Row */}
@@ -220,7 +225,7 @@ export function WeaponConfigurator({
                     {/* Room Level Selector */}
                     <td className="p-3">
                       {uniqueLevels.length > 0 ? (
-                        <select
+                        <Dropdown variant="unstyled"
                           value={w.level}
                           onChange={(e) => {
                             const newLv = Number(e.target.value);
@@ -251,7 +256,7 @@ export function WeaponConfigurator({
                           {uniqueLevels.map(l => (
                             <option key={l.level} value={l.level}>Lv {l.level}</option>
                           ))}
-                        </select>
+                        </Dropdown>
                       ) : (
                         <span className="text-xs font-bold text-indigo-300 font-mono">Lv {w.level}</span>
                       )}
@@ -262,7 +267,7 @@ export function WeaponConfigurator({
                       <div className="flex items-center space-x-1.5 text-xs">
                         <Zap className={`h-3.5 w-3.5 ${w.assignedPower > 0 ? 'text-amber-400 fill-amber-400/20' : 'text-slate-600'}`} />
                         <span className="text-slate-300 text-[10px] min-w-[36px]">{w.assignedPower}/{w.maxPower}</span>
-                        <input
+                        <Input variant="unstyled"
                           type="range"
                           min="0"
                           max={w.maxPower}
@@ -275,7 +280,7 @@ export function WeaponConfigurator({
 
                     {/* Quantity */}
                     <td className="p-3">
-                      <input
+                      <Input variant="unstyled"
                         type="number"
                         min="1"
                         max="10"
@@ -287,7 +292,7 @@ export function WeaponConfigurator({
 
                     {/* Room Weapon Stat Bonus (%) */}
                     <td className="p-3">
-                      <input
+                      <Input variant="unstyled"
                         type="number"
                         placeholder="0%"
                         value={w.bonusStat || ''}
@@ -298,7 +303,7 @@ export function WeaponConfigurator({
 
                     {/* Room Haste Boost (%) */}
                     <td className="p-3">
-                      <input
+                      <Input variant="unstyled"
                         type="number"
                         placeholder="0%"
                         value={w.haste || ''}
@@ -311,13 +316,13 @@ export function WeaponConfigurator({
                     <td className="p-3 font-sans">
                       {isHangar ? (
                         <div className="space-y-1">
-                          <select
+                          <Dropdown variant="table"
                             value={w.selectedCraft?.CraftDesignId || ''}
                             onChange={(e) => {
                               const craft = allCrafts.find(c => c.CraftDesignId === Number(e.target.value)) || null;
                               onUpdateWeapon(w.id, { selectedCraft: craft });
                             }}
-                            className="w-full bg-slate-900 text-slate-200 text-[11px] rounded px-1.5 py-1 focus:outline-none"
+                            className="w-full"
                           >
                             <option value="">-- Choose Hangar Craft --</option>
                             {allCrafts.map(c => (
@@ -325,12 +330,12 @@ export function WeaponConfigurator({
                                 {c.CraftName} (Rld:{(c.Reload / 40).toFixed(1)}s)
                               </option>
                             ))}
-                          </select>
+                          </Dropdown>
 
                           {/* Carrier Craft Count */}
                           <div className="flex items-center space-x-1 text-[10px] font-mono">
                             <span className="text-slate-400">{t('pages.capacity.craftQuantity')}</span>
-                            <input
+                            <Input variant="unstyled"
                               type="number"
                               min="1"
                               max="12"
@@ -341,13 +346,13 @@ export function WeaponConfigurator({
                           </div>
                         </div>
                       ) : (
-                        <select
+                        <Dropdown variant="table"
                           value={w.selectedAmmo?.MissileDesignId || ''}
                           onChange={(e) => {
                             const ammo = allMissiles.find(m => m.MissileDesignId === Number(e.target.value)) || null;
                             onUpdateWeapon(w.id, { selectedAmmo: ammo });
                           }}
-                          className="w-full bg-slate-900 text-slate-200 text-[11px] rounded px-1.5 py-1 focus:outline-none max-w-[190px] truncate"
+                          className="w-full max-w-[190px] truncate"
                         >
                           <option value="">-- Built-in Ammo --</option>
                           {allMissiles.map(m => (
@@ -357,14 +362,14 @@ export function WeaponConfigurator({
                                 : `${t('pages.guide.dps.damage.shield')} ${projectileShieldDamage(m)}`} | {t('pages.guide.dps.damage.hull')} {m.HullDamage})
                             </option>
                           ))}
-                        </select>
+                        </Dropdown>
                       )}
                     </td>
 
                     {/* Apply Symphony (+25% power on first N shots) */}
                     <td className="p-3">
                       <div className="flex items-center space-x-1.5">
-                        <input
+                        <Input variant="unstyled"
                           type="checkbox"
                           id={`row-sym-${w.id}`}
                           checked={w.applySymphony || false}
@@ -375,7 +380,7 @@ export function WeaponConfigurator({
                           Symphony
                         </label>
                         {w.applySymphony && (
-                          <select
+                          <Dropdown variant="unstyled"
                             value={w.symphonyShots || 5}
                             onChange={(e) => onUpdateWeapon(w.id, { symphonyShots: Number(e.target.value) })}
                             className="bg-slate-900 border border-amber-500/50 text-amber-300 font-bold text-[10px] rounded px-1 py-0.5 focus:outline-none font-mono"
@@ -383,7 +388,7 @@ export function WeaponConfigurator({
                             <option value="3">3 shots</option>
                             <option value="4">4 shots</option>
                             <option value="5">5 shots</option>
-                          </select>
+                          </Dropdown>
                         )}
                       </div>
                     </td>
@@ -426,13 +431,13 @@ export function WeaponConfigurator({
 
                     {/* Actions */}
                     <td className="p-3 text-right">
-                      <button
+                      <Button variant="remove"
                         onClick={() => onRemoveWeapon(w.id)}
-                        className="p-1 text-slate-400 hover:text-rose-400 transition-colors"
+                        className="p-1 transition-colors"
                         title={t('pages.capacity.removeWeapon')}
                       >
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 );
@@ -441,6 +446,6 @@ export function WeaponConfigurator({
           </table>
         </div>
       )}
-    </div>
+    </Card>
   );
 }

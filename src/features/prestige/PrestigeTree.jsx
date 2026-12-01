@@ -4,6 +4,7 @@ import { RarityBadge } from '../../components/ui/RarityBadge';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { getCrewHeadSpriteId } from '../../utils/crewSprites';
 import { useTranslation } from '../../i18n/useTranslation';
+import { Card } from '../../components/ui/Card';
 
 function CrewNode({ node, crewByName, t }) {
   const crewName = node.name.replace(/\s*\(\d+\)\s*$/, '').trim();
@@ -11,7 +12,7 @@ function CrewNode({ node, crewByName, t }) {
   const isLeaf = !node.children?.length;
 
   return (
-    <div className={`w-56 shrink-0 rounded-lg border p-2.5 shadow-sm ${
+    <Card variant="unstyled" className={`w-56 shrink-0 rounded-lg border p-2.5 shadow-sm ${
       node.missing
         ? 'border-rose-700/70 bg-rose-950/35'
         : 'border-slate-700 bg-slate-900'
@@ -38,7 +39,7 @@ function CrewNode({ node, crewByName, t }) {
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -66,11 +67,11 @@ export function PrestigeTree({ root, crewByName }) {
   const { t } = useTranslation();
   if (!root) return null;
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/70 p-4 sm:p-6">
+    <Card variant="unstyled" className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/70 p-4 sm:p-6">
       <div className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
         <GitMerge className="h-4 w-4 text-indigo-400" /> {t('pages.prestige.treeDirection')}
       </div>
       <TreeBranch node={root} crewByName={crewByName} t={t} />
-    </div>
+    </Card>
   );
 }

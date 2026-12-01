@@ -1,27 +1,27 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Backpack, BookOpen, ChevronDown, Database, LayoutGrid, Wrench, X } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { getCatalogNavItems, getGuideNavItems, getToolNavItems } from './navItems';
+import { Button } from '../../components/ui/Button';
+import { NavbarBrand } from './NavbarBrand';
 
 function MobileNavGroup({ id, label, icon: Icon, active, children }) {
   const [isExpanded, setIsExpanded] = useState(active);
 
   return (
     <section className="space-y-1">
-      <button
+      <Button variant={active ? 'mobileNavSelected' : 'mobileNav'}
         type="button"
         onClick={() => setIsExpanded((expanded) => !expanded)}
         aria-expanded={isExpanded}
         aria-controls={id}
-        className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${active
-          ? 'bg-indigo-950/60 font-semibold text-indigo-400'
-          : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors"
       >
         <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-indigo-400" />
         <span>{label}</span>
         <ChevronDown aria-hidden="true" className={`ml-auto h-4 w-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
-      </button>
+      </Button>
       <div
         id={id}
         inert={isExpanded ? undefined : ''}
@@ -49,21 +49,15 @@ export function MobileDrawer({ isOpen, onClose }) {
     const isActive = location.pathname.startsWith(link.path);
 
     return (
-      <Link
+      <Button variant={isActive ? 'mobileNavSelected' : 'mobileNav'}
         key={link.path}
         to={link.path}
         onClick={onClose}
-        className={`flex items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-          nested ? 'ml-2' : ''
-        } ${
-          isActive
-            ? 'bg-indigo-950/60 text-indigo-400 font-semibold'
-            : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-        }`}
+        className={`flex items-center space-x-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${nested ? 'ml-2' : ''}`}
       >
         <Icon className="h-5 w-5 shrink-0 text-indigo-400" />
         <span>{link.label}</span>
-      </Link>
+      </Button>
     );
   };
 
@@ -82,10 +76,10 @@ export function MobileDrawer({ isOpen, onClose }) {
         aria-label={t('layout.libraryMenu')}
       >
         <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-          <span className="font-bold text-lg text-indigo-600 uppercase tracking-wider">{t('layout.libraryMenu')}</span>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-white" aria-label={t('layout.closeMenu')}>
+          <NavbarBrand lang={lang} onClick={onClose} alwaysShowTitle />
+          <Button variant="ghost" onClick={onClose} className="p-2" aria-label={t('layout.closeMenu')}>
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         <nav className="mt-4 flex flex-col gap-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:mt-6">

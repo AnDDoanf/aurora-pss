@@ -1,4 +1,6 @@
 import React from 'react';
+import { Badge } from './Badge';
+import { cx } from './variants';
 
 const RARITY_STYLES = {
   Common: 'text-gray-400 bg-gray-400/15',
@@ -12,11 +14,12 @@ const RARITY_STYLES = {
 };
 
 export function RarityBadge({ rarity = 'Common', className = '' }) {
-  const style = RARITY_STYLES[rarity] || RARITY_STYLES.Common;
+  const tier = Object.hasOwn(RARITY_STYLES, rarity) ? rarity : 'Common';
+  const rarityKey = tier === 'Legend' ? 'legendary' : tier.toLowerCase();
 
   return (
-    <span className={`rarity-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${style} ${className}`}>
+    <Badge variant="rarity" data-rarity={rarityKey} className={cx(RARITY_STYLES[tier], className)}>
       {rarity}
-    </span>
+    </Badge>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -9,6 +10,9 @@ import { CompareTray } from '../../components/ui/CompareTray';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { RarityBadge } from '../../components/ui/RarityBadge';
 import { getGearBonusSlotCount, isCrewEquipment } from './gearBonuses';
+import { Button } from '../../components/ui/Button';
+import { Dropdown } from '../../components/ui/Dropdown';
+import { Text } from '../../components/ui/Text';
 
 const itemTabs = ['equipment', 'otherItems'];
 
@@ -161,20 +165,20 @@ export function ItemCatalog() {
     { key: 'fairPrice', header: 'Fair Price', cell: (item) => <span className="font-mono text-amber-400">{item.fairPrice?.toLocaleString() || 0}</span> }
   ];
 
-  if (loading) return <div className="p-8 text-center text-slate-400">{t('common.loading')}</div>;
+  if (loading) return <LoadingSkeleton page variant="catalog" />;
 
   return (
     <div className="space-y-6 pb-20">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t('pages.itemCatalog.title')}</h1>
-          <p className="mt-1 text-xs text-slate-400">{t('pages.itemCatalog.description')}</p>
+          <Text variant="h1">{t('pages.itemCatalog.title')}</Text>
+          <Text variant="caption" as="p" className="mt-1">{t('pages.itemCatalog.description')}</Text>
         </div>
       </div>
 
       <div role="group" aria-label={t('pages.itemCatalog.itemTabs')} className="flex flex-wrap gap-2">
         {itemTabs.map(tab => (
-          <button
+          <Button variant="unstyled"
             key={tab}
             type="button"
             aria-pressed={itemTab === tab}
@@ -189,7 +193,7 @@ export function ItemCatalog() {
               : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}`}
           >
             {t(`pages.itemCatalog.${tab}`)}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -204,15 +208,15 @@ export function ItemCatalog() {
         onReset={() => { setSearch(''); setSelectedRarity('All'); setSelectedCategory(''); }}
         totalResults={sortedItems.length}
       >
-        <select
+        <Dropdown
           aria-label={t('common.category')}
           value={selectedCategory}
           onChange={(event) => setSelectedCategory(event.target.value)}
-          className="min-w-0 max-w-full flex-1 rounded-lg bg-slate-950 px-3 py-2 text-xs font-medium text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:flex-none"
+          className="min-w-0 max-w-full flex-1 px-3 py-2 text-xs font-medium focus:outline-none sm:flex-none"
         >
           <option value="">{t('pages.itemCatalog.allCategories')}</option>
           {categories.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-        </select>
+        </Dropdown>
       </FilterDrawer>
 
       {viewMode === 'grid' ? (

@@ -1,5 +1,6 @@
 import React, { isValidElement } from 'react';
 import { useTranslation } from '../../i18n/useTranslation';
+import { Card } from '../../components/ui/Card';
 
 export function GuideCodeBlock({ children, ...props }) {
   const { t } = useTranslation();
@@ -13,7 +14,7 @@ export function GuideCodeBlock({ children, ...props }) {
   }
 
   return (
-    <div className="my-4 max-w-full rounded-lg border border-sky-800/80 bg-[#0a2339] px-1.5 pb-1.5 sm:px-2.5 sm:pb-2.5">
+    <Card variant="unstyled" className="my-4 max-w-full rounded-lg border border-sky-800/80 bg-[#0a2339] px-1.5 pb-1.5 sm:px-2.5 sm:pb-2.5">
       <table className="w-full table-fixed border-separate [border-spacing:0_2px] text-left text-xs leading-snug sm:text-sm">
         <thead className="text-sky-200">
           <tr>
@@ -37,6 +38,6 @@ export function GuideCodeBlock({ children, ...props }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </Card>
   );
 }

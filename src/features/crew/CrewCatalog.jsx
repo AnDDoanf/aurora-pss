@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { LoadingFrame } from '../../components/ui/LoadingFrame';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { createPortal } from 'react-dom';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../i18n/useTranslation';
 import { EntityCard } from '../../components/ui/EntityCard';
 import { DataTable } from '../../components/ui/DataTable';
@@ -12,6 +14,9 @@ import { RarityBadge } from '../../components/ui/RarityBadge';
 import { getStoredCompareIds, setStoredCompareIds } from '../compare/compareStorage';
 import { publicUrl } from '../../utils/publicUrl';
 import { getCrewHeadSpriteId } from '../../utils/crewSprites';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Text } from '../../components/ui/Text';
 
 const abilityMapping = {
   DeductReload: {
@@ -303,17 +308,17 @@ export function CrewCatalog() {
         const col = collections.find(x => String(x.id) === String(c.collectionId));
         if (!col) return <span className="text-slate-500 font-mono text-xs">—</span>;
         return (
-          <Link
+          <Button variant="accentLink"
             to={`/${lang}/library/collections`}
             state={{ search: col.name }}
-            className="flex items-center space-x-1.5 text-emerald-400 hover:text-emerald-300 hover:underline font-bold text-xs"
+            className="flex items-center space-x-1.5 hover:text-emerald-300 font-bold text-xs"
             onClick={(e) => e.stopPropagation()}
           >
             {col.iconSpriteId && (
               <SpriteFrame spriteId={col.iconSpriteId} alt={col.name} size="xxs" borderless className="shrink-0 bg-transparent" />
             )}
             <span>{col.name}</span>
-          </Link>
+          </Button>
         );
       }
     },
@@ -326,7 +331,7 @@ export function CrewCatalog() {
   ];
 
   if (loading) {
-    return <div className="p-8 text-center text-slate-400">{t('common.loading')}</div>;
+    return <LoadingSkeleton page variant="catalog" />;
   }
 
   return (
@@ -334,8 +339,8 @@ export function CrewCatalog() {
       
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t('pages.crewCatalog.title')}</h1>
-          <p className="mt-1 text-xs text-slate-400">{t('pages.crewCatalog.description')}</p>
+          <Text variant="h1">{t('pages.crewCatalog.title')}</Text>
+          <Text variant="caption" as="p" className="mt-1">{t('pages.crewCatalog.description')}</Text>
         </div>
       </div>
 
@@ -407,34 +412,32 @@ export function CrewCatalog() {
           className="crew-profile-backdrop fixed inset-0 z-[120] flex items-center justify-center p-2 sm:p-6"
           onClick={() => setActiveIframeCrewId(null)}
         >
-          <div
+          <Card variant="unstyled"
             className="relative flex h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-slate-900 shadow-2xl sm:h-[85vh]"
             onClick={(event) => event.stopPropagation()}
           >
             
             {/* Modal Header */}
             <div className="flex items-center justify-between gap-2 bg-slate-950/60 px-3 py-3 sm:px-6 sm:py-4">
-              <span className="min-w-0 truncate text-xs font-bold text-slate-400 font-mono tracking-wider">Crew Profile Preview</span>
-              <button 
+              <Text variant="caption" className="min-w-0 truncate font-bold font-mono tracking-wider">Crew Profile Preview</Text>
+              <Button variant="neutral" size="compact"
                 onClick={() => setActiveIframeCrewId(null)}
-                className="text-xs font-mono font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-colors shadow-sm"
+                className="text-xs font-mono font-bold hover:bg-slate-700 transition-colors shadow-sm"
               >
                 Close (ESC)
-              </button>
+              </Button>
             </div>
 
             {/* Iframe Viewport Container */}
-            <div className="flex-1 w-full bg-slate-950 relative">
-              <iframe
-                src={publicUrl(
-                  `/${lang}/library/crew/${activeIframeCrewId}?embed=true`
-                )}
-                title="Crew Profile Details"
-                className="w-full h-full border-0 absolute inset-0"
-              />
-            </div>
+            <LoadingFrame
+              src={publicUrl(
+                `/${lang}/library/crew/${activeIframeCrewId}?embed=true`
+              )}
+              title="Crew Profile Details"
+              className="min-h-0 w-full flex-1 bg-slate-950"
+            />
 
-          </div>
+          </Card>
         </div>
       ), document.body)}
 

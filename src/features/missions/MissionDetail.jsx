@@ -1,51 +1,63 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
+import { useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Eye, EyeOff, ShieldAlert, Gift } from 'lucide-react';
 import { CategoryBadge } from '../../components/ui/CategoryBadge';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Text } from '../../components/ui/Text';
 
 export function MissionDetail() {
   const { lang, id } = useParams();
   const [mission, setMission] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedId, setLoadedId] = useState(null);
   const [showSpoilers, setShowSpoilers] = useState(false);
 
   useEffect(() => {
-    fetch('/data/active/missions.json')
+    const controller = new AbortController();
+    const { signal } = controller;
+    fetch('/data/active/missions.json', { signal })
       .then(res => res.json())
       .then(data => {
+        if (signal.aborted) return;
         const found = data.find(m => String(m.MissionDesignId) === String(id));
         setMission(found || null);
-        setLoading(false);
+        setLoadedId(id);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (signal.aborted) return;
+        setMission(null);
+        setLoadedId(id);
+      });
+    return () => controller.abort();
   }, [id]);
 
-  if (loading) return <div className="p-8 text-center text-slate-400">Loading mission details...</div>;
+  if (loadedId !== id) return <LoadingSkeleton page variant="detail" />;
   if (!mission) return <div className="p-8 text-center text-rose-400">Mission design #{id} not found.</div>;
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 py-4">
-      <Link 
+      <Button variant="accentLink"
         to={`/${lang}/library/missions`} 
-        className="inline-flex items-center space-x-2 text-xs font-semibold text-emerald-400 hover:underline"
+        className="inline-flex items-center space-x-2 text-xs font-semibold"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>Back to Mission Catalog</span>
-      </Link>
+      </Button>
 
-      <div className="space-y-6 rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-8">
+      <Card variant="detail" className="space-y-6 p-4 sm:p-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="break-words text-xl font-extrabold text-slate-100 sm:text-3xl">{mission.MissionTitle || 'Story Mission'}</h1>
+              <Text variant="detailTitle">{mission.MissionTitle || 'Story Mission'}</Text>
               <CategoryBadge category={mission.MissionType || 'Campaign'} />
             </div>
-            <p className="text-xs text-slate-400 mt-1">
+            <Text variant="caption" as="p" className="mt-1">
               Mission Design ID: <span className="font-mono text-slate-300">#{mission.MissionDesignId}</span>
-            </p>
+            </Text>
           </div>
 
-          <button
+          <Button variant="unstyled"
             onClick={() => setShowSpoilers(p => !p)}
             className={`flex min-h-10 w-full items-center justify-center space-x-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:w-auto ${
               showSpoilers ? 'bg-amber-950/60 border-amber-800 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-400'
@@ -53,51 +65,51 @@ export function MissionDetail() {
           >
             {showSpoilers ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             <span>{showSpoilers ? 'Hide Story Spoilers' : 'Reveal Dialogue Spoilers'}</span>
-          </button>
+          </Button>
         </div>
 
         {/* Mission Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-mono">
-          <div className="rounded-lg bg-slate-950 p-3 text-center border border-slate-800">
+          <Card variant="inset" className="p-3 text-center">
             <div className="text-slate-500">Min Ship Level</div>
             <div className="text-lg font-bold text-emerald-400 mt-1">Level {mission.MinShipLevel || 1}</div>
-          </div>
-          <div className="rounded-lg bg-slate-950 p-3 text-center border border-slate-800">
+          </Card>
+          <Card variant="inset" className="p-3 text-center">
             <div className="text-slate-500">Mission Type</div>
             <div className="text-sm font-bold text-slate-100 mt-1">{mission.MissionType || 'Campaign'}</div>
-          </div>
-          <div className="rounded-lg bg-slate-950 p-3 text-center border border-slate-800">
+          </Card>
+          <Card variant="inset" className="p-3 text-center">
             <div className="text-slate-500">Stars Required</div>
             <div className="text-lg font-bold text-amber-400 mt-1">{mission.StarRequirement || 0}</div>
-          </div>
+          </Card>
         </div>
 
         {/* Story Dialogue Section (Spoiler Protected) */}
-        <div className="rounded-xl border border-slate-800 bg-slate-950 p-6 space-y-3">
-          <h2 className="text-sm font-bold text-slate-200 flex items-center space-x-2">
+        <Card variant="unstyled" className="rounded-xl border border-slate-800 bg-slate-950 p-6 space-y-3">
+          <Text variant="h3" as="h2" className="flex items-center space-x-2">
             <BookOpen className="h-4 w-4 text-emerald-400" />
             <span>Mission Description & Narrative Dialogue</span>
-          </h2>
+          </Text>
 
-          <div className={`p-4 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 leading-relaxed transition-all ${
+          <Card variant="outlined" className={`p-4 text-xs text-slate-300 leading-relaxed transition-all ${
             !showSpoilers ? 'blur-sm select-none opacity-40' : 'opacity-100'
           }`}>
-            <p>{mission.MissionDescription || 'No description available for this mission node.'}</p>
+            <Text variant="unstyled" as="p">{mission.MissionDescription || 'No description available for this mission node.'}</Text>
             {mission.DialogueString && (
               <div className="mt-3 pt-3 border-t border-slate-800 font-mono text-emerald-300">
                 <strong>Dialogue Script:</strong> {mission.DialogueString}
               </div>
             )}
-          </div>
+          </Card>
 
           {!showSpoilers && (
             <div className="text-center text-xs text-slate-500">
               Dialogue text blurred to prevent story spoilers. Click the button above to reveal.
             </div>
           )}
-        </div>
+        </Card>
 
-      </div>
+      </Card>
     </div>
   );
 }

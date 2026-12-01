@@ -8,6 +8,12 @@ import { TRAINING_STATS, getCrisprTrainingBonus } from '../training/trainingCalc
 import { getCrewHeadSpriteId } from '../../utils/crewSprites';
 import { getGearBonusSlotCount } from '../items/gearBonuses';
 import { getGearBonusRolls, hasDecimalGearBonus } from './inventoryUtils';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Dropdown } from '../../components/ui/Dropdown';
+import { Input } from '../../components/ui/Input';
+import { Text } from '../../components/ui/Text';
 
 export function InventoryEditor({
   entry,
@@ -43,27 +49,27 @@ export function InventoryEditor({
           <SpriteFrame spriteId={crew.profileSpriteId} fallbackSpriteId={getCrewHeadSpriteId(crew)} alt={crew.name} size="md" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-lg font-black text-slate-100">{entry.nickname || crew.name}</h2>
+              <Text variant="unstyled" as="h2" className="truncate text-lg font-black text-slate-100">{entry.nickname || crew.name}</Text>
               <RarityBadge rarity={crew.rarity} />
             </div>
-            <p className="mt-1 font-mono text-[10px] text-slate-500">#{crew.id} · {crew.specialAbilityType}</p>
+            <Text variant="micro" as="p" className="mt-1 font-mono">#{crew.id} · {crew.specialAbilityType}</Text>
           </div>
-          <button
+          <Button variant="unstyled" size="icon"
             type="button"
             onClick={onClose}
             aria-label={t('pages.inventory.closeEditor')}
-            className="rounded-lg bg-slate-950 p-2 text-slate-400 transition hover:text-slate-100"
+            className="bg-slate-950 text-slate-400 transition hover:text-slate-100"
           >
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </header>
 
         <div className="space-y-6 p-4 sm:p-6">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] font-black uppercase tracking-wider text-slate-500">
+            <Text variant="label" className="mb-1.5 block font-black text-slate-500">
               {t('pages.inventory.nickname')}
-            </span>
-            <input
+            </Text>
+            <Input variant="unstyled"
               value={entry.nickname}
               onChange={(event) => onUpdate((current) => ({ ...current, nickname: event.target.value }))}
               placeholder={crew.name}
@@ -72,10 +78,10 @@ export function InventoryEditor({
           </label>
 
           <section>
-            <h3 className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
+            <Text variant="unstyled" as="h3" className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
               <Backpack className="h-3.5 w-3.5 text-indigo-400" />
               {t('pages.inventory.totalStats')}
-            </h3>
+            </Text>
             <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
               {statResult.stats.map((stat) => (
                 <div key={stat.key} className="rounded-md bg-slate-950 px-2 py-2 text-center">
@@ -93,9 +99,9 @@ export function InventoryEditor({
             {statResult.extraBonuses.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {statResult.extraBonuses.map((bonus, index) => (
-                  <span key={`${bonus.itemName}-${index}`} className="rounded-full bg-cyan-500/10 px-2 py-1 text-[9px] font-bold text-cyan-300">
+                  <Badge variant="unstyled" key={`${bonus.itemName}-${index}`} className="rounded-full bg-cyan-500/10 px-2 py-1 text-[9px] font-bold text-cyan-300">
                     {bonus.type} +{formatNumber(bonus.value)}
-                  </span>
+                  </Badge>
                 ))}
               </div>
             )}
@@ -103,10 +109,10 @@ export function InventoryEditor({
 
           <section>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
+              <Text variant="unstyled" as="h3" className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
                 <Dumbbell className="h-3.5 w-3.5 text-indigo-400" />
                 {t('pages.inventory.training')}
-              </h3>
+              </Text>
               <span className="font-mono text-[10px] font-bold text-slate-400">
                 {t('pages.inventory.trainingRemaining', {
                   remaining: Math.max(capacity - spent, 0),
@@ -125,7 +131,7 @@ export function InventoryEditor({
               </div>
               <div className="grid grid-cols-3 overflow-hidden rounded-lg bg-slate-800 p-0.5">
                 {[0, 1, 2].map((count) => (
-                  <button
+                  <Button variant="unstyled"
                     key={count}
                     type="button"
                     onClick={() => onUpdateCrispr(count)}
@@ -137,7 +143,7 @@ export function InventoryEditor({
                     title={t('pages.inventory.crisprUses', { count })}
                   >
                     {count}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -165,7 +171,7 @@ export function InventoryEditor({
                         </div>
                         <div className="whitespace-nowrap text-right font-mono text-[10px] font-black text-slate-500">
                         </div>
-                        <div className="grid grid-cols-[36px_54px_36px] overflow-hidden rounded-lg bg-slate-800 shadow-sm">
+                        <Card variant="unstyled" className="grid grid-cols-[36px_54px_36px] overflow-hidden rounded-lg bg-slate-800 shadow-sm">
                           <HoldStepButton
                             direction={-1}
                             disabled={value <= 0}
@@ -175,7 +181,7 @@ export function InventoryEditor({
                           >
                             <Minus className="h-4 w-4" />
                           </HoldStepButton>
-                          <input
+                          <Input variant="unstyled"
                             type="number"
                             min="0"
                             max={capacity}
@@ -193,7 +199,7 @@ export function InventoryEditor({
                           >
                             <Plus className="h-4 w-4" />
                           </HoldStepButton>
-                        </div>
+                        </Card>
                       </div>
                     );
                   })}
@@ -203,12 +209,12 @@ export function InventoryEditor({
           </section>
 
           <section>
-            <h3 className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
+            <Text variant="unstyled" as="h3" className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">
               <Package className="h-3.5 w-3.5 text-indigo-400" />
               {t('pages.inventory.equipment')}
-            </h3>
+            </Text>
             {slots.length === 0 ? (
-              <p className="rounded-md bg-slate-950 p-3 text-xs text-slate-500">{t('pages.inventory.noSlots')}</p>
+              <Text variant="unstyled" as="p" className="rounded-md bg-slate-950 p-3 text-xs text-slate-500">{t('pages.inventory.noSlots')}</Text>
             ) : (
               <div className="grid gap-2 sm:grid-cols-2">
                 {slots.map((slot) => {
@@ -224,18 +230,18 @@ export function InventoryEditor({
                   return (
                     <div key={slot.key} className="rounded-md bg-slate-950 p-2.5">
                       <div className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3">
-                        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border border-slate-800 bg-slate-900">
+                        <Card variant="unstyled" className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border border-slate-800 bg-slate-900">
                           {selectedItem ? (
                             <SpriteFrame spriteId={selectedItem.imageSpriteId} fallbackSpriteId={selectedItem.logoSpriteId} alt={selectedItem.name} size="md" borderless />
                           ) : (
                             <Package className="h-6 w-6 text-slate-600" />
                           )}
-                        </div>
+                        </Card>
                         <span className="min-w-0">
                           <span className="mb-1 block text-[9px] font-black uppercase tracking-wider text-slate-500">
                             {t(`pages.inventory.slots.${slot.key}`)}
                           </span>
-                          <select
+                          <Dropdown variant="unstyled"
                             value={entry.equipment?.[slot.key] || ''}
                             aria-label={t(`pages.inventory.slots.${slot.key}`)}
                             onChange={(event) => {
@@ -263,14 +269,14 @@ export function InventoryEditor({
                                   : t('pages.inventory.noBonus')}
                               </option>
                             ))}
-                          </select>
+                          </Dropdown>
                         </span>
                       </div>
 
                       {hasDecimalGearBonus(selectedItem) && (
                         <label className="mt-2 flex items-center justify-between gap-2 border-t border-slate-800 pt-2 text-xs text-slate-300">
                           <span>{t('pages.inventory.gearBonusOverride', { stat: selectedItem.enhancementType === 'Hp' ? 'HP' : 'STA' })}</span>
-                          <input
+                          <Input variant="unstyled"
                             key={selectedItem.id}
                             type="number"
                             min="0"
@@ -299,9 +305,9 @@ export function InventoryEditor({
                             const label = t('pages.inventory.bonusRoll', { number: index + 1 });
                             return (
                               <div key={index} className="space-y-1">
-                                <p className="text-[9px] font-black uppercase tracking-wider text-amber-400">{label}</p>
+                                <Text variant="unstyled" as="p" className="text-[9px] font-black uppercase tracking-wider text-amber-400">{label}</Text>
                                 <div className="grid grid-cols-[minmax(0,1fr)_96px] gap-2">
-                                  <select
+                                  <Dropdown variant="unstyled"
                                     value={roll.statKey}
                                     aria-label={`${label} · ${t('pages.inventory.secondaryStat')}`}
                                     onChange={(event) => updateRoll(index, { statKey: event.target.value })}
@@ -311,8 +317,8 @@ export function InventoryEditor({
                                     {TRAINING_STATS.map((stat) => (
                                       <option key={stat.key} value={stat.key}>{stat.label}</option>
                                     ))}
-                                  </select>
-                                  <input
+                                  </Dropdown>
+                                  <Input variant="unstyled"
                                     type="number"
                                     min="0"
                                     max="999"

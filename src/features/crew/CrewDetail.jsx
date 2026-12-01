@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useParams, Link } from 'react-router-dom';
+import { LoadingImage } from '../../components/ui/LoadingImage';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
+import { useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, Zap, Shield, Award, Sliders, ExternalLink } from 'lucide-react';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { RarityBadge } from '../../components/ui/RarityBadge';
@@ -7,6 +9,10 @@ import { StatBar, StatComparisonRow } from '../../components/ui/StatBar';
 import { pssApiUrl } from '../../config/api';
 import { getCrewHeadSpriteId } from '../../utils/crewSprites';
 import { CrewSpritePreview } from './CrewSpritePreview';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Input } from '../../components/ui/Input';
+import { Text } from '../../components/ui/Text';
 
 const abilityMapping = {
   DeductReload: {
@@ -112,7 +118,7 @@ function PrestigeCrewLink({ to, crew, crewId, showPlus = false, isResult = false
   const tooltipSrc = thumbnail && thumbnail.crewId === crewId ? thumbnail.src : null;
 
   return (
-    <Link
+    <Button variant="unstyled"
       to={to}
       className="group/prestige-crew relative flex min-w-0 items-center gap-2 rounded px-1 py-1 transition-colors hover:bg-slate-800/50"
     >
@@ -135,10 +141,10 @@ function PrestigeCrewLink({ to, crew, crewId, showPlus = false, isResult = false
       </span>
       {tooltipSrc && (
         <div aria-hidden="true" className="pointer-events-none absolute bottom-full left-0 z-40 mb-1 hidden rounded-lg border border-slate-700 bg-slate-950 p-2 shadow-xl group-hover/prestige-crew:block group-focus-visible/prestige-crew:block">
-          <img src={tooltipSrc} alt="" className="h-24 w-24 object-contain [image-rendering:pixelated]" />
+          <LoadingImage src={tooltipSrc} alt="" className="h-24 w-24 object-contain [image-rendering:pixelated]" />
         </div>
       )}
-    </Link>
+    </Button>
   );
 }
 
@@ -148,7 +154,7 @@ export function CrewDetail() {
   const [crew, setCrew] = useState(null);
   const [allCrew, setAllCrew] = useState([]);
   const [collections, setCollections] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedId, setLoadedId] = useState(null);
   const [level, setLevel] = useState(40);
   const [activeId, setActiveId] = useState(id);
   const [prestigeTo, setPrestigeTo] = useState([]); // recipes that produce this crew
@@ -156,20 +162,28 @@ export function CrewDetail() {
   const [prestigeLoading, setPrestigeLoading] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
     Promise.all([
-      fetch('/data/active/crew.json').then(res => res.json()),
-      fetch('/data/active/collections.json').then(res => res.json())
+      fetch('/data/active/crew.json', { signal }).then(res => res.json()),
+      fetch('/data/active/collections.json', { signal }).then(res => res.json())
     ])
       .then(([crewData, collectionsData]) => {
+        if (signal.aborted) return;
         setAllCrew(crewData);
         setCollections(collectionsData);
         const found = crewData.find(c => String(c.id) === String(id));
         setCrew(found || null);
         setActiveId(id);
         if (found?.maxLevel) setLevel(found.maxLevel);
-        setLoading(false);
+        setLoadedId(id);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (signal.aborted) return;
+        setCrew(null);
+        setLoadedId(id);
+      });
+    return () => controller.abort();
   }, [id]);
 
   // Fetch prestige paths when activeId changes
@@ -222,7 +236,7 @@ export function CrewDetail() {
     }
   }
 
-  if (loading) return <div className="p-8 text-center text-slate-400">Loading crew details...</div>;
+  if (loadedId !== id) return <LoadingSkeleton page variant="detail" />;
   if (!crew) return <div className="p-8 text-center text-rose-400">Crew member #{id} not found.</div>;
 
   // Calculate scaled stat at selected level (Linear interpolation Level 1 -> MaxLevel)
@@ -244,17 +258,17 @@ export function CrewDetail() {
       
       {/* Back button */}
       {!new URLSearchParams(window.location.search).get('embed') && (
-        <Link 
+        <Button variant="accentLink"
           to={`/${lang}/library/crew`} 
-          className="inline-flex items-center space-x-2 text-xs font-semibold text-emerald-400 hover:underline"
+          className="inline-flex items-center space-x-2 text-xs font-semibold"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Crew Catalog</span>
-        </Link>
+        </Button>
       )}
 
       {/* Hero detail card */}
-      <div className="space-y-6 rounded-2xl bg-slate-900/90 p-4 sm:p-8 shadow-lg backdrop-blur-sm">
+      <Card variant="unstyled" className="space-y-6 rounded-2xl bg-slate-900/90 p-4 sm:p-8 shadow-lg backdrop-blur-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
             <div className="flex-shrink-0 w-24 h-24 sm:w-32 sm:h-32 bg-slate-950/60 rounded-xl flex items-center justify-center p-2 shadow-inner">
@@ -262,28 +276,28 @@ export function CrewDetail() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="break-words text-xl font-extrabold text-slate-100 sm:text-3xl">{crew.name}</h1>
+                <Text variant="detailTitle">{crew.name}</Text>
                 <RarityBadge rarity={crew.rarity} />
               </div>
-              <p className="text-xs text-slate-400 mt-1">
+              <Text variant="caption" as="p" className="mt-1">
                 Official Entity ID: <span className="font-mono text-slate-300">#{crew.id}</span>
-              </p>
+              </Text>
               {(() => {
                 const col = collections.find(x => String(x.id) === String(crew.collectionId));
                 if (!col) return null;
                 return (
                   <div className="flex items-center space-x-1.5 mt-1 text-xs text-slate-400">
                     <span>Collection:</span>
-                    <Link
+                    <Button variant="accentLink"
                       to={`/${lang}/library/collections`}
                       state={{ search: col.name }}
-                      className="flex items-center space-x-1 text-emerald-400 hover:text-emerald-350 hover:underline font-bold"
+                      className="flex items-center space-x-1 hover:text-emerald-350 font-bold"
                     >
                       {col.iconSpriteId && (
                         <SpriteFrame spriteId={col.iconSpriteId} alt={col.name} size="xxs" borderless className="shrink-0 bg-transparent" />
                       )}
                       <span>{col.name}</span>
-                    </Link>
+                    </Button>
                   </div>
                 );
               })()}
@@ -293,7 +307,7 @@ export function CrewDetail() {
 
         {/* Droid Grade/Level Selector */}
         {familyGrades.length > 1 && (
-          <div className="rounded-xl bg-slate-950/80 p-4 space-y-3 shadow-inner">
+          <Card variant="unstyled" className="rounded-xl bg-slate-950/80 p-4 space-y-3 shadow-inner">
             <div className="text-xs font-semibold text-emerald-400">
               Select Droid Grade / Design
             </div>
@@ -304,7 +318,7 @@ export function CrewDetail() {
                 const isActive = String(gradeCrew.id) === String(activeId);
 
                 return (
-                  <button
+                  <Button variant="unstyled"
                     key={gradeCrew.id}
                     onClick={() => handleGradeChange(gradeCrew.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all ${
@@ -314,15 +328,15 @@ export function CrewDetail() {
                     }`}
                   >
                     Grade {gradeLabel}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
-          </div>
+          </Card>
         )}
 
         {/* Level Scaling Slider */}
-        <div className="rounded-xl bg-slate-950/80 p-4 space-y-3 shadow-inner">
+        <Card variant="unstyled" className="rounded-xl bg-slate-950/80 p-4 space-y-3 shadow-inner">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span className="flex items-center space-x-2 text-emerald-400">
               <Sliders className="h-4 w-4" />
@@ -331,7 +345,7 @@ export function CrewDetail() {
             <span className="font-mono text-slate-100 text-sm">Level {level} / {crew.maxLevel}</span>
           </div>
 
-          <input
+          <Input variant="unstyled"
             type="range"
             min={1}
             max={crew.maxLevel || 40}
@@ -339,12 +353,12 @@ export function CrewDetail() {
             onChange={(e) => setLevel(Number(e.target.value))}
             className="w-full h-2 bg-slate-700/80 rounded-lg appearance-none cursor-pointer accent-emerald-400"
           />
-        </div>
+        </Card>
 
         {/* Primary Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-200">Current Level {level} Stats</h3>
+            <Text variant="h3">Current Level {level} Stats</Text>
             <StatBar label="HP" value={currentHp} maxValue={crew.finalHp || 100} color="emerald" />
             <StatBar label="Attack" value={currentAttack} maxValue={crew.finalAttack || 20} color="rose" />
             <StatBar label="Repair" value={currentRepair} maxValue={crew.finalRepair || 20} color="sky" />
@@ -354,7 +368,7 @@ export function CrewDetail() {
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-200">Base (L1) vs Max (L{crew.maxLevel}) Range</h3>
+            <Text variant="h3">Base (L1) vs Max (L{crew.maxLevel}) Range</Text>
             <StatComparisonRow label="HP" baseValue={crew.hp} finalValue={crew.finalHp} />
             <StatComparisonRow label="Attack" baseValue={crew.attack} finalValue={crew.finalAttack} />
             <StatComparisonRow label="Repair" baseValue={crew.repair} finalValue={crew.finalRepair} />
@@ -373,7 +387,7 @@ export function CrewDetail() {
               spriteId: null
             };
             return (
-              <div className="rounded-lg bg-slate-950 p-4 flex items-start space-x-3">
+              <Card variant="sunken" className="p-4 flex items-start space-x-3">
                 {mapped.spriteId && (
                   <SpriteFrame spriteId={mapped.spriteId} alt={mapped.name} size="xs" borderless className="shrink-0 bg-transparent mt-0.5" />
                 )}
@@ -383,18 +397,18 @@ export function CrewDetail() {
                     <span>Special Ability</span>
                   </div>
                   <div className="text-sm font-bold text-slate-100">{mapped.name}</div>
-                  <p className="text-[11px] text-slate-400 leading-normal">{mapped.description}</p>
+                  <Text variant="unstyled" as="p" className="text-[11px] text-slate-400 leading-normal">{mapped.description}</Text>
                   {crew.specialAbilityType && crew.specialAbilityType !== 'None' && (
                     <div className="text-[10px] text-emerald-400 font-mono pt-0.5">
                       Stat Modifier: {crew.specialAbilityArgument} → {crew.specialAbilityFinalArgument} (Active: {calcStat(crew.specialAbilityArgument, crew.specialAbilityFinalArgument)})
                     </div>
                   )}
                 </div>
-              </div>
+              </Card>
             );
           })()}
 
-          <div className="rounded-lg bg-slate-950 p-4 space-y-1">
+          <Card variant="sunken" className="p-4 space-y-1">
             <div className="flex items-center space-x-2 text-xs font-bold text-emerald-400">
               <Shield className="h-4 w-4" />
               <span>Equipment Mask Slots</span>
@@ -404,14 +418,14 @@ export function CrewDetail() {
               <span>• Body: #{crew.parts.body || 'None'}</span>
               <span>• Leg: #{crew.parts.leg || 'None'}</span>
             </div>
-          </div>
+          </Card>
         </div>
 
-      </div>
+      </Card>
 
       {/* Prestige Paths Section */}
       {!prestigeLoading && (prestigeTo.length > 0 || prestigeFrom.length > 0) && (
-        <div className="rounded-2xl bg-slate-900/90 p-4 sm:p-6 space-y-6 shadow-lg backdrop-blur-sm">
+        <Card variant="unstyled" className="rounded-2xl bg-slate-900/90 p-4 sm:p-6 space-y-6 shadow-lg backdrop-blur-sm">
           <div className="flex items-center space-x-2 text-base font-bold text-amber-400">
             <Award className="h-5 w-5" />
             <span>Prestige Paths</span>
@@ -420,7 +434,7 @@ export function CrewDetail() {
           {/* Recipes TO make this crew */}
           {prestigeTo.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-emerald-400 tracking-wider uppercase">How to get {crew.name}</h3>
+              <Text variant="unstyled" as="h3" className="text-sm font-bold text-emerald-400 tracking-wider uppercase">How to get {crew.name}</Text>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {(() => {
                   const seen = new Set();
@@ -449,7 +463,7 @@ export function CrewDetail() {
           {/* Recipes FROM this crew (what it can make) */}
           {prestigeFrom.length > 0 && (
             <div className="space-y-3 pt-4 border-t border-slate-800/30">
-              <h3 className="text-sm font-bold text-indigo-400 tracking-wider uppercase">What {crew.name} can make</h3>
+              <Text variant="unstyled" as="h3" className="text-sm font-bold text-indigo-400 tracking-wider uppercase">What {crew.name} can make</Text>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {(() => {
                   const seen = new Set();
@@ -475,13 +489,13 @@ export function CrewDetail() {
               </div>
             </div>
           )}
-        </div>
+        </Card>
       )}
 
       {prestigeLoading && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
-          <div className="text-xs text-slate-400 animate-pulse">Loading prestige paths...</div>
-        </div>
+        <Card variant="detail" className="p-6 text-center">
+          <LoadingSkeleton variant="list" count={3} />
+        </Card>
       )}
 
     </div>

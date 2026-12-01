@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { Button } from './Button';
 
 export function HoldStepButton({
   direction,
@@ -46,7 +47,7 @@ export function HoldStepButton({
   };
 
   return (
-    <button
+    <Button variant="unstyled"
       type="button"
       disabled={disabled}
       onPointerDown={startRepeating}
@@ -62,6 +63,6 @@ export function HoldStepButton({
       title={label}
     >
       {children ?? (direction < 0 ? '−' : '+')}
-    </button>
+    </Button>
   );
 }

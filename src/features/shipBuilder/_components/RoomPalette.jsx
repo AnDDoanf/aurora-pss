@@ -1,6 +1,8 @@
 import React from 'react';
+import { LoadingImage } from '../../../components/ui/LoadingImage';
 import { publicUrl } from '../../../utils/publicUrl';
 import { deploymentLimitForDesign, hasConflictingSuperWeapon } from '../layoutModel';
+import { Button } from '../../../components/ui/Button';
 
 export function RoomPalette({
   activeLineDesignId, cancelPointerDrag, entries, finishPointerDrag, layout,
@@ -24,7 +26,7 @@ export function RoomPalette({
           : '';
 
         return (
-          <button
+          <Button variant="unstyled"
             type="button"
             key={entry.id}
             draggable={!capped}
@@ -45,8 +47,8 @@ export function RoomPalette({
                 : Number(selectedPaletteDesignId) === Number(entry.id) ? 'ring-2 ring-inset ring-indigo-400' : ''
             }`}
           >
-            <img src={publicUrl(`/assets/sprites/${entry.imageSpriteId}.webp`)} alt={entry.name} className="max-h-16 max-w-full object-contain [image-rendering:pixelated]" />
-          </button>
+            <LoadingImage src={publicUrl(`/assets/sprites/${entry.imageSpriteId}.webp`)} alt={entry.name} className="max-h-16 max-w-full object-contain [image-rendering:pixelated]" />
+          </Button>
         );
       }) : <div className="col-span-2 flex items-center justify-center text-xs text-slate-500">{t('shipBuilder.noRooms')}</div>}
     </div>

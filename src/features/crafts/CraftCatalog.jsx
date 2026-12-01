@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -6,6 +7,7 @@ import { EntityCard } from '../../components/ui/EntityCard';
 import { DataTable } from '../../components/ui/DataTable';
 import { FilterDrawer } from '../../components/ui/FilterDrawer';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
+import { Text } from '../../components/ui/Text';
 
 export function CraftCatalog() {
   const { lang } = useParams();
@@ -104,14 +106,14 @@ export function CraftCatalog() {
     { key: 'ReloadTime', header: 'Max Reload', cell: (c) => `${c.reloadTime || 0}s` }
   ];
 
-  if (loading) return <div className="p-8 text-center text-slate-400">{t('common.loading')}</div>;
+  if (loading) return <LoadingSkeleton page variant="catalog" />;
 
   return (
     <div className="space-y-6 pb-20">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t('pages.craftCatalog.title')}</h1>
-          <p className="mt-1 text-xs text-slate-400">{t('pages.craftCatalog.description')}</p>
+          <Text variant="h1">{t('pages.craftCatalog.title')}</Text>
+          <Text variant="caption" as="p" className="mt-1">{t('pages.craftCatalog.description')}</Text>
         </div>
       </div>
 

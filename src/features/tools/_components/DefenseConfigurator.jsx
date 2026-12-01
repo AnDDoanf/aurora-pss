@@ -3,6 +3,11 @@ import { Plus, Trash2, Zap, Shield, ShieldAlert, Wind } from 'lucide-react';
 import { calculateDefenseMetrics } from '../utils/capacityCalculations';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { SpriteFrame } from '../../../components/ui/SpriteFrame';
+import { Button } from '../../../components/ui/Button';
+import { Card } from '../../../components/ui/Card';
+import { Dropdown } from '../../../components/ui/Dropdown';
+import { Input } from '../../../components/ui/Input';
+import { Text } from '../../../components/ui/Text';
 
 export function DefenseConfigurator({
   defenses = [],
@@ -83,7 +88,7 @@ export function DefenseConfigurator({
   };
 
   return (
-    <div className="bg-slate-900/90 rounded-xl p-4 space-y-4 shadow-lg backdrop-blur-sm">
+    <Card variant="raised" className="p-4 space-y-4 backdrop-blur-sm">
       {/* Section Header */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-800/20">
         <div className="flex items-center space-x-2">
@@ -91,34 +96,34 @@ export function DefenseConfigurator({
             <Shield className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-slate-100 uppercase tracking-wider">
+            <Text variant="unstyled" as="h3" className="text-sm font-extrabold text-slate-100 uppercase tracking-wider">
               {t('pages.capacity.defenseRoomsTitle')}
-            </h3>
-            <p className="text-[11px] text-slate-400">
+            </Text>
+            <Text variant="unstyled" as="p" className="text-[11px] text-slate-400">
               {t('pages.capacity.defenseRoomsDescription')}
-            </p>
+            </Text>
           </div>
         </div>
 
-        <button
+        <Button variant="info" size="compact"
           onClick={() => setShowRoomPicker(!showRoomPicker)}
-          className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition-all shadow-sm"
+          className="flex items-center space-x-1.5 text-xs font-semibold transition-all shadow-sm"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>{t('pages.capacity.addDefense')}</span>
-        </button>
+        </Button>
       </div>
 
       {/* Room Picker Drawer */}
       {showRoomPicker && (
-        <div className="bg-slate-950/90 p-3 rounded-lg space-y-3 shadow-inner">
+        <Card variant="unstyled" className="bg-slate-950/90 p-3 rounded-lg space-y-3 shadow-inner">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-sky-300">{t('pages.capacity.selectDefense')}</span>
-            <button onClick={() => setShowRoomPicker(false)} className="text-xs text-slate-400 hover:text-white">{t('pages.capacity.close')}</button>
+            <Button variant="ghost" onClick={() => setShowRoomPicker(false)} className="text-xs">{t('pages.capacity.close')}</Button>
           </div>
 
           <div className="flex items-center gap-2">
-            <select
+            <Dropdown variant="unstyled"
               value={selectedRoomName}
               onChange={(e) => setSelectedRoomName(e.target.value)}
               className="flex-1 bg-slate-900 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 font-sans"
@@ -129,17 +134,17 @@ export function DefenseConfigurator({
                   {r.name} ({r.type || 'Defense'})
                 </option>
               ))}
-            </select>
+            </Dropdown>
 
-            <button
+            <Button variant="info" size="large"
               disabled={!selectedRoomName}
               onClick={handleAddSelectedRoom}
-              className="px-4 py-2 bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-xs font-bold text-white rounded-lg transition-all"
+              className="disabled:opacity-50 text-xs font-bold transition-all"
             >
               {t('pages.capacity.addRoom')}
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* Defenses Table */}
@@ -210,7 +215,7 @@ export function DefenseConfigurator({
                     {/* Level Selector */}
                     <td className="p-3">
                       {uniqueLevels.length > 0 ? (
-                        <select
+                        <Dropdown variant="unstyled"
                           value={d.level}
                           onChange={(e) => {
                             const newLv = Number(e.target.value);
@@ -245,7 +250,7 @@ export function DefenseConfigurator({
                           {uniqueLevels.map(l => (
                             <option key={l.level} value={l.level}>Lv {l.level}</option>
                           ))}
-                        </select>
+                        </Dropdown>
                       ) : (
                         <span className="text-xs font-bold text-sky-300 font-mono">Lv {d.level}</span>
                       )}
@@ -256,7 +261,7 @@ export function DefenseConfigurator({
                       <div className="flex items-center space-x-1.5 text-xs">
                         <Zap className={`h-3.5 w-3.5 ${d.assignedPower > 0 ? 'text-amber-400 fill-amber-400/20' : 'text-slate-600'}`} />
                         <span className="text-slate-300 font-mono text-[10px] min-w-[36px]">{d.assignedPower}/{d.maxPower}</span>
-                        <input
+                        <Input variant="unstyled"
                           type="range"
                           min="0"
                           max={d.maxPower}
@@ -269,7 +274,7 @@ export function DefenseConfigurator({
 
                     {/* Qty */}
                     <td className="p-3">
-                      <input
+                      <Input variant="unstyled"
                         type="number"
                         min="1"
                         max="10"
@@ -282,7 +287,7 @@ export function DefenseConfigurator({
                     {/* Initial Value Input */}
                     <td className="p-3">
                       <div className="flex items-center space-x-1 font-mono text-xs">
-                        <input
+                        <Input variant="unstyled"
                           type="number"
                           step="0.1"
                           placeholder={isShield ? '12' : '4.0'}
@@ -297,7 +302,7 @@ export function DefenseConfigurator({
                     {/* Regen Value per Cycle Input */}
                     <td className="p-3">
                       <div className="flex items-center space-x-1 font-mono text-xs">
-                        <input
+                        <Input variant="unstyled"
                           type="number"
                           step="0.1"
                           placeholder="1"
@@ -311,7 +316,7 @@ export function DefenseConfigurator({
 
                     {/* Room Stat Bonus % */}
                     <td className="p-3">
-                      <input
+                      <Input variant="unstyled"
                         type="number"
                         placeholder="0%"
                         value={d.bonusStat || ''}
@@ -322,7 +327,7 @@ export function DefenseConfigurator({
 
                     {/* Room Haste Boost % */}
                     <td className="p-3">
-                      <input
+                      <Input variant="unstyled"
                         type="number"
                         placeholder="0%"
                         value={d.haste || ''}
@@ -352,13 +357,13 @@ export function DefenseConfigurator({
 
                     {/* Actions */}
                     <td className="p-3 text-right">
-                      <button
+                      <Button variant="remove"
                         onClick={() => onRemoveDefense(d.id)}
-                        className="p-1.5 text-slate-400 hover:text-rose-400 transition-colors"
+                        className="p-1.5 transition-colors"
                         title={t('pages.capacity.removeDefense')}
                       >
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 );
@@ -367,6 +372,6 @@ export function DefenseConfigurator({
           </table>
         </div>
       )}
-    </div>
+    </Card>
   );
 }

@@ -2,6 +2,8 @@ import React from 'react';
 import { BarChart3, Shield, Zap, Users, Crosshair, HeartPulse, Flame, Target, Sparkles, Layers } from 'lucide-react';
 import { calculateSnapshotTotals, calculateTimelineSummary, calculateWeaponMetrics, calculateDefenseMetrics } from '../utils/capacityCalculations';
 import { useTranslation } from '../../../i18n/useTranslation';
+import { Card } from '../../../components/ui/Card';
+import { Text } from '../../../components/ui/Text';
 
 export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
   const { t } = useTranslation();
@@ -17,22 +19,22 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
   return (
     <div className="space-y-6">
       {/* Active Snapshot Metrics Overview */}
-      <div className="bg-slate-900/90 rounded-xl p-5 space-y-4 shadow-lg backdrop-blur-sm">
+      <Card variant="raised" className="p-5 space-y-4 backdrop-blur-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/20 pb-3">
           <div className="flex items-center space-x-2">
             <div className="p-1.5 rounded-md bg-indigo-950/80 text-indigo-400">
               <BarChart3 className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-100 uppercase tracking-wider flex items-center space-x-2">
+              <Text variant="unstyled" as="h3" className="text-sm font-extrabold text-slate-100 uppercase tracking-wider flex items-center space-x-2">
                 <span>{t('pages.capacity.analyticsTitle', { name: activeSnapshot.name })}</span>
                 <span className="text-xs px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 font-mono">
                   {isInfinite ? t('pages.capacity.infiniteDuration') : `${evalDuration}s`}
                 </span>
-              </h3>
-              <p className="text-[11px] text-slate-400">
+              </Text>
+              <Text variant="unstyled" as="p" className="text-[11px] text-slate-400">
                 {t('pages.capacity.analyticsDescription')}
-              </p>
+              </Text>
             </div>
           </div>
         </div>
@@ -40,7 +42,7 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
         {/* 7 Key Analytics Cards Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
           {/* System DPS */}
-          <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+          <Card variant="subdued" className="p-3 space-y-1">
             <div className="text-[10px] font-bold text-orange-400 uppercase tracking-wider flex items-center space-x-1">
               <Target className="h-3 w-3" />
               <span>{t('pages.capacity.systemDps')}</span>
@@ -51,10 +53,10 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
             <div className="text-[10px] text-slate-400 font-mono">
               {t('pages.capacity.total', { value: activeTotals.accumSystemDmg.toFixed(1) })}
             </div>
-          </div>
+          </Card>
 
           {/* Shield DPS */}
-          <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+          <Card variant="subdued" className="p-3 space-y-1">
             <div className="text-[10px] font-bold text-sky-400 uppercase tracking-wider flex items-center space-x-1">
               <Zap className="h-3 w-3" />
               <span>{t('pages.capacity.shieldDps')}</span>
@@ -65,10 +67,10 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
             <div className="text-[10px] text-slate-400 font-mono">
               {t('pages.capacity.total', { value: activeTotals.accumShieldDmg.toFixed(1) })}
             </div>
-          </div>
+          </Card>
 
           {/* Crew DPS */}
-          <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+          <Card variant="subdued" className="p-3 space-y-1">
             <div className="text-[10px] font-bold text-purple-400 uppercase tracking-wider flex items-center space-x-1">
               <Users className="h-3 w-3" />
               <span>{t('pages.capacity.crewDps')}</span>
@@ -79,10 +81,10 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
             <div className="text-[10px] text-slate-400 font-mono">
               {t('pages.capacity.total', { value: activeTotals.accumCrewDmg.toFixed(1) })}
             </div>
-          </div>
+          </Card>
 
           {/* Hull DPS */}
-          <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+          <Card variant="subdued" className="p-3 space-y-1">
             <div className="text-[10px] font-bold text-rose-400 uppercase tracking-wider flex items-center space-x-1">
               <Flame className="h-3 w-3" />
               <span>{t('pages.capacity.hullDps')}</span>
@@ -93,10 +95,10 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
             <div className="text-[10px] text-slate-400 font-mono">
               {t('pages.capacity.total', { value: activeTotals.accumHullDmg.toFixed(1) })}
             </div>
-          </div>
+          </Card>
 
           {/* AP DPS */}
-          <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+          <Card variant="subdued" className="p-3 space-y-1">
             <div className="text-[10px] font-bold text-amber-400 uppercase tracking-wider flex items-center space-x-1">
               <Crosshair className="h-3 w-3" />
               <span>{t('pages.capacity.apDps')}</span>
@@ -107,10 +109,10 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
             <div className="text-[10px] text-slate-400 font-mono">
               {t('pages.capacity.total', { value: activeTotals.accumApDmg.toFixed(1) })}
             </div>
-          </div>
+          </Card>
 
           {/* Shield Gen Rate */}
-          <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+          <Card variant="subdued" className="p-3 space-y-1">
             <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider flex items-center space-x-1">
               <Shield className="h-3 w-3" />
               <span>{t('pages.capacity.shieldGen')}</span>
@@ -121,10 +123,10 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
             <div className="text-[10px] text-slate-400">
               {t('pages.capacity.shieldPerSecond')}
             </div>
-          </div>
+          </Card>
 
           {/* Evasion Generation Rate */}
-          <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+          <Card variant="subdued" className="p-3 space-y-1">
             <div className="text-[10px] font-bold text-teal-400 uppercase tracking-wider flex items-center space-x-1">
               <HeartPulse className="h-3 w-3" />
               <span>{t('pages.capacity.evasionRate')}</span>
@@ -137,7 +139,7 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
                 ? t('pages.capacity.rawRate', { value: activeTotals.rawEvasion.toFixed(1) })
                 : t('pages.capacity.dodgeRate')}
             </div>
-          </div>
+          </Card>
         </div>
 
         {/* Individual Room Contribution Table */}
@@ -216,54 +218,54 @@ export function AnalyticsResults({ snapshots = [], activeSnapshotId }) {
             </table>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Multi-Snapshot Timeline Battle Summary */}
       {snapshots.length > 1 && (
-        <div className="bg-slate-900/90 rounded-xl p-5 space-y-4 shadow-lg backdrop-blur-sm">
+        <Card variant="raised" className="p-5 space-y-4 backdrop-blur-sm">
           <div className="flex items-center space-x-2 border-b border-slate-800/20 pb-3">
             <Layers className="h-5 w-5 text-indigo-400" />
             <div>
-              <h3 className="text-sm font-extrabold text-slate-100 uppercase tracking-wider">
+              <Text variant="unstyled" as="h3" className="text-sm font-extrabold text-slate-100 uppercase tracking-wider">
                 {t('pages.capacity.timelineTitle', { count: snapshots.length })}
-              </h3>
-              <p className="text-[11px] text-slate-400">
+              </Text>
+              <Text variant="unstyled" as="p" className="text-[11px] text-slate-400">
                 {t('pages.capacity.timelineDescription')}
-              </p>
+              </Text>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
-            <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+            <Card variant="subdued" className="p-3 space-y-1">
               <div className="text-[10px] text-slate-400 font-sans uppercase">{t('pages.capacity.totalTimeline')}</div>
               <div className="text-lg font-bold text-slate-100">
                 {timelineSummary.totalDuration > 0 ? t('pages.capacity.seconds', { value: timelineSummary.totalDuration }) : t('pages.capacity.continuous')}
                 {timelineSummary.hasInfinite && <span className="text-xs text-amber-400 ml-1">{t('pages.capacity.infiniteTail')}</span>}
               </div>
-            </div>
+            </Card>
 
-            <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+            <Card variant="subdued" className="p-3 space-y-1">
               <div className="text-[10px] text-slate-400 font-sans uppercase">{t('pages.capacity.totalSystemDamage')}</div>
               <div className="text-lg font-bold text-orange-400">
                 {timelineSummary.totalSystemDmg.toFixed(1)}
               </div>
-            </div>
+            </Card>
 
-            <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+            <Card variant="subdued" className="p-3 space-y-1">
               <div className="text-[10px] text-slate-400 font-sans uppercase">{t('pages.capacity.totalHullDamage')}</div>
               <div className="text-lg font-bold text-rose-400">
                 {timelineSummary.totalHullDmg.toFixed(1)}
               </div>
-            </div>
+            </Card>
 
-            <div className="bg-slate-950/80 p-3 rounded-lg space-y-1">
+            <Card variant="subdued" className="p-3 space-y-1">
               <div className="text-[10px] text-slate-400 font-sans uppercase">{t('pages.capacity.weightedShield')}</div>
               <div className="text-lg font-bold text-emerald-400">
                 +{timelineSummary.avgShieldGenRate.toFixed(2)} HP/s
               </div>
-            </div>
+            </Card>
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );

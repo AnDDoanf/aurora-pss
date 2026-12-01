@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useSearchParams, Link } from 'react-router-dom';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { EyeOff, SlidersHorizontal, Plus, Trash2 } from 'lucide-react';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { getCrewHeadSpriteId } from '../../utils/crewSprites';
 import { getStoredCompareIds, setStoredCompareIds } from './compareStorage';
 import { useTranslation } from '../../i18n/useTranslation';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Text } from '../../components/ui/Text';
 
 export function CompareWorkspace() {
   const { lang, type } = useParams();
@@ -98,7 +102,7 @@ export function CompareWorkspace() {
 
   const rows = getComparisonRows();
 
-  if (loading) return <div className="p-8 text-center text-slate-400">{t('pages.compare.loading')}</div>;
+  if (loading) return <LoadingSkeleton page variant="detail" />;
 
   return (
     <div className="space-y-6">
@@ -106,17 +110,17 @@ export function CompareWorkspace() {
       {/* Header */}
       <div className="page-header">
         <div>
-          <h1 className="page-title">
+          <Text variant="h1">
             <span className="capitalize">{t('pages.compare.title', { type })}</span>
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          </Text>
+          <Text variant="caption" as="p" className="mt-1">
             {t('pages.compare.description')}
-          </p>
+          </Text>
         </div>
 
         {/* Toggles */}
         <div className="grid w-full grid-cols-1 gap-2 text-xs min-[420px]:grid-cols-2 md:flex md:w-auto md:items-center">
-          <button
+          <Button variant="unstyled"
             onClick={() => setHighlightDiffs(p => !p)}
             className={`flex min-h-10 items-center justify-center space-x-1.5 rounded-lg px-3 py-1.5 font-bold transition-colors ${
               highlightDiffs ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400'
@@ -124,9 +128,9 @@ export function CompareWorkspace() {
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>{t('pages.compare.highlight')}</span>
-          </button>
+          </Button>
 
-          <button
+          <Button variant="unstyled"
             onClick={() => setHideIdentical(p => !p)}
             className={`flex min-h-10 items-center justify-center space-x-1.5 rounded-lg px-3 py-1.5 font-bold transition-colors ${
               hideIdentical ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-400'
@@ -134,24 +138,24 @@ export function CompareWorkspace() {
           >
             <EyeOff className="h-3.5 w-3.5" />
             <span>{t('pages.compare.hideIdentical')}</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       {entities.length === 0 ? (
-        <div className="space-y-4 rounded-lg bg-slate-900 p-6 text-center shadow-sm sm:p-12">
-          <p className="text-sm text-slate-400">{t('pages.compare.empty')}</p>
-          <Link
+        <Card className="space-y-4 p-6 text-center shadow-sm sm:p-12">
+          <Text variant="muted">{t('pages.compare.empty')}</Text>
+          <Button variant="primary" size="large"
             to={`/${lang}/library/${type}`}
-            className="inline-flex items-center space-x-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-bold text-white transition-colors"
+            className="inline-flex items-center space-x-2 text-xs font-bold transition-colors"
           >
             <Plus className="h-4 w-4" />
             <span>{t('pages.compare.browse', { type })}</span>
-          </Link>
-        </div>
+          </Button>
+        </Card>
       ) : (
         /* Comparison Table */
-        <div className="overflow-x-auto rounded-lg bg-slate-900 shadow-sm">
+        <Card className="overflow-x-auto shadow-sm">
           <table className="w-full min-w-[560px] text-left text-xs border-collapse">
             <thead>
               <tr className="bg-slate-950">
@@ -176,13 +180,13 @@ export function CompareWorkspace() {
                             <div className="text-[10px] text-slate-400">#{eId}</div>
                           </div>
                         </div>
-                        <button
+                        <Button variant="remove"
                           onClick={() => handleRemove(eId)}
-                          className="text-slate-400 hover:text-rose-400 p-1"
+                          className="p-1"
                           title={t('pages.compare.remove')}
                         >
                           <Trash2 className="h-4 w-4" />
-                        </button>
+                        </Button>
                       </div>
                     </th>
                   );
@@ -215,7 +219,7 @@ export function CompareWorkspace() {
               })}
             </tbody>
           </table>
-        </div>
+        </Card>
       )}
 
     </div>

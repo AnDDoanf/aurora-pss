@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LoadingSkeleton } from './ui/Skeleton';
 import {
   AlertCircle, CheckCircle2, GitMerge, Search, Sparkles
 } from 'lucide-react';
@@ -10,6 +11,11 @@ import {
 import { PrestigeTree } from '../features/prestige/PrestigeTree';
 import { publicUrl } from '../utils/publicUrl';
 import { useTranslation } from '../i18n/useTranslation';
+import { Badge } from './ui/Badge';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { Input, SearchInput } from './ui/Input';
+import { Text } from './ui/Text';
 
 const PRESTIGE_RESULT_CACHE_PREFIX = 'pss_prestige_latest_result:v1';
 
@@ -50,6 +56,7 @@ const SmartAdvisor = () => {
   const [result, setResult] = useState(null);
   const [selectedPathIndex, setSelectedPathIndex] = useState(0);
   const [crews, setCrews] = useState([]);
+  const [crewIndexLoading, setCrewIndexLoading] = useState(true);
   const [prestigeRecipes, setPrestigeRecipes] = useState([]);
   const [prestigeRecipesLoaded, setPrestigeRecipesLoaded] = useState(false);
 
@@ -80,7 +87,8 @@ const SmartAdvisor = () => {
       .then((data) => {
         if (!cancelled) setCrews(data);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setCrewIndexLoading(false); });
     fetch(`${publicUrl('/data/active/prestigeRecipes.json')}?v=2026-08-31-verified`, { cache: 'no-store' })
       .then((response) => response.json())
       .then((data) => {
@@ -192,17 +200,17 @@ const SmartAdvisor = () => {
           <div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-indigo-400">
             <GitMerge className="h-4 w-4" /> {t('pages.prestige.eyebrow')}
           </div>
-          <h1 className="page-title">{t('pages.prestige.title')}</h1>
-          <p className="mt-1 max-w-3xl text-xs text-slate-400">
+          <Text variant="h1">{t('pages.prestige.title')}</Text>
+          <Text variant="caption" as="p" className="mt-1 max-w-3xl">
             {t('pages.prestige.description')}
-          </p>
+          </Text>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="rounded-lg border border-slate-800 bg-slate-900 p-4 shadow-sm sm:p-5">
+      <Card variant="outlined" as="form" onSubmit={handleSubmit} className="p-4 shadow-sm sm:p-5">
         <div className="mb-5 grid grid-cols-2 rounded-lg bg-slate-950 p-1" role="tablist" aria-label={t('pages.prestige.inputMode')}>
           {['automatic', 'manual'].map((value) => (
-            <button
+            <Button variant="unstyled"
               key={value}
               type="button"
               role="tab"
@@ -211,82 +219,87 @@ const SmartAdvisor = () => {
               className={`rounded-md px-4 py-2.5 text-xs font-black transition ${mode === value ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-100'}`}
             >
               {t(`pages.prestige.${value}Tab`)}
-            </button>
+            </Button>
           ))}
         </div>
-        <p className="mb-4 text-xs text-slate-400">
+        <Text variant="caption" as="p" className="mb-4">
           {t(`pages.prestige.${mode}Description`)}
-        </p>
+        </Text>
         <div className="grid gap-4 md:grid-cols-2">
           {mode === 'automatic' ? (
             <>
               <label className="space-y-1.5 text-xs font-bold text-slate-300">
                 <span>{t('pages.prestige.shipName')}</span>
-                <input type="text" value={shipName} onChange={(event) => setShipName(event.target.value)} placeholder={t('pages.prestige.shipNamePlaceholder')} className="w-full rounded-lg bg-slate-950 px-3 py-2.5 text-xs text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                <Input variant="form" type="text" value={shipName} onChange={(event) => setShipName(event.target.value)} placeholder={t('pages.prestige.shipNamePlaceholder')} />
               </label>
               <label className="space-y-1.5 text-xs font-bold text-slate-300">
                 <span>{t('pages.prestige.excludeOwned')} <span className="font-normal text-slate-500">{t('pages.prestige.optionalCommaSeparated')}</span></span>
-                <textarea value={unownedExclude} onChange={(event) => setUnownedExclude(event.target.value)} rows={3} placeholder={t('pages.prestige.excludePlaceholder')} className="w-full resize-y rounded-lg bg-slate-950 px-3 py-2.5 text-xs text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                <Input variant="form" as="textarea" value={unownedExclude} onChange={(event) => setUnownedExclude(event.target.value)} rows={3} placeholder={t('pages.prestige.excludePlaceholder')} className="resize-y" />
               </label>
               <label className="space-y-1.5 text-xs font-bold text-slate-300 md:col-span-2">
                 <span>{t('pages.prestige.additionalCrew')} <span className="font-normal text-slate-500">{t('pages.prestige.optional')}</span></span>
-                <textarea value={unownedExtra} onChange={(event) => setUnownedExtra(event.target.value)} rows={3} placeholder={t('pages.prestige.additionalCrewPlaceholder')} className="w-full resize-y rounded-lg bg-slate-950 px-3 py-2.5 text-xs text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                <Input variant="form" as="textarea" value={unownedExtra} onChange={(event) => setUnownedExtra(event.target.value)} rows={3} placeholder={t('pages.prestige.additionalCrewPlaceholder')} className="resize-y" />
               </label>
             </>
           ) : (
             <label className="space-y-1.5 text-xs font-bold text-slate-300 md:col-span-2">
               <span>{t('pages.prestige.existingCrew')}</span>
-              <textarea value={manualCrew} onChange={(event) => setManualCrew(event.target.value)} rows={12} placeholder={t('pages.prestige.existingCrewPlaceholder')} className="w-full resize-y rounded-lg bg-slate-950 px-3 py-2.5 font-mono text-xs text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/30" />
+              <Input variant="form" as="textarea" value={manualCrew} onChange={(event) => setManualCrew(event.target.value)} rows={12} placeholder={t('pages.prestige.existingCrewPlaceholder')} className="resize-y font-mono" />
             </label>
           )}
           <label className="space-y-1.5 text-xs font-bold text-slate-300 md:col-span-2">
             <span>{t('pages.prestige.targetCrew')}</span>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              <input type="text" list="prestige-crew-options" value={targetCrew} onChange={(event) => setTargetCrew(event.target.value)} required className="w-full rounded-lg bg-slate-950 py-2.5 pl-9 pr-3 text-xs text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/30" />
+              <SearchInput variant="compact" type="text" list="prestige-crew-options" value={targetCrew} onChange={(event) => setTargetCrew(event.target.value)} required />
               <datalist id="prestige-crew-options">{crews.map((crew) => <option key={crew.id} value={crew.name} />)}</datalist>
             </div>
           </label>
         </div>
+        {(crewIndexLoading || (mode === 'manual' && !prestigeRecipesLoaded)) && (
+          <div className="mt-3"><LoadingSkeleton variant="inline" /></div>
+        )}
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button
+          <Button variant="primary"
             type="submit"
             disabled={loading || !targetCrew.trim() || (mode === 'manual' ? (!manualCrew.trim() || !prestigeRecipesLoaded) : !shipName.trim())}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-xs font-black text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-40"
           >
             {loading ? <Sparkles className="h-4 w-4 animate-spin" /> : <GitMerge className="h-4 w-4" />}
             {loading ? t('pages.prestige.calculating') : t('pages.prestige.findPath')}
-          </button>
-          <p className="text-[10px] text-slate-500">{t(`pages.prestige.${mode}Requirement`)}</p>
+          </Button>
+          <Text variant="micro" as="p">{t(`pages.prestige.${mode}Requirement`)}</Text>
         </div>
-      </form>
+      </Card>
+
+      {loading && <LoadingSkeleton variant="list" label={t('pages.prestige.calculating')} />}
 
       {result?.status === 'error' && (
-        <div className="flex items-start gap-3 rounded-lg border border-rose-900/60 bg-rose-950/30 p-4 text-sm text-rose-300">
+        <Card variant="unstyled" className="flex items-start gap-3 rounded-lg border border-rose-900/60 bg-rose-950/30 p-4 text-sm text-rose-300">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
           <div><div className="font-black">{t('pages.prestige.errorTitle')}</div><div className="mt-1 text-xs">{result.message}</div></div>
-        </div>
+        </Card>
       )}
 
       {result?.calculationMode === 'manual' && (result.inventoryCorrections.length > 0 || result.unmatchedCrew.length > 0) && (
-        <div className="rounded-lg border border-sky-900/60 bg-sky-950/30 p-4 text-xs text-sky-200">
+        <Card variant="unstyled" className="rounded-lg border border-sky-900/60 bg-sky-950/30 p-4 text-xs text-sky-200">
           {result.inventoryCorrections.length > 0 && (
             <div><span className="font-black">{t('pages.prestige.resolvedNames')}:</span> {result.inventoryCorrections.map(({ from, to }) => `${from} → ${to}`).join(', ')}</div>
           )}
           {result.unmatchedCrew.length > 0 && (
             <div className="mt-1"><span className="font-black">{t('pages.prestige.unmatchedNames')}:</span> {result.unmatchedCrew.join(', ')}</div>
           )}
-        </div>
+        </Card>
       )}
 
       {result?.status === 'success' && optimal && (
-        <section className="space-y-4 rounded-lg border border-slate-800 bg-slate-900 p-4 shadow-sm sm:p-5">
+        <Card variant="outlined" as="section" className="space-y-4 p-4 shadow-sm sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <div className="flex items-center gap-2 text-sm font-black text-slate-100">
                 <CheckCircle2 className="h-5 w-5 text-emerald-400" /> {t(`pages.prestige.${result.calculationMode === 'manual' ? 'manualPlanTitle' : 'optimalPaths'}`)}
               </div>
-              <p className="mt-1 text-[10px] text-slate-500">
+              <Text variant="micro" as="p" className="mt-1">
                 {result.calculationMode === 'manual'
                   ? t('pages.prestige.manualPlanSummary', {
                     copies: parsed.concurrentPlan?.maximumCopies || 0,
@@ -294,22 +307,22 @@ const SmartAdvisor = () => {
                     count: parsed.candidateCount ?? parsed.options.length
                   })
                   : t('pages.prestige.showingTopPaths', { shown: rankedOptions.length, count: parsed.candidateCount ?? parsed.options.length })}
-              </p>
+              </Text>
             </div>
             <div className="flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wide">
               {result.calculationMode === 'manual' && (
-                <span className="rounded-full bg-indigo-950 px-3 py-1.5 text-indigo-300">{parsed.concurrentPlan?.maximumCopies || 0} {t('pages.prestige.maximumCopies')}</span>
+                <Badge variant="unstyled" className="rounded-full bg-indigo-950 px-3 py-1.5 text-indigo-300">{parsed.concurrentPlan?.maximumCopies || 0} {t('pages.prestige.maximumCopies')}</Badge>
               )}
-              <span className="rounded-full bg-slate-950 px-3 py-1.5 text-slate-300">{optimal.metrics.operations} {t('pages.prestige.prestiges')}</span>
-              <span className="rounded-full bg-slate-950 px-3 py-1.5 text-slate-300">{optimal.metrics.leaves} {t('pages.prestige.ingredients')}</span>
-              <span className={`rounded-full px-3 py-1.5 ${optimal.metrics.missing ? 'bg-rose-950 text-rose-300' : 'bg-emerald-950 text-emerald-300'}`}>
+              <Badge variant="unstyled" className="rounded-full bg-slate-950 px-3 py-1.5 text-slate-300">{optimal.metrics.operations} {t('pages.prestige.prestiges')}</Badge>
+              <Badge variant="unstyled" className="rounded-full bg-slate-950 px-3 py-1.5 text-slate-300">{optimal.metrics.leaves} {t('pages.prestige.ingredients')}</Badge>
+              <Badge variant="unstyled" className={`rounded-full px-3 py-1.5 ${optimal.metrics.missing ? 'bg-rose-950 text-rose-300' : 'bg-emerald-950 text-emerald-300'}`}>
                 {optimal.metrics.missing} {t('pages.prestige.missing')}
-              </span>
+              </Badge>
             </div>
           </div>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5" role="tablist" aria-label={t(`pages.prestige.${result.calculationMode === 'manual' ? 'manualPlanTitle' : 'optimalPaths'}`)}>
             {rankedOptions.map((option, index) => (
-              <button
+              <Button variant="unstyled"
                 key={`${option.root.name}-${index}`}
                 type="button"
                 role="tab"
@@ -326,18 +339,18 @@ const SmartAdvisor = () => {
                   {result.calculationMode === 'manual' && <>{option.plannedCopies || 0} {t('pages.prestige.plannedUses')} · </>}
                   {option.metrics.operations} {t('pages.prestige.prestiges')} · {option.metrics.leaves} {t('pages.prestige.ingredients')} · {option.metrics.missing} {t('pages.prestige.missing')}
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
           <PrestigeTree root={optimal.root} crewByName={crewByName} />
-        </section>
+        </Card>
       )}
 
       {result?.status === 'success' && !optimal && (
-        <section className="rounded-lg border border-amber-900/50 bg-amber-950/20 p-4">
+        <Card variant="unstyled" as="section" className="rounded-lg border border-amber-900/50 bg-amber-950/20 p-4">
           <div className="flex items-center gap-2 text-sm font-black text-amber-300"><AlertCircle className="h-5 w-5" /> {t('pages.prestige.unknownFormat')}</div>
           <pre className="mt-3 max-h-[32rem] overflow-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-4 text-xs text-slate-300">{parsed?.text || t('pages.prestige.noPath')}</pre>
-        </section>
+        </Card>
       )}
     </div>
   );

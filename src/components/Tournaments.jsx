@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { LoadingSkeleton } from './ui/Skeleton';
+import { Badge } from './ui/Badge';
+import { Card } from './ui/Card';
 import { getTournamentStatus, getAllianceRankingsWithDivisions } from '../services/pssPublicApi';
 import { getAllianceTournamentProgression } from '../services/fleetDataApi';
 import { Trophy, Star, Shield, Award, RefreshCw, Calendar, Flame, Users, X, ChevronRight, Activity } from 'lucide-react';
+import { Button } from './ui/Button';
+import { Text } from './ui/Text';
 
 const Tournaments = () => {
   const [activeDivision, setActiveDivision] = useState('Div A');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [divisionsData, setDivisionsData] = useState({
     'Div A': [],
     'Div B': [],
@@ -67,12 +72,12 @@ const Tournaments = () => {
   return (
     <div className="tab-container">
       {/* Header Card */}
-      <div className="card">
+      <Card variant="legacy">
         <div className="card-body">
           <div className="flex-between flex-wrap gap-4 mb-4">
             <div>
               <div className="flex items-center space-x-2 mb-1">
-                <span className={`status-tag ${tourneyStatus.isLive ? 'status-win border-emerald-500' : 'status-unclear'}`}>
+                <Badge variant="status" className={`${tourneyStatus.isLive ? 'status-win border-emerald-500' : 'status-unclear'}`}>
                   {tourneyStatus.isLive ? (
                     <span className="flex items-center">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping mr-2"></span>
@@ -81,22 +86,22 @@ const Tournaments = () => {
                   ) : (
                     <span>{tourneyStatus.statusLabel}</span>
                   )}
-                </span>
+                </Badge>
               </div>
-              <h2 className="card-title flex items-center mt-2">
+              <Text variant="cardTitle" as="h2" className="flex items-center mt-2">
                 <Trophy className="w-6 h-6 mr-2 text-amber-400" />
                 Monthly Tournament Dashboard
-              </h2>
-              <p className="card-subtitle">
+              </Text>
+              <Text variant="cardSubtitle">
                 Captures live star counts and user star progression during <strong>Tournament Week (the last 7 days of every month)</strong>. If the tournament is over, results reflect data from the latest completed tournament collection.
-              </p>
+              </Text>
             </div>
 
             <div className="flex items-center space-x-3">
-              <button onClick={loadData} className="btn btn-primary text-xs py-2 px-3" disabled={loading}>
+              <Button variant="tournamentPrimary" onClick={loadData} className="text-xs py-2 px-3" disabled={loading}>
                 <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
                 <span>Refresh Standings</span>
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -104,14 +109,14 @@ const Tournaments = () => {
           <div className="flex-between flex-wrap gap-3 border-t border-slate-700/60 pt-4">
             <div className="division-pill-group">
               {divisions.map(div => (
-                <button
+                <Button variant="tournamentTab"
                   key={div}
                   onClick={() => setActiveDivision(div)}
-                  className={`btn-pill ${activeDivision === div ? 'active' : ''}`}
+                  className={`${activeDivision === div ? 'active' : ''}`}
                 >
                   <Shield className="w-3.5 h-3.5 inline mr-1" />
                   {div} ({divisionsData[div]?.length || 0})
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -138,12 +143,12 @@ const Tournaments = () => {
             </div>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Fleet Standings & Daily Star Progression Table */}
-      <div className="card table-card">
+      <Card variant="legacy" className="table-card">
         <div className="card-header flex-between">
-          <h3 className="card-title">{activeDivision} Tournament Fleet Standings</h3>
+          <Text variant="cardTitle">{activeDivision} Tournament Fleet Standings</Text>
           <span className="text-xs text-muted">Click any fleet row to inspect user-by-user daily star progression.</span>
         </div>
         <div className="table-responsive">
@@ -159,10 +164,12 @@ const Tournaments = () => {
               </tr>
             </thead>
             <tbody>
-              {currentList.length === 0 ? (
+              {loading && currentList.length === 0 ? (
+                <tr><td colSpan={6}><LoadingSkeleton variant="table" /></td></tr>
+              ) : currentList.length === 0 ? (
                 <tr>
                   <td colSpan="6" className="text-center py-8 text-muted">
-                    {loading ? 'Fetching division rankings and collection data...' : 'No fleets found in this division.'}
+                    No fleets found in this division.
                   </td>
                 </tr>
               ) : (
@@ -183,20 +190,20 @@ const Tournaments = () => {
                       </td>
                       <td className="font-bold text-emerald-400">{row.fleet}</td>
                       <td>
-                        <span className="star-pill">
+                        <Badge variant="stars">
                           ★ {totalStars.toLocaleString()}
-                        </span>
+                        </Badge>
                       </td>
                       <td>{row.members} / 100</td>
                       <td className="text-muted">🏆 {row.trophyAvg?.toLocaleString()}</td>
                       <td>
-                        <button
+                        <Button variant="tournamentOutline"
                           onClick={(e) => { e.stopPropagation(); handleInspectFleet(row); }}
-                          className="btn btn-outline py-1 px-2.5 text-xs flex items-center"
+                          className="py-1 px-2.5 text-xs flex items-center"
                         >
                           <Users className="w-3.5 h-3.5 mr-1 text-indigo-400" />
                           <span>User Stars</span>
-                        </button>
+                        </Button>
                       </td>
                     </tr>
                   );
@@ -205,7 +212,7 @@ const Tournaments = () => {
             </tbody>
           </table>
         </div>
-      </div>
+      </Card>
 
       {/* Selected Fleet User Star Progression Modal Overlay */}
       {selectedFleet && (
@@ -215,20 +222,20 @@ const Tournaments = () => {
               <div className="flex items-center space-x-3">
                 <Users className="w-6 h-6 text-indigo-400" />
                 <div>
-                  <h3 className="modal-title text-emerald-400 text-lg font-bold">
+                  <Text variant="unstyled" as="h3" className="modal-title text-emerald-400 text-lg font-bold">
                     {selectedFleet.fleet} — User Star Progression
-                  </h3>
-                  <p className="text-xs text-muted">
+                  </Text>
+                  <Text variant="unstyled" as="p" className="text-xs text-muted">
                     Division: <strong>{activeDivision}</strong> • Fleet Rank: <strong>#{selectedFleet.rank}</strong> • Roster: <strong>{fleetMembers.length || selectedFleet.members} / 100 Members</strong>
-                  </p>
+                  </Text>
                 </div>
               </div>
-              <button
+              <Button variant="tournamentOutline"
                 onClick={() => setSelectedFleet(null)}
-                className="btn btn-outline py-1 px-3 text-xs flex items-center"
+                className="py-1 px-3 text-xs flex items-center"
               >
                 <X className="w-4 h-4 mr-1" /> Close Modal
-              </button>
+              </Button>
             </div>
 
             <div className="modal-body">
@@ -252,16 +259,13 @@ const Tournaments = () => {
                 </div>
               </div>
 
-              <h4 className="text-sm font-semibold text-slate-200 mb-3 flex items-center">
+              <Text variant="unstyled" as="h4" className="text-sm font-semibold text-slate-200 mb-3 flex items-center">
                 <Activity className="w-4 h-4 mr-2 text-indigo-400" />
                 Member Stars Earned Each Day (Day 1 → Day {tournamentDays.length}):
-              </h4>
+              </Text>
 
               {membersLoading ? (
-                <div className="text-center py-12 text-muted">
-                  <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-400" />
-                  Fetching live fleet member roster and star progression from FleetData collection...
-                </div>
+                <LoadingSkeleton variant="table" />
               ) : fleetMembers.length === 0 ? (
                 <div className="text-center py-10 text-muted border border-dashed border-slate-700 rounded-lg">
                   No member data returned for {selectedFleet.fleet}.
@@ -307,12 +311,12 @@ const Tournaments = () => {
               <span className="text-xs text-muted">
                 Source: Live Tournament Collection (<code>fleetdata.dolores2.xyz</code>)
               </span>
-              <button
+              <Button variant="tournamentPrimary"
                 onClick={() => setSelectedFleet(null)}
-                className="btn btn-primary text-xs py-1.5 px-4"
+                className="text-xs py-1.5 px-4"
               >
                 Close Modal
-              </button>
+              </Button>
             </div>
           </div>
         </div>

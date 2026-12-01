@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import fallbackTrainingPrograms from '../../../training_designs_parsed.json';
 import { SEOHead } from '../../components/SEOHead';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -8,6 +9,7 @@ import {
   calculateTrainingPossibilities, getTrainingCapacity, recommendPrograms, summarizeTraining
 } from './trainingCalculations';
 import { CrewStage, ProgramSelector, TrainingStats } from './_components/TrainingPanels';
+import { Text } from '../../components/ui/Text';
 
 export function TrainingTool() {
   const { t, lang } = useTranslation();
@@ -162,14 +164,16 @@ export function TrainingTool() {
     });
   };
 
+  if (loading) return <LoadingSkeleton page variant="training" className="mx-auto max-w-[1180px]" />;
+
   return (
     <div className="mx-auto w-full max-w-[1180px] space-y-3 pb-8 xl:flex xl:h-full xl:min-h-0 xl:flex-col xl:pb-0">
       <SEOHead title={t('training.seoTitle')} description={t('training.seoDescription')} />
 
       <header className="page-header shrink-0">
         <div>
-          <h1 className="page-title ">{t('training.pageTitle')}</h1>
-          <p className="mt-1 text-xs text-slate-400">{t('training.pageDescription')}</p>
+          <Text variant="h1">{t('training.pageTitle')}</Text>
+          <Text variant="caption" as="p" className="mt-1">{t('training.pageDescription')}</Text>
         </div>
         <div
           className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider ${
@@ -192,7 +196,6 @@ export function TrainingTool() {
           crisprCount={crisprCount}
           summary={summary}
           fatigue={fatigue}
-          loading={loading}
           onCrewChange={(value) => {
             setCrewId(value);
             setTraining({ ...EMPTY_TRAINING });

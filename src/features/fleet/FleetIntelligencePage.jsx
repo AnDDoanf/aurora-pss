@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowRightLeft, Search, TrendingUp, Users } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -11,6 +12,11 @@ import {
 } from '../../services/fleetDataApi';
 import { compareFleetMembers } from './fleetSnapshotComparison';
 import { PlayerDetailModal } from '../player/PlayerDetailModal';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Dropdown } from '../../components/ui/Dropdown';
+import { Input, SearchInput } from '../../components/ui/Input';
+import { Text } from '../../components/ui/Text';
 
 const UTC_HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0'));
 const METRICS = {
@@ -74,15 +80,15 @@ function SnapshotPicker({ label, date, hour, resolved, onDate, onHour, t, lang }
     <fieldset className="space-y-1">
       <legend className="text-xs font-bold text-slate-300">{label}</legend>
       <div className="grid grid-cols-[minmax(0,1fr)_112px] gap-2">
-        <input type="date" value={date} onChange={(event) => onDate(event.target.value)} className="min-w-0 rounded-lg bg-slate-950 px-3 py-2.5 text-xs text-slate-100 [color-scheme:dark]" />
-        <select value={hour} onChange={(event) => onHour(event.target.value)} className="rounded-lg bg-slate-950 px-2 py-2.5 text-xs text-slate-100">
+        <Input variant="unstyled" type="date" value={date} onChange={(event) => onDate(event.target.value)} className="min-w-0 rounded-lg bg-slate-950 px-3 py-2.5 text-xs text-slate-100 [color-scheme:dark]" />
+        <Dropdown variant="solid" value={hour} onChange={(event) => onHour(event.target.value)} className="px-2 py-2.5 text-xs">
           <option value="">{t('pages.targeting.automaticHour')}</option>
           {UTC_HOURS.map((value) => <option key={value} value={value}>{value}:00 UTC</option>)}
-        </select>
+        </Dropdown>
       </div>
-      <p className="min-h-4 truncate font-mono text-[9px] text-indigo-300">
+      <Text variant="unstyled" as="p" className="min-h-4 truncate font-mono text-[9px] text-indigo-300">
         {resolved ? new Date(resolved.timestamp).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC' : '—'}
-      </p>
+      </Text>
     </fieldset>
   );
 }
@@ -201,32 +207,33 @@ export function FleetIntelligencePage() {
   const delta = (key) => (Number(lastPoint?.[key]) || 0) - (Number(firstPoint?.[key]) || 0);
 
   const UserName = ({ user }) => (
-    <button type="button" onClick={() => openUser(user)} className="font-bold text-slate-200 underline-offset-2 hover:text-indigo-300 hover:underline">
+    <Button variant="unstyled" type="button" onClick={() => openUser(user)} className="font-bold text-slate-200 underline-offset-2 hover:text-indigo-300 hover:underline">
       {user.name}
-    </button>
+    </Button>
   );
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-20">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t('pages.fleet.title')}</h1>
-          <p className="mt-1 text-xs text-slate-400">{t('pages.fleet.description')}</p>
+          <Text variant="h1">{t('pages.fleet.title')}</Text>
+          <Text variant="caption" as="p" className="mt-1">{t('pages.fleet.description')}</Text>
         </div>
       </div>
 
-      <section className="rounded-lg bg-slate-900 p-4 sm:p-6">
+      <Card as="section" className="p-4 sm:p-6">
         <label className="block max-w-xl space-y-1">
           <span className="text-xs font-bold text-slate-300">{t('pages.fleet.chooseFleet')}</span>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input type="search" list="fleet-intelligence-options" value={fleetName} onChange={(event) => selectFleetName(event.target.value)} placeholder={t('pages.fleet.searchFleet')} className="w-full rounded-lg bg-slate-950 py-3 pl-10 pr-3 text-sm text-slate-100" />
+            <SearchInput type="search" list="fleet-intelligence-options" value={fleetName} onChange={(event) => selectFleetName(event.target.value)} placeholder={t('pages.fleet.searchFleet')} />
             <datalist id="fleet-intelligence-options">{directory.map((fleet) => <option key={fleet.id} value={fleet.name}>#{fleet.id}</option>)}</datalist>
           </div>
         </label>
-        {pageLoading && <p className="mt-3 font-mono text-[10px] text-slate-500">{t('common.loading')}</p>}
-      </section>
+        {pageLoading && <div className="mt-3"><LoadingSkeleton variant="inline" /></div>}
+      </Card>
 
+      {pageLoading && searchParams.has('fleet') && <LoadingSkeleton variant="dashboard" />}
       {selectedFleet && (
         <>
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -236,36 +243,39 @@ export function FleetIntelligencePage() {
               [t('pages.fleet.members'), members.length || selectedFleet.memberCount, delta('memberCount')],
               [t('pages.fleet.memberStars'), members.reduce((sum, member) => sum + member.totalStars, 0), delta('totalMemberStars')]
             ].map(([label, value, change]) => (
-              <div key={label} className="rounded-lg bg-slate-900 p-4">
+              <Card key={label} className="p-4">
                 <div className="text-[9px] font-black uppercase tracking-wider text-slate-500">{label}</div>
                 <div className="mt-1 font-mono text-xl font-black text-slate-100">{Number(value || 0).toLocaleString()}</div>
                 <div className={`mt-1 font-mono text-[10px] ${change >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{change >= 0 ? '+' : ''}{change.toLocaleString()} {t('pages.fleet.overHistory')}</div>
-              </div>
+              </Card>
             ))}
           </section>
 
-          <section className="overflow-hidden rounded-lg bg-slate-900">
+          <Card as="section" className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
-              <div><h2 className="flex items-center gap-2 text-sm font-black text-slate-100"><TrendingUp className="h-4 w-4 text-indigo-400" />{t('pages.fleet.growth')}</h2><p className="mt-1 text-[10px] text-slate-500">{t('pages.fleet.growthDescription')}</p></div>
+              <div><Text variant="sectionTitle" className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-indigo-400" />{t('pages.fleet.growth')}</Text><Text variant="micro" as="p" className="mt-1">{t('pages.fleet.growthDescription')}</Text></div>
               <div className="flex gap-1 rounded-lg bg-slate-950 p-1">
-                {[['30', '30D'], ['90', '90D'], ['all', t('pages.fleet.allHistory')]].map(([value, label]) => <button key={value} type="button" onClick={() => setHistoryRange(value)} className={`rounded-md px-3 py-2 text-[10px] font-bold ${historyRange === value ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}>{label}</button>)}
+                {[['30', '30D'], ['90', '90D'], ['all', t('pages.fleet.allHistory')]].map(([value, label]) => <Button variant="unstyled" key={value} type="button" onClick={() => setHistoryRange(value)} className={`rounded-md px-3 py-2 text-[10px] font-bold ${historyRange === value ? 'bg-indigo-600 text-white' : 'text-slate-400'}`}>{label}</Button>)}
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 px-4 pb-3 sm:px-5">{Object.entries(METRICS).map(([key, config]) => <button key={key} type="button" onClick={() => setMetric(key)} className={`rounded-full px-3 py-1.5 text-[10px] font-bold ${metric === key ? 'bg-slate-700 text-white' : 'bg-slate-950 text-slate-500'}`}><span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: config.color }} />{t(`pages.fleet.${config.labelKey}`)}</button>)}</div>
-            {historyLoading ? <div className="flex min-h-72 items-center justify-center font-mono text-xs text-slate-500">{t('pages.fleet.loadingHistory')}</div> : history.length ? <HistoryChart points={history} metric={metric} t={t} lang={lang} /> : <div className="p-12 text-center text-xs text-slate-500">{t('pages.fleet.noHistory')}</div>}
-          </section>
+            <div className="flex flex-wrap gap-2 px-4 pb-3 sm:px-5">{Object.entries(METRICS).map(([key, config]) => <Button variant="unstyled" key={key} type="button" onClick={() => setMetric(key)} className={`rounded-full px-3 py-1.5 text-[10px] font-bold ${metric === key ? 'bg-slate-700 text-white' : 'bg-slate-950 text-slate-500'}`}><span className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: config.color }} />{t(`pages.fleet.${config.labelKey}`)}</Button>)}</div>
+            {historyLoading ? <LoadingSkeleton variant="chart" className="p-4" label={t('pages.fleet.loadingHistory')} /> : history.length ? <HistoryChart points={history} metric={metric} t={t} lang={lang} /> : <div className="p-12 text-center text-xs text-slate-500">{t('pages.fleet.noHistory')}</div>}
+          </Card>
 
-          <section className="overflow-hidden rounded-lg bg-slate-900">
-            <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5"><div><h2 className="flex items-center gap-2 text-sm font-black text-slate-100"><Users className="h-4 w-4 text-indigo-400" />{t('pages.fleet.roster', { count: members.length })}</h2><p className="mt-1 text-[10px] text-slate-500">{t('pages.fleet.clickUserHint')}</p></div><input type="search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder={t('pages.fleet.searchMember')} className="rounded-lg bg-slate-950 px-3 py-2 text-xs text-slate-100" /></div>
-            <div className="max-h-[620px] overflow-auto"><table className="w-full min-w-[620px] text-left text-xs"><thead className="sticky top-0 bg-slate-950 text-[9px] uppercase text-slate-500"><tr><th className="px-4 py-3">#</th><th className="px-4 py-3">{t('pages.targeting.member')}</th><th className="px-4 py-3 text-right">{t('pages.targeting.columns.trophies')}</th><th className="px-4 py-3 text-right">{t('pages.targeting.columns.totalStars')}</th><th className="px-4 py-3 text-right">{t('pages.targeting.historyColumns.starValue')}</th></tr></thead><tbody>{filteredMembers.map((member, index) => <tr key={member.id} className="border-t border-slate-800/50 hover:bg-slate-800/30"><td className="px-4 py-3 font-mono text-slate-600">{index + 1}</td><td className="px-4 py-3"><UserName user={member} /><div className="font-mono text-[8px] text-slate-600">#{member.id}</div></td><td className="px-4 py-3 text-right font-mono">{member.trophy.toLocaleString()}</td><td className="px-4 py-3 text-right font-mono text-amber-300">{member.totalStars.toLocaleString()}</td><td className="px-4 py-3 text-right font-mono text-indigo-300">{member.starValue.toLocaleString()}</td></tr>)}</tbody></table></div>
-          </section>
+          <Card as="section" className="overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5"><div><Text variant="sectionTitle" className="flex items-center gap-2"><Users className="h-4 w-4 text-indigo-400" />{t('pages.fleet.roster', { count: members.length })}</Text><Text variant="micro" as="p" className="mt-1">{t('pages.fleet.clickUserHint')}</Text></div><SearchInput variant="unstyled" type="search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder={t('pages.fleet.searchMember')} className="rounded-lg bg-slate-950 px-3 py-2 text-xs text-slate-100" /></div>
+            <div className="max-h-[620px] overflow-auto"><table className="w-full min-w-[620px] text-left text-xs"><thead className="sticky top-0 bg-slate-950 text-[9px] uppercase text-slate-500"><tr><th className="px-4 py-3">#</th><th className="px-4 py-3">{t('pages.targeting.member')}</th><th className="px-4 py-3 text-right">{t('pages.targeting.columns.trophies')}</th><th className="px-4 py-3 text-right">{t('pages.targeting.columns.totalStars')}</th><th className="px-4 py-3 text-right">{t('pages.targeting.historyColumns.starValue')}</th></tr></thead><tbody>{historyLoading && members.length === 0
+              ? <tr><td colSpan={5}><LoadingSkeleton variant="table" /></td></tr>
+              : filteredMembers.map((member, index) => <tr key={member.id} className="border-t border-slate-800/50 hover:bg-slate-800/30"><td className="px-4 py-3 font-mono text-slate-600">{index + 1}</td><td className="px-4 py-3"><UserName user={member} /><div className="font-mono text-[8px] text-slate-600">#{member.id}</div></td><td className="px-4 py-3 text-right font-mono">{member.trophy.toLocaleString()}</td><td className="px-4 py-3 text-right font-mono text-amber-300">{member.totalStars.toLocaleString()}</td><td className="px-4 py-3 text-right font-mono text-indigo-300">{member.starValue.toLocaleString()}</td></tr>)}</tbody></table></div>
+          </Card>
 
-          <section className="space-y-4 rounded-lg bg-slate-900 p-4 sm:p-6">
-            <div><h2 className="flex items-center gap-2 text-sm font-black text-slate-100"><ArrowRightLeft className="h-4 w-4 text-indigo-400" />{t('pages.fleet.snapshotComparison')}</h2><p className="mt-1 text-[10px] text-slate-500">{t('pages.targeting.snapshotSelectionRules')}</p></div>
+          <Card as="section" className="space-y-4 p-4 sm:p-6">
+            <div><Text variant="sectionTitle" className="flex items-center gap-2"><ArrowRightLeft className="h-4 w-4 text-indigo-400" />{t('pages.fleet.snapshotComparison')}</Text><Text variant="micro" as="p" className="mt-1">{t('pages.targeting.snapshotSelectionRules')}</Text></div>
             <div className="grid gap-3 md:grid-cols-2"><SnapshotPicker label={t('pages.targeting.firstSnapshot')} date={firstDate} hour={firstHour} resolved={firstSnapshot} onDate={setFirstDate} onHour={setFirstHour} t={t} lang={lang} /><SnapshotPicker label={t('pages.targeting.secondSnapshot')} date={secondDate} hour={secondHour} resolved={secondSnapshot} onDate={setSecondDate} onHour={setSecondHour} t={t} lang={lang} /></div>
-            <button type="button" onClick={compareSnapshots} disabled={comparisonLoading || !firstSnapshot || !secondSnapshot || firstSnapshot.collection_id === secondSnapshot.collection_id} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-black text-white disabled:opacity-40">{comparisonLoading ? t('pages.targeting.comparingSnapshots') : t('pages.targeting.compareSnapshots')}</button>
-            {comparison && <div className="space-y-4"><div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{[[t('pages.targeting.firstCount'), comparison.firstCount], [t('pages.targeting.secondCount'), comparison.secondCount], [t('pages.targeting.membersChanged'), comparison.changedCount], [t('pages.targeting.membersJoined'), comparison.joined.length], [t('pages.targeting.membersLeft'), comparison.left.length]].map(([label, value]) => <div key={label} className="rounded-lg bg-slate-950 p-3"><div className="text-[8px] font-bold uppercase text-slate-500">{label}</div><div className="mt-1 font-mono text-xl font-black text-slate-100">{value}</div></div>)}</div><div className="grid gap-4 md:grid-cols-2">{[[t('pages.targeting.membersJoinedList', { count: comparison.joined.length }), comparison.joined, 'text-emerald-300'], [t('pages.targeting.membersLeftList', { count: comparison.left.length }), comparison.left, 'text-rose-300']].map(([label, list, color]) => <div key={label} className="rounded-lg bg-slate-950 p-4"><h3 className={`mb-2 text-xs font-black ${color}`}>{label}</h3>{list.map((user) => <div key={user.id} className="flex justify-between border-t border-slate-900 py-2 text-xs"><UserName user={user} /><span className="font-mono text-[9px] text-slate-600">#{user.id}</span></div>)}</div>)}</div></div>}
-          </section>
+            <Button variant="filled" type="button" onClick={compareSnapshots} disabled={comparisonLoading || !firstSnapshot || !secondSnapshot || firstSnapshot.collection_id === secondSnapshot.collection_id} className="rounded-lg px-4 py-2.5 text-xs font-black disabled:opacity-40">{comparisonLoading ? t('pages.targeting.comparingSnapshots') : t('pages.targeting.compareSnapshots')}</Button>
+            {comparisonLoading && !comparison && <LoadingSkeleton variant="stats" count={5} label={t('pages.targeting.comparingSnapshots')} />}
+            {comparison && <div className="space-y-4"><div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{[[t('pages.targeting.firstCount'), comparison.firstCount], [t('pages.targeting.secondCount'), comparison.secondCount], [t('pages.targeting.membersChanged'), comparison.changedCount], [t('pages.targeting.membersJoined'), comparison.joined.length], [t('pages.targeting.membersLeft'), comparison.left.length]].map(([label, value]) => <Card variant="sunken" key={label} className="p-3"><div className="text-[8px] font-bold uppercase text-slate-500">{label}</div><div className="mt-1 font-mono text-xl font-black text-slate-100">{value}</div></Card>)}</div><div className="grid gap-4 md:grid-cols-2">{[[t('pages.targeting.membersJoinedList', { count: comparison.joined.length }), comparison.joined, 'text-emerald-300'], [t('pages.targeting.membersLeftList', { count: comparison.left.length }), comparison.left, 'text-rose-300']].map(([label, list, color]) => <Card variant="sunken" key={label} className="p-4"><Text variant="unstyled" as="h3" className={`mb-2 text-xs font-black ${color}`}>{label}</Text>{list.map((user) => <div key={user.id} className="flex justify-between border-t border-slate-900 py-2 text-xs"><UserName user={user} /><span className="font-mono text-[9px] text-slate-600">#{user.id}</span></div>)}</Card>)}</div></div>}
+          </Card>
         </>
       )}
 

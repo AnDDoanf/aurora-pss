@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { useSearchParams } from 'react-router-dom';
-import { Backpack, Search, Trash2, UserPlus } from 'lucide-react';
+import { Backpack, Search, UserPlus } from 'lucide-react';
 import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useTranslation } from '../../i18n/useTranslation';
 import { TRAINING_STATS, clampTrainingAllocation, getTrainingCapacity } from '../training/trainingCalculations';
@@ -16,6 +17,11 @@ import {
   normalizeInventoryEntry,
   saveInventory
 } from './inventoryUtils';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Dropdown } from '../../components/ui/Dropdown';
+import { SearchInput } from '../../components/ui/Input';
+import { Text } from '../../components/ui/Text';
 
 const numberFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 });
 const formatNumber = (value) => numberFormatter.format(Number(value) || 0);
@@ -174,34 +180,19 @@ export function InventoryPage() {
     : 0;
 
   if (loading) {
-    return <div className="p-12 text-center font-mono text-xs text-slate-400">{t('pages.inventory.loading')}</div>;
+    return <LoadingSkeleton page variant="list" />;
   }
 
   return (
     <div className="space-y-6">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t('pages.inventory.title')}</h1>
-          <p className="mt-1 text-xs text-slate-400">{t('pages.inventory.description')}</p>
+          <Text variant="h1">{t('pages.inventory.title')}</Text>
+          <Text variant="caption" as="p" className="mt-1">{t('pages.inventory.description')}</Text>
         </div>
-        {entries.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(t('pages.inventory.clearConfirm'))) {
-                setEntries([]);
-                setActiveEntryId(null);
-              }
-            }}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-rose-950/60 px-4 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-900"
-          >
-            <Trash2 className="h-4 w-4" />
-            {t('pages.inventory.clear')}
-          </button>
-        )}
       </div>
 
-      <section className="rounded-lg bg-slate-900 p-4 shadow-sm sm:p-5">
+      <Card as="section" className="p-4 shadow-sm sm:p-5">
         <div className="mb-3 flex items-center gap-2 text-sm font-black text-slate-100">
           <UserPlus className="h-4 w-4 text-indigo-400" />
           {t('pages.inventory.addCrew')}
@@ -209,40 +200,39 @@ export function InventoryPage() {
         <div className="grid gap-2 sm:grid-cols-[minmax(180px,0.8fr)_minmax(220px,1.2fr)_auto]">
           <label className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
+            <SearchInput variant="compact" type="text"
               value={crewSearch}
               onChange={(event) => setCrewSearch(event.target.value)}
               placeholder={t('pages.inventory.searchCrew')}
-              className="w-full rounded-lg bg-slate-950 py-2.5 pl-9 pr-3 text-xs text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/30"
             />
           </label>
-          <select
+          <Dropdown variant="solid"
             value={selectedCrewId}
             onChange={(event) => setSelectedCrewId(event.target.value)}
-            className="w-full rounded-lg bg-slate-950 px-3 py-2.5 text-xs font-bold text-slate-100 outline-none focus:ring-2 focus:ring-indigo-500/30"
+            className="w-full px-3 py-2.5 text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500/30"
           >
             {filteredCrews.map((crew) => (
               <option key={crew.id} value={crew.id}>{crew.name} · #{crew.id} · {crew.rarity}</option>
             ))}
-          </select>
-          <button
+          </Dropdown>
+          <Button variant="primary" size="large"
             type="button"
             onClick={addCrew}
             disabled={!selectedCrewId}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-black text-white transition hover:bg-indigo-500 disabled:opacity-40"
+            className="inline-flex min-h-10 items-center justify-center gap-2 text-xs font-black transition disabled:opacity-40"
           >
             <UserPlus className="h-4 w-4" />
             {t('pages.inventory.add')}
-          </button>
+          </Button>
         </div>
-      </section>
+      </Card>
 
       {entries.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-slate-800 bg-slate-900/50 px-6 py-16 text-center">
+        <Card variant="unstyled" className="rounded-lg border border-dashed border-slate-800 bg-slate-900/50 px-6 py-16 text-center">
           <Backpack className="mx-auto h-10 w-10 text-slate-600" />
-          <p className="mt-3 text-sm font-bold text-slate-300">{t('pages.inventory.empty')}</p>
-          <p className="mt-1 text-xs text-slate-500">{t('pages.inventory.emptyHint')}</p>
-        </div>
+          <Text variant="body" className="mt-3 font-bold">{t('pages.inventory.empty')}</Text>
+          <Text variant="unstyled" as="p" className="mt-1 text-xs text-slate-500">{t('pages.inventory.emptyHint')}</Text>
+        </Card>
       ) : (
         <InfiniteGallery
           items={entries}

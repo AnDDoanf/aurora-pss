@@ -5,6 +5,9 @@ import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { getCrewHeadSpriteId } from '../../utils/crewSprites';
 import { getGearBonusSlotCount } from '../items/gearBonuses';
 import { getGearBonusRolls } from './inventoryUtils';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Text } from '../../components/ui/Text';
 
 const ABILITY_SPRITES = {
   DeductReload: 2703,
@@ -54,7 +57,7 @@ export function InventoryCard({
     const rolls = getGearBonusRolls(entry, slot.key, getGearBonusSlotCount(selectedItem))
       .filter((bonus) => bonus?.statKey && Number(bonus.value) > 0);
     return (
-      <div
+      <Card variant="unstyled"
         key={slot.key}
         title={selectedItem
           ? [selectedItem.name, ...rolls.map(({ statKey, value }) => `${statKey.toUpperCase()} +${formatNumber(value)}`)].join(' · ')
@@ -87,17 +90,17 @@ export function InventoryCard({
             ))}
           </div>
         )}
-      </div>
+      </Card>
     );
   };
 
   return (
-    <article
+    <Card as="article"
       role="button"
       tabIndex="0"
       onClick={onOpen}
       onKeyDown={handleKeyDown}
-      className="group min-w-0 cursor-pointer overflow-hidden rounded-lg bg-slate-900 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+      className="group min-w-0 cursor-pointer overflow-hidden shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
     >
       <div className="relative grid h-52 grid-cols-[minmax(0,1fr)_112px] gap-3 overflow-hidden bg-slate-950/60 p-3">
         <div className="flex min-w-0 items-center justify-center overflow-hidden">
@@ -112,7 +115,7 @@ export function InventoryCard({
         </div>
 
         <div className="flex min-h-0 flex-col items-end gap-2">
-          <div
+          <Card variant="unstyled"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-indigo-500/30 bg-slate-900/90 shadow-lg backdrop-blur"
             title={crew.specialAbilityType || t('pages.inventory.noAbility')}
           >
@@ -121,7 +124,7 @@ export function InventoryCard({
             ) : (
               <Sparkles className="h-5 w-5 text-slate-500" />
             )}
-          </div>
+          </Card>
           <div className="grid w-full grid-cols-2 content-start justify-items-end gap-2">
             {slots.map(renderEquipmentSlot)}
           </div>
@@ -149,25 +152,25 @@ export function InventoryCard({
       <footer className="flex items-center gap-2 border-t border-slate-800 px-3 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <h2 className="truncate text-sm font-black text-slate-100">{entry.nickname || crew.name}</h2>
+            <Text variant="sectionTitle" className="truncate">{entry.nickname || crew.name}</Text>
             <RarityBadge rarity={crew.rarity} />
           </div>
-          <p className="mt-1 truncate font-mono text-[9px] text-slate-500">
+          <Text variant="unstyled" as="p" className="mt-1 truncate font-mono text-[9px] text-slate-500">
             {t('pages.inventory.trainingUsed', { spent, capacity })} · {t('pages.inventory.copyNumber', { number: copyNumber })}
-          </p>
+          </Text>
         </div>
-        <button
+        <Button variant="unstyled" size="icon"
           type="button"
           onClick={(event) => {
             event.stopPropagation();
             onDuplicate();
           }}
           title={t('pages.inventory.duplicate')}
-          className="rounded-lg bg-slate-950 p-2 text-slate-400 transition hover:text-indigo-300"
+          className="bg-slate-950 text-slate-400 transition hover:text-indigo-300"
         >
           <CopyPlus className="h-4 w-4" />
-        </button>
-        <button
+        </Button>
+        <Button variant="remove" size="icon"
           type="button"
           onClick={(event) => {
             event.stopPropagation();
@@ -178,11 +181,11 @@ export function InventoryCard({
             }
           }}
           title={t('pages.inventory.remove')}
-          className="rounded-lg bg-slate-950 p-2 text-slate-400 transition hover:text-rose-400"
+          className="bg-slate-950 transition"
         >
           <Trash2 className="h-4 w-4" />
-        </button>
+        </Button>
       </footer>
-    </article>
+    </Card>
   );
 }

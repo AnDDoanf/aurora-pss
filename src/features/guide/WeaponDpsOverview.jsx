@@ -1,4 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { GuideCatalogHeading, guideRefreshInterval } from './GuideCatalogHeading';
 import { GuideRoomDetails, guideRoomRow } from './GuideRoomDetails';
@@ -7,11 +8,14 @@ import { DPS_TYPES, weaponSections } from './weaponDps';
 import { loadWeaponGuide, loadWeaponGuideTranslations } from './weaponGuideData';
 import { LANGUAGES } from '../../i18n/languages';
 import { useTranslation } from '../../i18n/useTranslation';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Dropdown } from '../../components/ui/Dropdown';
+import { Text } from '../../components/ui/Text';
 
 const evasionMetric = { key: 'tracking', type: 'evasion', color: '#2dd4bf' };
 const valueFor = (weapon, key) => key === evasionMetric.key ? weapon.tracking : weapon.dps[key];
-const panel = 'min-w-0 rounded-lg border border-slate-800 bg-slate-950/60 p-3';
-const selectStyle = 'w-full rounded-md border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400';
+const metricInk = ({ type, color }) => `var(--dps-${type}, ${color})`;
 
 const axes = DPS_TYPES.map((_, index) => {
   const angle = 2 * Math.PI * index / DPS_TYPES.length;
@@ -44,9 +48,9 @@ function DamageRadar({ weapon, maxima, color, damageTypes, numberFormat }) {
         const [x, y] = radarPoint(index, 1);
         return <line key={index} x1={150} y1={106} x2={x} y2={y} className="stroke-slate-700" />;
       })}
-      <polygon points={points.map(point => point.join(',')).join(' ')} fill={color} fillOpacity="0.22" stroke={color} strokeWidth="2" />
+      <polygon points={points.map(point => point.join(',')).join(' ')} style={{ fill: color, stroke: color }} fillOpacity="0.22" strokeWidth="2" />
       {points.map(([x, y], index) => (
-        <circle key={DPS_TYPES[index].key} cx={x} cy={y} r={values[index] > 0 ? 2.75 : 0} fill={color} />
+        <circle key={DPS_TYPES[index].key} cx={x} cy={y} r={values[index] > 0 ? 2.75 : 0} style={{ fill: color }} />
       ))}
       {damageTypes.map(({ key, type, label, color: axisColor }, index) => {
         const { x, y } = axes[index];
@@ -59,7 +63,7 @@ function DamageRadar({ weapon, maxima, color, damageTypes, numberFormat }) {
             textAnchor={x > 0.01 ? 'start' : x < -0.01 ? 'end' : 'middle'}
             fontSize="11"
             className="font-semibold"
-            fill={axisColor}
+            style={{ fill: metricInk({ type, color: axisColor }) }}
           >
             {type === 'armorPiercing' ? 'AP' : label}
             <tspan x={labelX} dy="14" className="fill-slate-200 font-mono">{numberFormat.format(values[index])}</tspan>
@@ -77,10 +81,10 @@ function WeaponCard({ weapon, options, onChange, maxima, color, damageTypes, num
     Math.max(max, weapon.dps[DPS_TYPES[index].key]),
   );
   return (
-    <article id={id} tabIndex={id ? -1 : undefined} className={`${panel} ${guideRoomRow} scroll-mt-24`}>
+    <Card variant="overlay" as="article" id={id} tabIndex={id ? -1 : undefined} className={`min-w-0 p-3 ${guideRoomRow} scroll-mt-24`}>
       <div className="min-w-0 space-y-2">
         <GuideRoomDetails
-          heading={<h4 className="break-words font-bold text-slate-100">{weapon.roomName}</h4>}
+          heading={<Text variant="unstyled" as="h4" className="break-words font-bold text-slate-100">{weapon.roomName}</Text>}
           spriteId={weapon.spriteId}
           fallbackSpriteId={weapon.fallbackSpriteId}
           description={weapon.roomDescription}
@@ -88,27 +92,27 @@ function WeaponCard({ weapon, options, onChange, maxima, color, damageTypes, num
         {options.length > 1 && (
           <>
             <label htmlFor={selectId} className="block text-xs font-semibold text-slate-300">{t('pages.guide.dps.ammoOrCraft')}</label>
-            <select id={selectId} className={selectStyle} value={weapon.id} onChange={event => onChange(event.target.value)}>
+            <Dropdown variant="chart" id={selectId} className="w-full" value={weapon.id} onChange={event => onChange(event.target.value)}>
               {options.map(option => <option key={option.id} value={option.id}>{option.loadoutName || option.name}</option>)}
-            </select>
+            </Dropdown>
           </>
         )}
-        {options.length === 1 && weapon.loadoutName && <p className="text-xs font-semibold text-slate-200">{weapon.loadoutName}</p>}
-        {weapon.loadoutDescription && <p className="text-xs text-slate-300">{weapon.loadoutDescription}</p>}
-        {weapon.tracking > 0 && <p className="text-xs text-teal-300">{t('pages.guide.dps.trackingPerShot', { value: numberFormat.format(weapon.tracking) })}</p>}
+        {options.length === 1 && weapon.loadoutName && <Text variant="unstyled" as="p" className="text-xs font-semibold text-slate-200">{weapon.loadoutName}</Text>}
+        {weapon.loadoutDescription && <Text variant="unstyled" as="p" className="text-xs text-slate-300">{weapon.loadoutDescription}</Text>}
+        {weapon.tracking > 0 && <Text variant="unstyled" as="p" className="text-xs text-teal-300">{t('pages.guide.dps.trackingPerShot', { value: numberFormat.format(weapon.tracking) })}</Text>}
       </div>
       <div className="min-w-0 space-y-3">
         <figure className="space-y-2">
           <DamageRadar weapon={weapon} maxima={radarMaxima} color={color} damageTypes={damageTypes} numberFormat={numberFormat} />
           <figcaption className="space-y-1 text-center text-xs leading-relaxed text-slate-400">
-            <p>{t(`pages.guide.dps.basis.${weapon.basis}`)}</p>
-            {!weapon.ranked && <p>{t('pages.guide.dps.doomlaserScale')}</p>}
-            {DPS_TYPES.every(({ key }) => weapon.dps[key] === 0) && <p>{t('pages.guide.dps.noDirectDamage')}</p>}
+            <Text variant="unstyled" as="p">{t(`pages.guide.dps.basis.${weapon.basis}`)}</Text>
+            {!weapon.ranked && <Text variant="unstyled" as="p">{t('pages.guide.dps.doomlaserScale')}</Text>}
+            {DPS_TYPES.every(({ key }) => weapon.dps[key] === 0) && <Text variant="unstyled" as="p">{t('pages.guide.dps.noDirectDamage')}</Text>}
           </figcaption>
         </figure>
         {weapon.roomStats && <GuideRoomStats stats={weapon.roomStats} />}
       </div>
-    </article>
+    </Card>
   );
 }
 
@@ -142,7 +146,8 @@ function WeaponCharts({ weapons, showCards }) {
     }
     return [...rooms.values()].sort(([a], [b]) => a.roomName.localeCompare(b.roomName, locale));
   }, [weapons, locale]);
-  const cardProps = { maxima, color: activeMetric.color, damageTypes, numberFormat };
+  const activeInk = metricInk(activeMetric);
+  const cardProps = { maxima, color: activeInk, damageTypes, numberFormat };
 
   function chooseLoadout(roomId, loadoutId) {
     setWeaponId(loadoutId);
@@ -152,31 +157,31 @@ function WeaponCharts({ weapons, showCards }) {
   return (
     <>
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('pages.guide.dps.damageType')}>
-        {metrics.map(({ key, label, color }) => (
-          <button
+        {metrics.map(({ key, label, type, color }) => (
+          <Button variant="unstyled"
             key={key}
             type="button"
             aria-pressed={damageKey === key}
             onClick={() => setDamageKey(key)}
-            style={damageKey === key ? { color, borderColor: color, backgroundColor: `${color}1a` } : undefined}
-            className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+            style={damageKey === key ? { color: metricInk({ type, color }), borderColor: metricInk({ type, color }), backgroundColor: `${color}1a` } : undefined}
+            className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 ${damageKey === key ? '' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'}`}
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="space-y-3">
-        <div className={panel}>
+        <Card variant="overlay" className="min-w-0 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-200">{t(showingEvasion ? 'pages.guide.dps.evasionRanking' : 'pages.guide.dps.ranking')}</h3>
-            <span className="text-xs text-slate-400">{t('pages.guide.dps.loadouts', { count: numberFormat.format(ranked.length) })}</span>
+            <Text variant="h3">{t(showingEvasion ? 'pages.guide.dps.evasionRanking' : 'pages.guide.dps.ranking')}</Text>
+            <Text variant="caption">{t('pages.guide.dps.loadouts', { count: numberFormat.format(ranked.length) })}</Text>
           </div>
-          {showingEvasion && <p className="mb-2 text-xs text-slate-400">{t('pages.guide.dps.evasionHelp')}</p>}
+          {showingEvasion && <Text variant="caption" as="p" className="mb-2">{t('pages.guide.dps.evasionHelp')}</Text>}
           {ranked.length ? (
             <ol key={damageKey} className="max-h-80 space-y-1 overflow-y-auto pr-1">
               {ranked.map(weapon => (
                 <li key={weapon.id}>
-                  <button
+                  <Button variant="unstyled"
                     type="button"
                     onClick={() => {
                       chooseLoadout(weapon.roomId, weapon.id);
@@ -187,29 +192,29 @@ function WeaponCharts({ weapons, showCards }) {
                   >
                     <span className="flex items-baseline justify-between gap-2 text-xs">
                       <span className="break-words text-slate-200">{weapon.name}</span>
-                      <span className="shrink-0 font-mono tabular-nums" style={{ color: activeMetric.color }}>{numberFormat.format(valueFor(weapon, damageKey))}</span>
+                      <span className="shrink-0 font-mono tabular-nums" style={{ color: activeInk }}>{numberFormat.format(valueFor(weapon, damageKey))}</span>
                     </span>
                     <span aria-hidden="true" className="mt-1 block h-1.5 rounded-full bg-slate-800">
                       <span className="block h-full rounded-full" style={{
                         width: `${valueFor(weapon, damageKey) / valueFor(ranked[0], damageKey) * 100}%`,
-                        backgroundColor: activeMetric.color,
+                        backgroundColor: activeInk,
                       }} />
                     </span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-slate-400">{t(showingEvasion ? 'pages.guide.dps.noTracking' : 'pages.guide.dps.noDamage')}</p>
+            <Text variant="muted">{t(showingEvasion ? 'pages.guide.dps.noTracking' : 'pages.guide.dps.noDamage')}</Text>
           )}
-        </div>
+        </Card>
         {!showCards && <div className="min-w-0 space-y-2">
           <label htmlFor={labelId} className="block text-sm font-bold text-slate-200">{t('pages.guide.dps.radar')}</label>
-          <select
+          <Dropdown variant="chart"
             id={labelId}
             value={selected.id}
             onChange={event => setWeaponId(event.target.value)}
-            className={selectStyle}
+            className="w-full"
           >
             {weaponSections.map(section => {
               const options = weapons.filter(weapon => weapon.section === section)
@@ -220,7 +225,7 @@ function WeaponCharts({ weapons, showCards }) {
                 </optgroup>
               );
             })}
-          </select>
+          </Dropdown>
           <WeaponCard weapon={selected} options={[selected]} {...cardProps} />
         </div>}
       </div>
@@ -236,7 +241,7 @@ function WeaponCharts({ weapons, showCards }) {
           })}
         </div>
       )}
-      <p className="text-xs text-slate-400">{t('pages.guide.dps.scale')}</p>
+      <Text variant="caption" as="p">{t('pages.guide.dps.scale')}</Text>
     </>
   );
 }
@@ -276,26 +281,26 @@ export function WeaponDpsOverview({ section, children }) {
     }), [data, section, translations]);
 
   return (
-    <section aria-labelledby={headingId} className="space-y-3 rounded-xl border border-slate-700 bg-slate-950/40 p-3 sm:p-4">
+    <Card variant="unstyled" as="section" aria-labelledby={headingId} className="space-y-3 rounded-xl border border-slate-700 bg-slate-950/40 p-3 sm:p-4">
       <GuideCatalogHeading id={headingId} title={t('pages.guide.dps.title')} data={data} isFetching={isFetching}
         onRefresh={() => {
           refetch();
           if (lang !== 'en') refetchTranslations();
         }} />
-      {isPending && <p role="status" className="text-sm text-slate-400">{t('pages.guide.dps.loading')}</p>}
+      {isPending && <LoadingSkeleton variant="chart" label={t("pages.guide.dps.loading")} />}
       {isError && (
-        <p role="status" className="text-sm text-slate-400">
+        <Text variant="muted" role="status">
           {t('pages.guide.dps.loadError')}{' '}
-          <button type="button" onClick={() => refetch()} className="font-semibold text-indigo-300 underline">{t('pages.guide.dps.retry')}</button>
-        </p>
+          <Button variant="unstyled" type="button" onClick={() => refetch()} className="font-semibold text-indigo-300 underline">{t('pages.guide.dps.retry')}</Button>
+        </Text>
       )}
       {weapons?.length > 0 && <WeaponCharts weapons={weapons} showCards={section !== 'overview'} />}
-      {weapons?.length === 0 && <p className="text-sm text-slate-400">{t('pages.guide.dps.empty')}</p>}
-      <p className="text-xs leading-relaxed text-slate-400">
+      {weapons?.length === 0 && <Text variant="muted">{t('pages.guide.dps.empty')}</Text>}
+      <Text variant="caption" as="p" className="leading-relaxed">
         {t('pages.guide.dps.method')}{' '}
-        <a href="https://blog.pixelstarships.com/2026/08/17/galaxy-patch-notes-v0-999-60/" className="text-indigo-300 underline">{t('pages.guide.dps.patchNotes')}</a>
-      </p>
+        <Button variant="unstyled" href="https://blog.pixelstarships.com/2026/08/17/galaxy-patch-notes-v0-999-60/" className="text-indigo-300 underline">{t('pages.guide.dps.patchNotes')}</Button>
+      </Text>
       {children}
-    </section>
+    </Card>
   );
 }

@@ -1,13 +1,15 @@
 import React, { useRef } from 'react';
+import { LoadingImage } from '../../../components/ui/LoadingImage';
 import { publicUrl } from '../../../utils/publicUrl';
 import { TILE_SIZE } from '../layoutModel';
+import { Button } from '../../../components/ui/Button';
 
 export function RoomTile({ room, design, issues, selected, zoom, onSelect, onMoveStart, onMove, onDragEnd }) {
   const drag = useRef(null);
 
   if (!design) {
     return (
-      <button
+      <Button variant="unstyled"
         type="button"
         data-ship-room="true"
         onPointerDown={(event) => event.stopPropagation()}
@@ -21,7 +23,7 @@ export function RoomTile({ room, design, issues, selected, zoom, onSelect, onMov
         }}
       >
         {room.roomDesignId}
-      </button>
+      </Button>
     );
   }
 
@@ -61,7 +63,7 @@ export function RoomTile({ room, design, issues, selected, zoom, onSelect, onMov
   };
 
   return (
-    <button
+    <Button variant="unstyled"
       type="button"
       data-ship-room="true"
       title={`${design.name} · ${room.column},${room.row}${issues?.length ? ` · ${issues.join(', ')}` : ''}`}
@@ -83,13 +85,13 @@ export function RoomTile({ room, design, issues, selected, zoom, onSelect, onMov
         height: Number(design.rows || 1) * TILE_SIZE * zoom
       }}
     >
-      <img
+      <LoadingImage
         src={publicUrl(`/assets/sprites/${design.imageSpriteId}.webp`)}
         alt={design.name}
         draggable="false"
         className="h-full w-full object-fill [image-rendering:pixelated]"
       />
-    </button>
+    </Button>
   );
 }
 

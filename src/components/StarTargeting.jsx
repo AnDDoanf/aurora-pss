@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { LoadingSkeleton } from './ui/Skeleton';
 import { createPortal } from 'react-dom';
 import {
   getAllianceDataFromCollection,
@@ -16,6 +17,12 @@ import { Search, Download, RefreshCw, CheckCircle, XCircle, HelpCircle, Copy, Hi
 import { useTranslation } from '../i18n/useTranslation';
 import { compareFleetMembers } from '../features/fleet/fleetSnapshotComparison';
 import { PlayerDetailModal } from '../features/player/PlayerDetailModal';
+import { Badge } from './ui/Badge';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { Dropdown } from './ui/Dropdown';
+import { Input, SearchInput } from './ui/Input';
+import { Text } from './ui/Text';
 
 const HOURLY_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 const UTC_HOURS = Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0'));
@@ -155,7 +162,7 @@ const SortableHeader = ({ label, sortKey, sortConfig, onSort, title }) => {
       className="p-4"
       aria-sort={isActive ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
-      <button
+      <Button variant="unstyled"
         type="button"
         onClick={() => onSort(sortKey)}
         className={`inline-flex items-center gap-1.5 text-left transition-colors hover:text-slate-100 ${
@@ -165,7 +172,7 @@ const SortableHeader = ({ label, sortKey, sortConfig, onSort, title }) => {
       >
         <span>{label}</span>
         <SortIcon className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-indigo-400' : 'text-slate-600'}`} />
-      </button>
+      </Button>
     </th>
   );
 };
@@ -203,7 +210,7 @@ const HistoryLineChart = ({ data }) => {
   const trophyPoints = sorted.map((d, i) => `${getX(i)},${getY(d.trophy)}`).join(' ');
 
   return (
-    <div className="bg-slate-950 p-5 rounded-lg mb-6 space-y-3 shadow-inner">
+    <Card variant="sunken" className="p-5 mb-6 space-y-3 shadow-inner">
       <div className="flex items-center justify-between text-xs font-semibold">
         <span className="text-amber-400 font-bold">
           {t('pages.targeting.chartTitle')}
@@ -273,7 +280,7 @@ const HistoryLineChart = ({ data }) => {
         <span>{sorted[0]?.date}</span>
         <span>{sorted[sorted.length - 1]?.date}</span>
       </div>
-    </div>
+    </Card>
   );
 };
 
@@ -717,13 +724,13 @@ const StarTargeting = () => {
 
       <div className="page-header">
         <div>
-            <h1 className="page-title">
+            <Text variant="h1">
               {t('pages.targeting.title')}
-            </h1>
-            <p className="mt-1 text-xs text-slate-400">
+            </Text>
+            <Text variant="caption" as="p" className="mt-1">
               {t('pages.targeting.description')}
-            </p>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[10px] font-mono text-cyan-400/80">
+            </Text>
+            <Text variant="unstyled" as="p" className="mt-1 flex flex-wrap items-center gap-x-2 text-[10px] font-mono text-cyan-400/80">
               <span>{t('pages.targeting.dataCadence')}</span>
               {lastFetchedAt && (
                 <span>
@@ -739,29 +746,29 @@ const StarTargeting = () => {
                   })}
                 </span>
               )}
-            </p>
+            </Text>
         </div>
         <div className="grid w-full grid-cols-2 gap-2 md:flex md:w-auto md:items-center">
-            <button
+            <Button variant="primary" size="regular"
               onClick={() => loadStarData()}
               disabled={loading}
-              className="flex min-h-10 items-center justify-center space-x-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-md transition-all hover:bg-indigo-500 disabled:opacity-50 sm:px-4"
+              className="flex min-h-10 items-center justify-center space-x-2 text-xs font-bold shadow-md transition-all disabled:opacity-50 sm:px-4"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               <span>{t('common.refreshData')}</span>
-            </button>
-            <button
+            </Button>
+            <Button variant="raised" size="regular"
               onClick={() => exportToCSV(filteredData.map(d => ({ ...d, status: statuses[d.id]?.status })))}
-              className="flex min-h-10 items-center justify-center space-x-2 rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-slate-100 transition-all hover:bg-slate-700 sm:px-4"
+              className="flex min-h-10 items-center justify-center space-x-2 text-xs font-bold text-slate-100 transition-all sm:px-4"
             >
               <Download className="h-4 w-4 text-indigo-400" />
               <span>{t('common.exportCsv')}</span>
-            </button>
+            </Button>
         </div>
       </div>
 
-      <div className="flex w-full gap-1 rounded-lg bg-slate-900 p-1 shadow-sm sm:w-fit">
-        <button
+      <Card className="flex w-full gap-1 p-1 shadow-sm sm:w-fit">
+        <Button variant="unstyled"
           type="button"
           onClick={() => {
             setActiveTab('fleet');
@@ -773,8 +780,8 @@ const StarTargeting = () => {
         >
           <BarChart3 className="h-4 w-4" />
           {t('pages.targeting.fleetStatisticsTab')}
-        </button>
-        <button
+        </Button>
+        <Button variant="unstyled"
           type="button"
           onClick={() => setActiveTab('individual')}
           className={`inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md px-4 text-xs font-black transition sm:flex-none ${
@@ -783,14 +790,14 @@ const StarTargeting = () => {
         >
           <Users className="h-4 w-4" />
           {t('pages.targeting.individualTab')}
-        </button>
-      </div>
+        </Button>
+      </Card>
 
       {activeTab === 'comparison' && (
-        <div className="space-y-5 rounded-lg bg-slate-900 p-4 shadow-sm sm:p-6">
+        <Card className="space-y-5 p-4 shadow-sm sm:p-6">
           <div>
-            <h2 className="text-sm font-black text-slate-100">{t('pages.targeting.snapshotComparisonTitle')}</h2>
-            <p className="mt-1 max-w-2xl text-[10px] text-slate-500">{t('pages.targeting.snapshotComparisonDescription')}</p>
+            <Text variant="sectionTitle">{t('pages.targeting.snapshotComparisonTitle')}</Text>
+            <Text variant="micro" as="p" className="mt-1 max-w-2xl">{t('pages.targeting.snapshotComparisonDescription')}</Text>
           </div>
 
           <div className="grid gap-3 md:grid-cols-3">
@@ -817,24 +824,24 @@ const StarTargeting = () => {
               <fieldset key={picker.key} className="space-y-1">
                 <legend className="text-xs font-bold text-slate-300">{picker.label}</legend>
                 <div className="grid grid-cols-[minmax(0,1fr)_112px] gap-2">
-                  <input
+                  <Input
                     type="date"
                     value={picker.date}
                     onChange={(event) => picker.setDate(event.target.value)}
                     aria-label={`${picker.label} ${t('pages.targeting.snapshotDate')}`}
-                    className="min-w-0 rounded-lg bg-slate-950 px-3 py-2.5 text-xs text-slate-100 outline-none [color-scheme:dark] focus:ring-1 focus:ring-indigo-500"
+                    className="min-w-0 px-3 py-2.5 text-xs [color-scheme:dark]"
                   />
-                  <select
+                  <Dropdown
                     value={picker.hour}
                     onChange={(event) => picker.setHour(event.target.value)}
                     aria-label={`${picker.label} ${t('pages.targeting.snapshotHour')}`}
-                    className="rounded-lg bg-slate-950 px-2 py-2.5 text-xs text-slate-100 outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="px-2 py-2.5 text-xs outline-none"
                   >
                     <option value="">{t('pages.targeting.automaticHour')}</option>
                     {UTC_HOURS.map((hour) => <option key={hour} value={hour}>{hour}:00 UTC</option>)}
-                  </select>
+                  </Dropdown>
                 </div>
-                <p className="min-h-4 truncate font-mono text-[9px] text-indigo-300">
+                <Text variant="unstyled" as="p" className="min-h-4 truncate font-mono text-[9px] text-indigo-300">
                   {picker.resolved
                     ? t('pages.targeting.resolvedSnapshot', {
                       time: new Date(picker.resolved.timestamp).toLocaleString(lang, {
@@ -843,15 +850,15 @@ const StarTargeting = () => {
                         timeStyle: 'short'
                       })
                     })
-                    : snapshotResolutionLoading ? t('pages.targeting.resolvingSnapshot') : '—'}
-                </p>
+                    : snapshotResolutionLoading ? <LoadingSkeleton variant="inline" label={t('pages.targeting.resolvingSnapshot')} /> : '—'}
+                </Text>
               </fieldset>
             ))}
             <label className="space-y-1">
               <span className="block text-xs font-bold text-slate-300">{t('pages.targeting.searchFleet')}</span>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                <input
+                <SearchInput variant="unstyled"
                   type="search"
                   list="fleet-comparison-options"
                   value={comparisonFleetName}
@@ -866,22 +873,23 @@ const StarTargeting = () => {
             </label>
           </div>
 
-          <p className={`text-[10px] ${snapshotResolutionError ? 'text-rose-300' : 'text-slate-500'}`}>
+          <Text variant="unstyled" as="p" className={`text-[10px] ${snapshotResolutionError ? 'text-rose-300' : 'text-slate-500'}`}>
             {snapshotResolutionError
               ? t('pages.targeting.snapshotNotFound')
               : t('pages.targeting.snapshotSelectionRules')}
-          </p>
+          </Text>
 
-          <button
+          <Button variant="primary" size="large"
             type="button"
             onClick={runFleetComparison}
             disabled={snapshotResolutionLoading || comparisonLoading || !comparisonFleetId || !firstSnapshotId || !secondSnapshotId || firstSnapshotId === secondSnapshotId}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-black text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-10 items-center gap-2 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowRightLeft className={`h-4 w-4 ${comparisonLoading ? 'animate-pulse' : ''}`} />
             {comparisonLoading ? t('pages.targeting.comparingSnapshots') : t('pages.targeting.compareSnapshots')}
-          </button>
+          </Button>
 
+          {comparisonLoading && !comparisonResult && <LoadingSkeleton variant="stats" count={5} label={t('pages.targeting.comparingSnapshots')} />}
           {comparisonResult && (
             <div className="space-y-4 border-t border-slate-800 pt-5">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -892,10 +900,10 @@ const StarTargeting = () => {
                   ['membersJoined', comparisonResult.joined.length, 'text-emerald-300'],
                   ['membersLeft', comparisonResult.left.length, 'text-rose-300']
                 ].map(([key, value, color]) => (
-                  <div key={key} className="rounded-lg bg-slate-950 p-3">
+                  <Card variant="sunken" key={key} className="p-3">
                     <div className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{t(`pages.targeting.${key}`)}</div>
                     <div className={`mt-1 font-mono text-xl font-black ${color}`}>{value}</div>
-                  </div>
+                  </Card>
                 ))}
               </div>
               <div className="grid gap-4 md:grid-cols-2">
@@ -904,7 +912,7 @@ const StarTargeting = () => {
                   ['membersLeftList', comparisonResult.left, 'text-rose-300']
                 ].map(([key, members, color]) => (
                   <div key={key} className="overflow-hidden rounded-lg bg-slate-950">
-                    <h3 className={`px-4 py-3 text-xs font-black ${color}`}>{t(`pages.targeting.${key}`, { count: members.length })}</h3>
+                    <Text variant="unstyled" as="h3" className={`px-4 py-3 text-xs font-black ${color}`}>{t(`pages.targeting.${key}`, { count: members.length })}</Text>
                     <div className="max-h-72 overflow-y-auto">
                       {members.map((member) => (
                         <div key={member.id} className="flex items-center justify-between border-t border-slate-900 px-4 py-2 text-xs">
@@ -919,67 +927,66 @@ const StarTargeting = () => {
               </div>
             </div>
           )}
-        </div>
+        </Card>
       )}
 
-      {activeTab === 'individual' && <div className="space-y-6 rounded-lg bg-slate-900 p-4 shadow-sm sm:p-8">
+      {activeTab === 'individual' && <Card className="space-y-6 p-4 shadow-sm sm:p-8">
         {/* Filter Controls */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-2">
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-300">{t('pages.targeting.division')}</label>
-            <select
+            <Dropdown
               value={selectedDivision}
               onChange={(event) => {
                 setSelectedDivision(event.target.value);
                 setSelectedFleet('ALL');
               }}
-              className="w-full rounded-lg bg-slate-950 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-xs focus:outline-none"
             >
               {['Div A', 'Div B', 'Div C', 'Div D'].map((division) => (
                 <option key={division} value={division}>{division}</option>
               ))}
-            </select>
+            </Dropdown>
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-300">{t('pages.targeting.searchName')}</label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <input
+              <SearchInput variant="toolbar"
                 type="text"
                 placeholder={t('pages.targeting.searchPlaceholder')}
                 value={searchName}
                 onChange={(e) => setSearchName(e.target.value)}
-                className="w-full bg-slate-950 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="bg-slate-950 pl-9 pr-3 py-2 placeholder-slate-400"
               />
             </div>
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-300">{t('pages.targeting.filterFleet')}</label>
-            <select
+            <Dropdown
               value={selectedFleet}
               onChange={(e) => setSelectedFleet(e.target.value)}
-              className="w-full bg-slate-950 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full px-3 py-2 text-xs focus:outline-none"
             >
               {fleetOptions.map(f => (
                 <option key={f} value={f}>{f === 'ALL' ? t('pages.targeting.allFleets') : f}</option>
               ))}
-            </select>
+            </Dropdown>
           </div>
 
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-300">
               {t('pages.targeting.minimumTrophies')}: <span className="text-indigo-400 font-mono">{minTrophy}</span>
             </label>
-            <input
+            <Input variant="range"
               type="range"
               min="0"
               max="8000"
               step="250"
               value={minTrophy}
               onChange={(e) => setMinTrophy(Number(e.target.value))}
-              className="w-full accent-indigo-500 cursor-pointer mt-2"
             />
           </div>
 
@@ -987,14 +994,13 @@ const StarTargeting = () => {
             <label className="text-xs font-bold text-slate-300">
               {t('pages.targeting.maximumTrophies')}: <span className="text-indigo-400 font-mono">{maxTrophy}</span>
             </label>
-            <input
+            <Input variant="range"
               type="range"
               min="0"
               max="10000"
               step="250"
               value={maxTrophy}
               onChange={(e) => setMaxTrophy(Number(e.target.value))}
-              className="w-full accent-indigo-500 cursor-pointer mt-2"
             />
           </div>
         </div>
@@ -1006,31 +1012,31 @@ const StarTargeting = () => {
           <span className="flex items-center space-x-1.5"><kbd className="px-2 py-0.5 rounded bg-slate-950 font-mono text-amber-400 font-bold">U</kbd> <span>= {t('pages.targeting.markUnclear')}</span></span>
           <span className="text-slate-400 font-mono ml-auto">{t('pages.targeting.openHistoryHint')}</span>
         </div>
-      </div>}
+      </Card>}
 
-      {activeTab === 'fleet' && <div className="overflow-hidden rounded-lg bg-slate-900 shadow-sm">
+      {activeTab === 'fleet' && <Card className="overflow-hidden shadow-sm">
         <div className="grid gap-3 p-4 sm:grid-cols-[180px_minmax(240px,1fr)] sm:p-5">
           <label className="space-y-1">
             <span className="block text-xs font-bold text-slate-300">{t('pages.targeting.division')}</span>
-            <select
+            <Dropdown
               value={selectedDivision}
               onChange={(event) => {
                 setSelectedDivision(event.target.value);
                 setSelectedFleet('ALL');
               }}
-              className="w-full rounded-lg bg-slate-950 px-3 py-2.5 text-xs text-slate-100 outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full px-3 py-2.5 text-xs outline-none"
             >
               {['Div A', 'Div B', 'Div C', 'Div D'].map((division) => (
                 <option key={division} value={division}>{division}</option>
               ))}
-            </select>
+            </Dropdown>
           </label>
           <label className="space-y-1">
             <span className="block text-xs font-bold text-slate-300">{t('pages.targeting.tournament')}</span>
-            <select
+            <Dropdown
               value={selectedTournament}
               onChange={(event) => setSelectedTournament(event.target.value)}
-              className="w-full rounded-lg bg-slate-950 px-3 py-2.5 text-xs text-slate-100 outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full px-3 py-2.5 text-xs outline-none"
             >
               {tournamentStatus.isLive && (
                 <option value="current">{t('pages.targeting.currentTournament')}</option>
@@ -1045,18 +1051,18 @@ const StarTargeting = () => {
                   })}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </label>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-2 px-4 py-3 sm:px-5">
           <div>
-            <h2 className="text-sm font-black text-slate-100">{t('pages.targeting.fleetAnalytics')}</h2>
-            <p className="mt-1 text-[10px] text-slate-500">
+            <Text variant="sectionTitle">{t('pages.targeting.fleetAnalytics')}</Text>
+            <Text variant="micro" as="p" className="mt-1">
               {t('pages.targeting.fleetAnalyticsDescription', {
                 division: selectedDivision,
                 count: fleetTournamentData.length
               })}
-            </p>
+            </Text>
           </div>
           <span className="font-mono text-[10px] font-bold text-indigo-300">
             {t('pages.targeting.participantsLoaded', {
@@ -1067,7 +1073,7 @@ const StarTargeting = () => {
         <div>
           {selectedTournamentPeriod && (
             <div className="px-4 pt-4 text-center sm:px-5">
-              <h3 className="text-sm font-black text-slate-100">
+              <Text variant="sectionTitle" as="h3">
                 {t('pages.targeting.starsForPeriod', {
                   start: new Date(selectedTournamentPeriod.tournamentStartDate).toLocaleDateString(lang, {
                     day: '2-digit',
@@ -1082,13 +1088,11 @@ const StarTargeting = () => {
                     timeZone: 'UTC'
                   })
                 })}
-              </h3>
+              </Text>
             </div>
           )}
           {fleetStatsLoading ? (
-            <div className="flex min-h-80 items-center justify-center font-mono text-xs text-slate-500">
-              {t('pages.targeting.loadingFleetAnalytics')}
-            </div>
+            <LoadingSkeleton variant="chart" label={t('pages.targeting.loadingFleetAnalytics')} />
           ) : fleetTournamentData.length > 0 ? (
             <FleetGrowthChart fleets={sortedFleetTournamentData} t={t} />
           ) : (
@@ -1151,12 +1155,12 @@ const StarTargeting = () => {
                       <tr>
                         <td colSpan="6" className="bg-slate-950/50 p-0">
                           <div className="max-h-96 overflow-auto p-3 sm:p-4">
-                            <h3 className="mb-3 text-xs font-black text-slate-200">
+                            <Text variant="unstyled" as="h3" className="mb-3 text-xs font-black text-slate-200">
                               {t('pages.targeting.participatingMembers', {
                                 fleet: fleet.fleetName,
                                 count: fleet.participantCount
                               })}
-                            </h3>
+                            </Text>
                             <table className="w-full min-w-[700px] text-left text-[11px]">
                               <thead>
                                 <tr className="text-[9px] font-black uppercase tracking-wider text-slate-500">
@@ -1175,7 +1179,7 @@ const StarTargeting = () => {
                                   <tr key={member.id} className="hover:bg-slate-800/30">
                                     <td className="px-2 py-2 font-mono text-slate-600">{memberIndex + 1}</td>
                                     <td className="px-2 py-2">
-                                      <button
+                                      <Button variant="unstyled"
                                         type="button"
                                         onClick={(event) => {
                                           event.stopPropagation();
@@ -1188,7 +1192,7 @@ const StarTargeting = () => {
                                         className="font-bold text-slate-200 underline-offset-2 transition hover:text-indigo-300 hover:underline"
                                       >
                                         {member.name}
-                                      </button>
+                                      </Button>
                                       <div className="font-mono text-[8px] text-slate-600">#{member.id}</div>
                                     </td>
                                     {member.dailyStars.map((stars, dayIndex) => (
@@ -1220,10 +1224,10 @@ const StarTargeting = () => {
             </tbody>
           </table>
         </div>
-      </div>}
+      </Card>}
 
       {/* Target Table Card */}
-      {activeTab === 'individual' && <div className="rounded-lg bg-slate-900 overflow-hidden shadow-sm">
+      {activeTab === 'individual' && <Card className="overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-xs">
             <thead>
@@ -1254,10 +1258,12 @@ const StarTargeting = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/40 font-medium">
-              {sortedData.length === 0 ? (
+              {loading && sortedData.length === 0 ? (
+                <tr><td colSpan={10}><LoadingSkeleton variant="table" label={t('pages.targeting.loadingData')} /></td></tr>
+              ) : sortedData.length === 0 ? (
                 <tr>
                   <td colSpan="10" className="text-center py-12 text-slate-500 font-mono">
-                    {t(`pages.targeting.${loading ? 'loadingData' : 'noResults'}`)}
+                    {t('pages.targeting.noResults')}
                   </td>
                 </tr>
               ) : (
@@ -1283,51 +1289,51 @@ const StarTargeting = () => {
                       <td className="p-4 font-mono text-slate-200">{item.trophy?.toLocaleString()}</td>
                       <td className="p-4 font-mono text-slate-400">{item.maxTrophy?.toLocaleString()}</td>
                       <td className="p-4 font-bold">
-                        <span className="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 font-mono font-black text-xs">
+                        <Badge variant="unstyled" className="inline-flex items-center space-x-1 px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 font-mono font-black text-xs">
                           <span className="text-amber-400">★</span>
                           <span>{item.starValue}</span>
-                        </span>
+                        </Badge>
                       </td>
                       <td className="p-4 font-mono font-bold text-indigo-300">{item.totalStars}</td>
                       <td className="p-4">
-                        {currentStatus === 'W' && <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-emerald-950/80 text-emerald-300 font-bold"><CheckCircle className="w-3.5 h-3.5 text-emerald-400" /><span>{t('pages.targeting.statusWin')}</span></span>}
-                        {currentStatus === 'L' && <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-rose-950/80 text-rose-300 font-bold"><XCircle className="w-3.5 h-3.5 text-rose-400" /><span>{t('pages.targeting.statusLoss')}</span></span>}
-                        {currentStatus === 'U' && <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md bg-amber-950/80 text-amber-300 font-bold"><HelpCircle className="w-3.5 h-3.5 text-amber-400" /><span>{t('pages.targeting.statusUnclear')}</span></span>}
+                        {currentStatus === 'W' && <Badge variant="success" className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md font-bold"><CheckCircle className="w-3.5 h-3.5 text-emerald-400" /><span>{t('pages.targeting.statusWin')}</span></Badge>}
+                        {currentStatus === 'L' && <Badge variant="danger" className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md font-bold"><XCircle className="w-3.5 h-3.5 text-rose-400" /><span>{t('pages.targeting.statusLoss')}</span></Badge>}
+                        {currentStatus === 'U' && <Badge variant="warning" className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md font-bold"><HelpCircle className="w-3.5 h-3.5 text-amber-400" /><span>{t('pages.targeting.statusUnclear')}</span></Badge>}
                         {!currentStatus && <span className="text-slate-500 font-mono">{t('pages.targeting.statusUntagged')}</span>}
                       </td>
                       <td className="p-4">
                         <div className="flex items-center space-x-1.5">
-                          <button
+                          <Button variant="unstyled"
                             onClick={(e) => { e.stopPropagation(); handleStatusChange(item.id, 'W'); }}
                             className={`px-2 py-1 rounded font-mono font-bold transition-colors ${
                               currentStatus === 'W' ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400 hover:text-white'
                             }`}
                           >
                             W
-                          </button>
-                          <button
+                          </Button>
+                          <Button variant="unstyled"
                             onClick={(e) => { e.stopPropagation(); handleStatusChange(item.id, 'L'); }}
                             className={`px-2 py-1 rounded font-mono font-bold transition-colors ${
                               currentStatus === 'L' ? 'bg-rose-600 text-white' : 'bg-slate-950 text-slate-400 hover:text-white'
                             }`}
                           >
                             L
-                          </button>
-                          <button
+                          </Button>
+                          <Button variant="unstyled"
                             onClick={(e) => { e.stopPropagation(); handleStatusChange(item.id, 'U'); }}
                             className={`px-2 py-1 rounded font-mono font-bold transition-colors ${
                               currentStatus === 'U' ? 'bg-amber-600 text-white' : 'bg-slate-950 text-slate-400 hover:text-white'
                             }`}
                           >
                             U
-                          </button>
-                          <button
+                          </Button>
+                          <Button variant="muted"
                             onClick={(e) => { e.stopPropagation(); copyPlayerName(item.name); }}
-                            className="p-1 rounded bg-slate-950 text-slate-400 hover:text-indigo-400 transition-colors"
+                            className="p-1 rounded bg-slate-950 transition-colors"
                             title={t('pages.targeting.copyName')}
                           >
                             <Copy className="w-3.5 h-3.5" />
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -1337,29 +1343,29 @@ const StarTargeting = () => {
             </tbody>
           </table>
         </div>
-      </div>}
+      </Card>}
 
       <PlayerDetailModal player={activeHistoryPlayer} onClose={() => setActiveHistoryPlayer(null)} />
 
       {/* Legacy history view retained for its data helpers; the shared player page is now displayed above. */}
       {false && activeHistoryPlayer && createPortal((
         <div className="player-history-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-md sm:p-4" onClick={() => setActiveHistoryPlayer(null)}>
-          <div className="player-history-modal max-h-[calc(100dvh-1rem)] w-full max-w-4xl space-y-4 overflow-y-auto rounded-lg bg-slate-900 p-4 shadow-2xl sm:max-h-[90vh] sm:space-y-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
+          <Card className="player-history-modal max-h-[calc(100dvh-1rem)] w-full max-w-4xl space-y-4 overflow-y-auto p-4 shadow-2xl sm:max-h-[90vh] sm:space-y-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
             <div className="flex flex-col gap-3 border-b border-slate-800 pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <h3 className="break-words text-lg font-black text-slate-100 sm:text-xl">
+                <Text variant="unstyled" as="h3" className="break-words text-lg font-black text-slate-100 sm:text-xl">
                   {t('pages.targeting.historyTitle', { name: activeHistoryPlayer.name })}
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                </Text>
+                <Text variant="caption" as="p" className="mt-0.5">
                   {t('pages.targeting.playerMeta', {
                     id: activeHistoryPlayer.id,
                     fleet: activeHistoryPlayer.fleet
                   })}
-                </p>
+                </Text>
               </div>
 
               <div className="flex w-full items-center gap-2 overflow-x-auto pb-1 sm:w-auto sm:pb-0">
-                <button
+                <Button variant="unstyled"
                   onClick={() => setViewMode('chart')}
                   className={`flex min-h-9 shrink-0 items-center space-x-1 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                     viewMode === 'chart' ? 'bg-indigo-600 text-white' : 'bg-slate-950 text-slate-400'
@@ -1367,8 +1373,8 @@ const StarTargeting = () => {
                 >
                   <LineChart className="w-3.5 h-3.5" />
                   <span>{t('pages.targeting.chart')}</span>
-                </button>
-                <button
+                </Button>
+                <Button variant="unstyled"
                   onClick={() => setViewMode('list')}
                   className={`flex min-h-9 shrink-0 items-center space-x-1 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                     viewMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-slate-950 text-slate-400'
@@ -1376,9 +1382,9 @@ const StarTargeting = () => {
                 >
                   <List className="w-3.5 h-3.5" />
                   <span>{t('pages.targeting.list')}</span>
-                </button>
+                </Button>
                 {tournamentStatus.isLive && (
-                  <button
+                  <Button variant="unstyled"
                     onClick={() => setViewMode('daily')}
                     className={`flex min-h-9 shrink-0 items-center space-x-1 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                       viewMode === 'daily' ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400'
@@ -1387,37 +1393,35 @@ const StarTargeting = () => {
                   >
                     <Trophy className="w-3.5 h-3.5" />
                     <span>{t('pages.targeting.dailyStars')}</span>
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button variant="ghost" size="icon"
                   onClick={() => setActiveHistoryPlayer(null)}
-                  className="ml-auto shrink-0 rounded-lg bg-slate-950 p-2 text-slate-400 hover:text-white"
+                  className="ml-auto shrink-0 bg-slate-950"
                   aria-label={t('pages.targeting.closeHistory')}
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Name History Section */}
-            <div className="rounded-lg bg-slate-950 p-4 space-y-2">
-              <h4 className="text-xs font-bold text-slate-300">
+            <Card variant="sunken" className="p-4 space-y-2">
+              <Text variant="unstyled" as="h4" className="text-xs font-bold text-slate-300">
                 {t('pages.targeting.renameHistory', { count: pastNames.length })}
-              </h4>
+              </Text>
               <div className="flex flex-wrap gap-2">
                 {pastNames.map((name, i) => (
-                  <span key={i} className="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-900 text-slate-200">
+                  <Badge variant="unstyled" key={i} className="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-900 text-slate-200">
                     {name}
-                  </span>
+                  </Badge>
                 ))}
               </div>
-            </div>
+            </Card>
 
             {/* History Content */}
             {viewMode !== 'daily' && historyLoading ? (
-              <div className="text-center py-12 text-slate-400 font-mono">
-                {t('pages.targeting.historyLoading')}
-              </div>
+              <LoadingSkeleton variant="dashboard" label={t('pages.targeting.historyLoading')} />
             ) : viewMode !== 'daily' && historyData.length === 0 ? (
               <div className="text-center py-10 text-slate-500 font-mono bg-slate-950 rounded-lg">
                 {t('pages.targeting.historyEmpty', { id: activeHistoryPlayer.id })}
@@ -1425,36 +1429,34 @@ const StarTargeting = () => {
             ) : (
               <div>
                 {viewMode === 'daily' ? (
-                  <div className="space-y-4 rounded-lg bg-slate-950 p-4">
+                  <Card variant="sunken" className="space-y-4 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-3">
                       <div>
-                        <h4 className="flex items-center gap-2 text-sm font-black text-slate-100">
+                        <Text variant="sectionTitle" as="h4" className="flex items-center gap-2">
                           <Trophy className="h-4 w-4 text-amber-400" />
                           {t('pages.targeting.dailyTitle')}
-                        </h4>
-                        <p className="mt-1 text-xs text-slate-400">
+                        </Text>
+                        <Text variant="caption" as="p" className="mt-1">
                           {t('pages.targeting.dailyDescription', { day: tournamentStatus.currentDay })}
-                        </p>
-                        <p className="mt-1 text-[10px] font-mono text-cyan-400/80">
+                        </Text>
+                        <Text variant="unstyled" as="p" className="mt-1 text-[10px] font-mono text-cyan-400/80">
                           {t('pages.targeting.gameDayReset')}
-                        </p>
+                        </Text>
                       </div>
                       {dailyStarData && (
-                        <div className="rounded-lg border border-emerald-800/50 bg-emerald-950/40 px-3 py-2 text-right">
+                        <Card variant="unstyled" className="rounded-lg border border-emerald-800/50 bg-emerald-950/40 px-3 py-2 text-right">
                           <div className="text-[9px] font-bold uppercase tracking-wider text-emerald-400">
                             {t('pages.targeting.tournamentTotal')}
                           </div>
                           <div className="font-mono text-lg font-black text-emerald-300">
                             ★ {dailyStarData.tournamentStars.toLocaleString()}
                           </div>
-                        </div>
+                        </Card>
                       )}
                     </div>
 
                     {dailyStarsLoading ? (
-                      <div className="py-12 text-center font-mono text-xs text-slate-400">
-                        {t('pages.targeting.dailyLoading')}
-                      </div>
+                      <LoadingSkeleton variant="stats" label={t('pages.targeting.dailyLoading')} />
                     ) : !dailyStarData ? (
                       <div className="rounded-lg border border-dashed border-slate-800 py-10 text-center text-xs text-slate-500">
                         {t('pages.targeting.dailyEmpty')}
@@ -1462,7 +1464,7 @@ const StarTargeting = () => {
                     ) : (
                       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         {dailyStarData.dailyStars.map(({ day, date, earned }) => (
-                          <div key={day} className="rounded-lg border border-slate-800 bg-slate-900 p-3">
+                          <Card variant="outlined" key={day} className="p-3">
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-black text-slate-200">
                                 {t('pages.targeting.day', { day })}
@@ -1475,11 +1477,11 @@ const StarTargeting = () => {
                             <div className="mt-1 text-[9px] uppercase tracking-wider text-slate-500">
                               {t('pages.targeting.earned')}
                             </div>
-                          </div>
+                          </Card>
                         ))}
                       </div>
                     )}
-                  </div>
+                  </Card>
                 ) : viewMode === 'chart' ? (
                   <HistoryLineChart data={historyData} />
                 ) : (
@@ -1508,9 +1510,9 @@ const StarTargeting = () => {
                             <td className="p-3 text-amber-400">🏆 {h.trophy.toLocaleString()}</td>
                             <td className="p-3 text-indigo-400">★ {h.totalStars}</td>
                             <td className="p-3">
-                              <span className="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 font-bold">
+                              <Badge variant="unstyled" className="px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 font-bold">
                                 ★ {h.starValue}
-                              </span>
+                              </Badge>
                             </td>
                           </tr>
                         ))}
@@ -1520,7 +1522,7 @@ const StarTargeting = () => {
                 )}
               </div>
             )}
-          </div>
+          </Card>
         </div>
       ), document.body)}
     </div>

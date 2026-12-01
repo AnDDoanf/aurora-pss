@@ -1,5 +1,8 @@
 import React from 'react';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Text } from '../../components/ui/Text';
 
 export function ResearchGraph({ currentResearch, allResearch, onSelectResearch }) {
   if (!currentResearch) return null;
@@ -12,15 +15,15 @@ export function ResearchGraph({ currentResearch, allResearch, onSelectResearch }
   const children = allResearch.filter(r => r.RequiredResearchDesignId === currentResearch.ResearchDesignId);
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-950 p-6 space-y-4 overflow-x-auto">
-      <h3 className="text-sm font-bold text-slate-200">Prerequisite & Dependency Chain</h3>
+    <Card variant="unstyled" className="rounded-xl border border-slate-800 bg-slate-950 p-6 space-y-4 overflow-x-auto">
+      <Text variant="h3">Prerequisite & Dependency Chain</Text>
 
       <div className="flex items-center justify-center space-x-8 min-w-[500px]">
         {/* Parent Node */}
         <div className="flex flex-col items-center">
-          <span className="text-[10px] text-slate-500 mb-1 font-semibold uppercase">Prerequisite</span>
+          <Text variant="micro" className="mb-1 font-semibold uppercase">Prerequisite</Text>
           {parent ? (
-            <button
+            <Button variant="unstyled"
               onClick={() => onSelectResearch(parent.ResearchDesignId)}
               className="flex items-center space-x-2 p-3 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-500 transition-colors text-left"
             >
@@ -29,11 +32,11 @@ export function ResearchGraph({ currentResearch, allResearch, onSelectResearch }
                 <div className="text-xs font-bold text-slate-100">{parent.ResearchName}</div>
                 <div className="text-[10px] text-slate-400">ID: {parent.ResearchDesignId}</div>
               </div>
-            </button>
+            </Button>
           ) : (
-            <div className="p-3 rounded-lg bg-slate-900/40 border border-slate-800 text-xs text-slate-500 font-mono">
+            <Card variant="unstyled" className="p-3 rounded-lg bg-slate-900/40 border border-slate-800 text-xs text-slate-500 font-mono">
               None (Root Node)
-            </div>
+            </Card>
           )}
         </div>
 
@@ -45,13 +48,13 @@ export function ResearchGraph({ currentResearch, allResearch, onSelectResearch }
         {/* Current Node */}
         <div className="flex flex-col items-center">
           <span className="text-[10px] text-emerald-400 mb-1 font-semibold uppercase">Selected Node</span>
-          <div className="flex items-center space-x-2 p-3 rounded-lg bg-emerald-950/80 border-2 border-emerald-500 text-left shadow-lg">
+          <Card variant="unstyled" className="flex items-center space-x-2 p-3 rounded-lg bg-emerald-950/80 border-2 border-emerald-500 text-left shadow-lg">
             <SpriteFrame spriteId={currentResearch.SpriteId} size="sm" />
             <div>
               <div className="text-xs font-bold text-slate-100">{currentResearch.ResearchName}</div>
               <div className="text-[10px] text-emerald-300 font-mono">ID: {currentResearch.ResearchDesignId}</div>
             </div>
-          </div>
+          </Card>
         </div>
 
         {/* Arrow */}
@@ -61,30 +64,30 @@ export function ResearchGraph({ currentResearch, allResearch, onSelectResearch }
 
         {/* Children Nodes */}
         <div className="flex flex-col items-center">
-          <span className="text-[10px] text-slate-500 mb-1 font-semibold uppercase">Unlocks ({children.length})</span>
+          <Text variant="micro" className="mb-1 font-semibold uppercase">Unlocks ({children.length})</Text>
           {children.length > 0 ? (
             <div className="flex flex-col space-y-2">
               {children.slice(0, 3).map(ch => (
-                <button
+                <Button variant="unstyled" size="icon"
                   key={ch.ResearchDesignId}
                   onClick={() => onSelectResearch(ch.ResearchDesignId)}
-                  className="flex items-center space-x-2 p-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-500 transition-colors text-left"
+                  className="flex items-center space-x-2 bg-slate-900 border border-slate-700 hover:border-emerald-500 transition-colors text-left"
                 >
                   <SpriteFrame spriteId={ch.SpriteId} size="sm" />
                   <div>
                     <div className="text-xs font-bold text-slate-100">{ch.ResearchName}</div>
                     <div className="text-[10px] text-slate-400">ID: {ch.ResearchDesignId}</div>
                   </div>
-                </button>
+                </Button>
               ))}
             </div>
           ) : (
-            <div className="p-3 rounded-lg bg-slate-900/40 border border-slate-800 text-xs text-slate-500 font-mono">
+            <Card variant="unstyled" className="p-3 rounded-lg bg-slate-900/40 border border-slate-800 text-xs text-slate-500 font-mono">
               Terminal Leaf
-            </div>
+            </Card>
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

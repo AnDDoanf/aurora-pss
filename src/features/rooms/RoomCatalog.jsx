@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { Plus, Check } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { DataTable } from '../../components/ui/DataTable';
@@ -8,17 +9,20 @@ import { FilterDrawer } from '../../components/ui/FilterDrawer';
 import { CompareTray } from '../../components/ui/CompareTray';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { CategoryBadge } from '../../components/ui/CategoryBadge';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Text } from '../../components/ui/Text';
 
 function RoomCard({ room, isCompared, onToggleCompare, targetPath }) {
   const topLevel = room.levels[room.levels.length - 1] || room.levels[0];
   const firstLevel = room.levels[0];
 
   return (
-    <div className="group relative flex flex-col items-center gap-3 bg-slate-900/90 p-4 rounded-xl shadow-lg hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 backdrop-blur-sm w-full">
+    <Card variant="raised" className="group relative flex flex-col items-center gap-3 p-4 hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 backdrop-blur-sm w-full">
 
       {/* Sprite Container — scaled to fit within the card */}
-      <Link to={targetPath} className="w-full relative block">
-        <div className="w-full h-52 sm:h-56 bg-slate-950/60 rounded-lg flex items-center justify-center p-3 overflow-hidden transition-all relative shadow-inner">
+      <Button variant="unstyled" to={targetPath} className="w-full relative block">
+        <Card variant="translucent" className="w-full h-52 sm:h-56 flex items-center justify-center p-3 overflow-hidden transition-all relative shadow-inner">
           <SpriteFrame 
             spriteId={topLevel?.imageSpriteId} 
             alt={room.name} 
@@ -26,7 +30,7 @@ function RoomCard({ room, isCompared, onToggleCompare, targetPath }) {
             borderless 
             className="w-full h-full max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-110" 
           />
-        </div>
+        </Card>
 
         {/* Stat Overlay — slides up from bottom on hover */}
         <div className="absolute inset-0 flex flex-col items-center justify-end rounded-lg overflow-hidden pointer-events-none">
@@ -51,24 +55,24 @@ function RoomCard({ room, isCompared, onToggleCompare, targetPath }) {
             </div>
           </div>
         </div>
-      </Link>
+      </Button>
 
       {/* Name & Grid below the sprite */}
       <div className="text-center w-full min-w-0 pt-1">
-        <Link to={targetPath}>
-          <h3 className="font-extrabold text-sm text-slate-100 group-hover:text-indigo-400 transition-colors truncate">
+        <Button variant="unstyled" to={targetPath}>
+          <Text variant="unstyled" as="h3" className="font-extrabold text-sm text-slate-100 group-hover:text-indigo-400 transition-colors truncate">
             {room.name}
-          </h3>
-        </Link>
-        <p className="text-xs font-mono text-slate-400 mt-1">
+          </Text>
+        </Button>
+        <Text variant="caption" as="p" className="font-mono mt-1">
           <span className="text-indigo-400 font-bold">{firstLevel.columns}×{firstLevel.rows}</span>
           {' · '}{room.type}
-        </p>
+        </Text>
       </div>
 
       {/* Compare toggle */}
       {onToggleCompare && (
-        <button
+        <Button variant="unstyled"
           onClick={(e) => { e.preventDefault(); onToggleCompare(room.rootId); }}
           className={`flex items-center space-x-1.5 px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
             isCompared 
@@ -78,9 +82,9 @@ function RoomCard({ room, isCompared, onToggleCompare, targetPath }) {
         >
           {isCompared ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
           <span>{isCompared ? 'Compared' : 'Compare'}</span>
-        </button>
+        </Button>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -166,14 +170,14 @@ export function RoomCatalog() {
     }
   ];
 
-  if (loading) return <div className="p-8 text-center text-slate-400">{t('common.loading')}</div>;
+  if (loading) return <LoadingSkeleton page variant="catalog" />;
 
   return (
     <div className="space-y-6 pb-20">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t('pages.roomCatalog.title')}</h1>
-          <p className="mt-1 text-xs text-slate-400">{t('pages.roomCatalog.description')}</p>
+          <Text variant="h1">{t('pages.roomCatalog.title')}</Text>
+          <Text variant="caption" as="p" className="mt-1">{t('pages.roomCatalog.description')}</Text>
         </div>
       </div>
 

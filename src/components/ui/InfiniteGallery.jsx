@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '../../i18n/useTranslation';
+import { Button } from './Button';
 
 export function InfiniteGallery({ items, renderItem, className, batchSize = 24, emptyContent }) {
   const { t } = useTranslation();
@@ -27,13 +28,13 @@ export function InfiniteGallery({ items, renderItem, className, batchSize = 24, 
       </div>
       {hasMore && (
         <div ref={loadMoreRef} className="flex justify-center py-4">
-          <button
+          <Button variant="secondary" size="large"
             type="button"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+            className="text-xs font-semibold"
             onClick={() => setVisibleCount((count) => Math.max(count, visibleCount + batchSize))}
           >
             {t('common.loadMore')}
-          </button>
+          </Button>
         </div>
       )}
     </>

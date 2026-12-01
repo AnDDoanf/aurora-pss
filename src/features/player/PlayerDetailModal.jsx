@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
+import { LoadingFrame } from '../../components/ui/LoadingFrame';
 import { createPortal } from 'react-dom';
 import { ExternalLink, X } from 'lucide-react';
 import { useHref } from 'react-router-dom';
 import { useTranslation } from '../../i18n/useTranslation';
+import { Button } from '../../components/ui/Button';
 
 export function PlayerDetailModal({ player, onClose }) {
   const { t, lang } = useTranslation();
@@ -30,16 +32,16 @@ export function PlayerDetailModal({ player, onClose }) {
             <div className="font-mono text-[9px] text-slate-500">#{playerId}</div>
           </div>
           <div className="flex items-center gap-2">
-            <a href={fullPageUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-2 text-[10px] font-bold text-slate-300 hover:text-white">
+            <Button variant="neutral" size="regular" href={fullPageUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[10px] font-bold">
               <ExternalLink className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{t('pages.player.openFullPage')}</span>
-            </a>
-            <button type="button" onClick={onClose} aria-label={t('pages.player.closeDetail')} className="rounded-lg bg-slate-800 p-2 text-slate-400 hover:text-white">
+            </Button>
+            <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label={t('pages.player.closeDetail')} className="bg-slate-800">
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         </div>
-        <iframe src={embeddedUrl} title={t('pages.player.detailFrameTitle', { name: player.name })} className="min-h-0 w-full flex-1 border-0 bg-slate-950" />
+        <LoadingFrame variant="dashboard" src={embeddedUrl} title={t('pages.player.detailFrameTitle', { name: player.name })} className="min-h-0 w-full flex-1 border-0 bg-slate-950" />
       </div>
     </div>,
     document.body

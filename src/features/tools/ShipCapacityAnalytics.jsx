@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { Shield, Sword, Sliders, BarChart3, RotateCcw } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
 import { SEOHead } from '../../components/SEOHead';
@@ -6,6 +7,8 @@ import { SnapshotTimeline } from './_components/SnapshotTimeline';
 import { WeaponConfigurator } from './_components/WeaponConfigurator';
 import { DefenseConfigurator } from './_components/DefenseConfigurator';
 import { AnalyticsResults } from './_components/AnalyticsResults';
+import { Button } from '../../components/ui/Button';
+import { Text } from '../../components/ui/Text';
 
 const STORAGE_KEY_SNAPSHOTS = 'pss_capacity_analytics_snapshots';
 const STORAGE_KEY_ACTIVE_ID = 'pss_capacity_analytics_active_id';
@@ -268,15 +271,15 @@ export function ShipCapacityAnalytics() {
 
       <div className="page-header">
         <div>
-          <h1 className="page-title">
+          <Text variant="h1">
             {t('pages.capacity.title')}
-          </h1>
-            <p className="mt-1 max-w-3xl text-xs text-slate-400">
+          </Text>
+            <Text variant="caption" as="p" className="mt-1 max-w-3xl">
               {t('pages.capacity.description')}
-            </p>
+            </Text>
         </div>
         <div className="flex w-full items-center md:w-auto">
-            <button
+            <Button variant="raised" size="regular"
               onClick={() => {
                 const defaultSnaps = [
                   createDefaultSnapshot('snap-1', 'Snapshot 1 (Rush)', 10),
@@ -289,18 +292,16 @@ export function ShipCapacityAnalytics() {
                   localStorage.removeItem(STORAGE_KEY_ACTIVE_ID);
                 } catch (e) {}
               }}
-              className="flex min-h-10 w-full items-center justify-center space-x-1.5 rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 transition-all hover:bg-slate-700 md:w-auto"
+              className="flex min-h-10 w-full items-center justify-center space-x-1.5 text-xs font-semibold text-slate-300 transition-all md:w-auto"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>{t('pages.capacity.reset')}</span>
-            </button>
+            </Button>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12 text-xs text-slate-400 font-mono animate-pulse">
-          {t('pages.capacity.loading')}
-        </div>
+        <LoadingSkeleton variant="dashboard" />
       ) : (
         <div className="space-y-6">
           {/* Snapshot Timeline Tabs Bar */}

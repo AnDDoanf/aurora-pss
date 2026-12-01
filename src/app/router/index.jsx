@@ -1,4 +1,5 @@
 import React, { lazy, Suspense } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { createBrowserRouter, Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
 import { isSupportedLanguage } from '../../i18n/languages';
 import { AppLayout } from '../layout/AppLayout';
@@ -38,14 +39,6 @@ const ShipBuilderPage = lazy(() => import('../../features/shipBuilder/ShipBuilde
 const FleetIntelligencePage = lazy(() => import('../../features/fleet/FleetIntelligencePage').then(m => ({ default: m.FleetIntelligencePage })));
 const PlayerIntelligencePage = lazy(() => import('../../features/player/PlayerIntelligencePage').then(m => ({ default: m.PlayerIntelligencePage })));
 
-function LoadingFallback() {
-  return (
-    <div className="flex items-center justify-center p-12 text-xs text-slate-400 font-mono animate-pulse">
-      Loading view chunk...
-    </div>
-  );
-}
-
 function LanguageGuard() {
   const { lang } = useParams();
   if (!isSupportedLanguage(lang)) {
@@ -78,83 +71,83 @@ export const router = createBrowserRouter([
           },
           {
             path: 'guide/*',
-            element: <Suspense fallback={<LoadingFallback />}><Guide /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="guide" />}><Guide /></Suspense>
           },
           {
             path: 'library/crew',
-            element: <Suspense fallback={<LoadingFallback />}><CrewCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><CrewCatalog /></Suspense>
           },
           {
             path: 'library/crew/:id',
-            element: <Suspense fallback={<LoadingFallback />}><CrewDetail /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="detail" />}><CrewDetail /></Suspense>
           },
           {
             path: 'library/rooms',
-            element: <Suspense fallback={<LoadingFallback />}><RoomCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><RoomCatalog /></Suspense>
           },
           {
             path: 'library/rooms/:id',
-            element: <Suspense fallback={<LoadingFallback />}><RoomDetail /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="detail" />}><RoomDetail /></Suspense>
           },
           {
             path: 'library/ships',
-            element: <Suspense fallback={<LoadingFallback />}><ShipCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><ShipCatalog /></Suspense>
           },
           {
             path: 'library/ships/:id',
-            element: <Suspense fallback={<LoadingFallback />}><ShipDetail /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="detail" />}><ShipDetail /></Suspense>
           },
           {
             path: 'library/items',
-            element: <Suspense fallback={<LoadingFallback />}><ItemCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><ItemCatalog /></Suspense>
           },
           {
             path: 'library/items/:id',
-            element: <Suspense fallback={<LoadingFallback />}><ItemDetail /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="detail" />}><ItemDetail /></Suspense>
           },
           {
             path: 'library/crafts',
-            element: <Suspense fallback={<LoadingFallback />}><CraftCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><CraftCatalog /></Suspense>
           },
           {
             path: 'library/crafts/:id',
-            element: <Suspense fallback={<LoadingFallback />}><CraftDetail /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="detail" />}><CraftDetail /></Suspense>
           },
           {
             path: 'library/missiles',
-            element: <Suspense fallback={<LoadingFallback />}><MissileCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><MissileCatalog /></Suspense>
           },
           {
             path: 'library/missiles/:id',
-            element: <Suspense fallback={<LoadingFallback />}><MissileDetail /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="detail" />}><MissileDetail /></Suspense>
           },
           {
             path: 'library/research',
-            element: <Suspense fallback={<LoadingFallback />}><ResearchCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><ResearchCatalog /></Suspense>
           },
           {
             path: 'library/research/:id',
-            element: <Suspense fallback={<LoadingFallback />}><ResearchDetail /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="detail" />}><ResearchDetail /></Suspense>
           },
           {
             path: 'library/missions',
-            element: <Suspense fallback={<LoadingFallback />}><MissionCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><MissionCatalog /></Suspense>
           },
           {
             path: 'library/missions/:id',
-            element: <Suspense fallback={<LoadingFallback />}><MissionDetail /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="detail" />}><MissionDetail /></Suspense>
           },
           {
             path: 'library/collections',
-            element: <Suspense fallback={<LoadingFallback />}><CollectionCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><CollectionCatalog /></Suspense>
           },
           {
             path: 'library/skins',
-            element: <Suspense fallback={<LoadingFallback />}><SkinCatalog /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="catalog" />}><SkinCatalog /></Suspense>
           },
           {
             path: 'inventory',
-            element: <Suspense fallback={<LoadingFallback />}><InventoryPage /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="list" />}><InventoryPage /></Suspense>
           },
           {
             path: 'compare/crew',
@@ -162,47 +155,47 @@ export const router = createBrowserRouter([
           },
           {
             path: 'compare/:type',
-            element: <Suspense fallback={<LoadingFallback />}><CompareWorkspace /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="detail" />}><CompareWorkspace /></Suspense>
           },
           {
             path: 'tools/targeting',
-            element: <Suspense fallback={<LoadingFallback />}><StarTargeting /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="dashboard" />}><StarTargeting /></Suspense>
           },
           {
             path: 'tools/fleet',
-            element: <Suspense fallback={<LoadingFallback />}><FleetIntelligencePage /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="dashboard" />}><FleetIntelligencePage /></Suspense>
           },
           {
             path: 'tools/player',
-            element: <Suspense fallback={<LoadingFallback />}><PlayerIntelligencePage /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="dashboard" />}><PlayerIntelligencePage /></Suspense>
           },
           {
             path: 'tools/prestige',
-            element: <Suspense fallback={<LoadingFallback />}><SmartAdvisor /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="list" />}><SmartAdvisor /></Suspense>
           },
           {
             path: 'tools/advisor',
-            element: <Suspense fallback={<LoadingFallback />}><SmartAdvisor /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="list" />}><SmartAdvisor /></Suspense>
           },
           {
             path: 'tools/tournaments',
-            element: <Suspense fallback={<LoadingFallback />}><Tournaments /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="table" />}><Tournaments /></Suspense>
           },
           {
             path: 'tools/market',
-            element: <Suspense fallback={<LoadingFallback />}><MarketAnalytics /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="table" />}><MarketAnalytics /></Suspense>
           },
           {
             path: 'tools/capacity',
-            element: <Suspense fallback={<LoadingFallback />}><ShipCapacityAnalytics /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="dashboard" />}><ShipCapacityAnalytics /></Suspense>
           },
           {
             path: 'tools/training',
-            element: <Suspense fallback={<LoadingFallback />}><TrainingTool /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="training" />}><TrainingTool /></Suspense>
           },
           {
             path: 'tools/ship-builder',
-            element: <Suspense fallback={<LoadingFallback />}><ShipBuilderPage /></Suspense>
+            element: <Suspense fallback={<LoadingSkeleton page variant="builder" />}><ShipBuilderPage /></Suspense>
           },
           {
             path: 'about/data',

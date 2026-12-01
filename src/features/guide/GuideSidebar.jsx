@@ -1,8 +1,9 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ChevronDown, BookOpen } from 'lucide-react';
 import { guideGroups, guides } from '../../content/guide/loader';
 import { useTranslation } from '../../i18n/useTranslation';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
 
 export function GuideSidebar({ lang, activeSection }) {
   const { t } = useTranslation();
@@ -48,10 +49,10 @@ export function GuideSidebar({ lang, activeSection }) {
 
   return (
     <aside className="w-full lg:w-56 shrink-0 lg:sticky lg:top-20">
-      <div className="rounded-lg bg-slate-900 p-3 lg:p-4 shadow-sm flex flex-col lg:max-h-[calc(100vh-6rem)]">
+      <Card className="p-3 lg:p-4 shadow-sm flex flex-col lg:max-h-[calc(100vh-6rem)]">
 
         {/* Mobile Dropdown Toggle Header */}
-        <button
+        <Button variant="unstyled"
           type="button"
           aria-expanded={isOpen}
           aria-controls={menuId}
@@ -63,7 +64,7 @@ export function GuideSidebar({ lang, activeSection }) {
             <span className="truncate text-indigo-400 font-extrabold uppercase tracking-wider">{activeTitle}</span>
           </div>
           <ChevronDown className={`h-4 w-4 text-indigo-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-        </button>
+        </Button>
 
         {/* Desktop Title Header */}
         <div className="hidden lg:block text-indigo-400 text-xs font-black uppercase tracking-wider border-b border-slate-800/40 pb-3 mb-3 shrink-0">
@@ -88,7 +89,7 @@ export function GuideSidebar({ lang, activeSection }) {
                     const isActive = activeSection?.id === sec.id && activeSection.group === group;
 
                     return (
-                      <Link
+                      <Button variant="unstyled"
                         key={sec.id}
                         to={path}
                         onClick={() => setIsOpen(false)}
@@ -98,7 +99,7 @@ export function GuideSidebar({ lang, activeSection }) {
                           }`}
                       >
                         {sec.title}
-                      </Link>
+                      </Button>
                     );
                   })}
                 </div>
@@ -106,7 +107,7 @@ export function GuideSidebar({ lang, activeSection }) {
             );
           })}
         </nav>
-      </div>
+      </Card>
     </aside>
   );
 }

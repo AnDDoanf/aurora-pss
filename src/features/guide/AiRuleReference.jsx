@@ -1,6 +1,6 @@
 import React, { useId, useState } from 'react';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
 import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useTranslation } from '../../i18n/useTranslation';
 import { LANGUAGES } from '../../i18n/languages';
@@ -8,9 +8,14 @@ import { listCatalogDesigns } from '../../services/pssPublicApi';
 import { publicUrl } from '../../utils/publicUrl';
 import { normalizeAiRules } from './aiRuleCatalog';
 import { GuideCatalogHeading, guideRefreshInterval } from './GuideCatalogHeading';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Dropdown } from '../../components/ui/Dropdown';
+import { SearchInput } from '../../components/ui/Input';
+import { Text } from '../../components/ui/Text';
 
 const ruleTypes = ['Condition', 'Action'];
-const fieldStyle = 'min-w-0 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100';
+const fieldLayout = 'min-w-0 px-3 py-2 text-sm';
 const formatCategory = value => value.replace(/([a-z])([A-Z])/g, '$1 $2');
 
 async function loadRules(type, languageKey, signal) {
@@ -75,7 +80,7 @@ export function AiRuleReference() {
   const researchName = id => researchNames?.[id] || t('pages.guide.aiReference.requiresResearch', { id });
   const showResearchLink = Number(research) > 0;
   const grouped = type === 'Condition';
-  const RuleHeading = grouped ? 'h4' : 'h3';
+  const ruleHeading = grouped ? 'h4' : 'h3';
   const order = new Intl.Collator(locale, { numeric: true });
   const terms = search.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const filtered = rows.filter(row => {
@@ -89,11 +94,11 @@ export function AiRuleReference() {
     || order.compare(a.name, b.name) || a.id - b.id);
 
   return (
-    <section aria-labelledby={headingId} className="space-y-4 rounded-xl border border-slate-700 bg-slate-950/50 p-3 sm:p-4">
+    <section aria-labelledby={headingId} className="space-y-4">
       <GuideCatalogHeading id={headingId} title={label('catalog')} data={data} isFetching={isFetching} onRefresh={() => refetch()} />
       <div role="group" aria-label={label('catalog')} className="flex flex-wrap gap-2">
         {ruleTypes.map(ruleType => (
-          <button key={ruleType} type="button" aria-pressed={type === ruleType}
+          <Button variant="unstyled" key={ruleType} type="button" aria-pressed={type === ruleType}
             className={`rounded-md border px-3 py-1.5 text-sm font-semibold ${type === ruleType ? 'border-sky-400 bg-sky-900/60 text-sky-100' : 'border-slate-700 text-slate-300 hover:border-sky-500'}`}
             onClick={() => {
               if (type === ruleType) return;
@@ -102,53 +107,53 @@ export function AiRuleReference() {
               setResearch('');
             }}>
             {label(ruleType)}{queries[ruleType].data && ` (${queries[ruleType].data.rows.length})`}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <input type="search" aria-label={label('search')} placeholder={label('search')} value={search}
-          className={`${fieldStyle} sm:col-span-2 lg:col-span-1`} onChange={event => setSearch(event.target.value)} />
-        <select aria-label={label('category')} className={fieldStyle} value={category}
+        <SearchInput variant="field" type="search" aria-label={label('search')} placeholder={label('search')} value={search}
+          className={`${fieldLayout} sm:col-span-2 lg:col-span-1`} onChange={event => setSearch(event.target.value)} />
+        <Dropdown variant="compact" aria-label={label('category')} className={fieldLayout} value={category}
           onChange={event => setCategory(event.target.value)}>
           <option value="">{label('allCategories')}</option>
           {categories.map(value => <option key={value} value={value}>{formatCategory(value)}</option>)}
-        </select>
-        <select aria-label={label('research')} className={fieldStyle} value={research}
+        </Dropdown>
+        <Dropdown variant="compact" aria-label={label('research')} className={fieldLayout} value={research}
           onChange={event => setResearch(event.target.value)}>
           <option value="">{label('allResearch')}</option>
           <option value="0">{label('noResearch')}</option>
           <option value="required">{label('anyResearch')}</option>
           {researchIds.map(id => <option key={id} value={id}>{researchName(id)}</option>)}
-        </select>
+        </Dropdown>
       </div>
       {showResearchLink && (
-        <Link className="inline-block text-xs text-sky-300 hover:underline" to={`/${lang}/library/research/${research}`}>
+        <Button variant="unstyled" className="inline-block text-xs text-sky-300 hover:underline" to={`/${lang}/library/research/${research}`}>
           {t('pages.guide.aiReference.viewResearch', { name: researchName(research) })}
-        </Link>
+        </Button>
       )}
-      {isPending && <p role="status" className="text-sm text-slate-400">{t('common.loading')}</p>}
-      {isError && <p role="status" className="text-sm text-rose-300">{label('error')}</p>}
+      {isPending && <LoadingSkeleton variant="list" />}
+      {isError && <Text variant="unstyled" as="p" role="status" className="text-sm text-rose-300">{label('error')}</Text>}
       {data && (
         <>
-          <p role="status" className="text-xs text-slate-400">{t('pages.guide.aiReference.count', { shown: filtered.length, total: rows.length })}</p>
+          <Text variant="caption" as="p" role="status">{t('pages.guide.aiReference.count', { shown: filtered.length, total: rows.length })}</Text>
           <InfiniteGallery key={`${type}:${category}:${research}:${search}`} items={filtered} batchSize={24} className="space-y-1.5"
-            emptyContent={<p className="text-sm text-slate-400">{label('empty')}</p>}
+            emptyContent={<Text variant="muted">{label('empty')}</Text>}
             renderItem={(rule, index) => (
               <React.Fragment key={rule.id}>
                 {grouped && (index === 0 || filtered[index - 1].category !== rule.category) && (
-                  <h3 className="px-1 pb-1 pt-3 text-sm font-bold text-sky-200">
+                  <Text variant="unstyled" as="h3" className="px-1 pb-1 pt-3 text-sm font-bold text-sky-200">
                     {formatCategory(rule.category || '') || label('category')}
-                  </h3>
+                  </Text>
                 )}
-                <div className="grid gap-2 rounded-md border border-sky-800/70 bg-[#102f4a] p-2.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <Card variant="info" className="grid gap-2 p-2.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                   <div className="min-w-0">
-                    <RuleHeading className="break-words text-sm font-semibold text-sky-50">{rule.name}</RuleHeading>
-                    <p className="mt-1 break-words text-xs text-sky-200">
+                    <Text variant="unstyled" as={ruleHeading} className="break-words text-sm font-semibold text-sky-50">{rule.name}</Text>
+                    <Text variant="unstyled" as="p" className="mt-1 break-words text-xs text-sky-200">
                       {[`#${rule.id}`, grouped ? '' : rule.category, rule.roomType, rule.roomCategory].filter(Boolean).map(formatCategory).join(' · ')}
-                    </p>
+                    </Text>
                   </div>
-                  <p className="min-w-0 break-words text-sm text-slate-200">{rule.description}</p>
-                </div>
+                  <Text variant="unstyled" as="p" className="min-w-0 break-words text-sm text-slate-200">{rule.description}</Text>
+                </Card>
               </React.Fragment>
             )} />
         </>

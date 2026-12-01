@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { LoadingFrame } from '../../components/ui/LoadingFrame';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { InfiniteGallery } from '../../components/ui/InfiniteGallery';
 import { useParams } from 'react-router-dom';
 import { Award } from 'lucide-react';
@@ -6,6 +8,9 @@ import { useTranslation } from '../../i18n/useTranslation';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { publicUrl } from '../../utils/publicUrl';
 import { getCrewHeadSpriteId } from '../../utils/crewSprites';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Text } from '../../components/ui/Text';
 
 const getTechnicalPerkDescription = (col) => {
   const triggerMap = {
@@ -114,14 +119,14 @@ export function CollectionCatalog() {
     };
   }).filter(col => col.members.length > 0);
 
-  if (loading) return <div className="p-8 text-center text-slate-400">{t('common.loading')}</div>;
+  if (loading) return <LoadingSkeleton page variant="catalog" gridClassName="grid gap-6 xl:grid-cols-2" count={2} />;
 
   return (
     <div className="space-y-6 pb-20">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t('pages.collectionCatalog.title')}</h1>
-          <p className="mt-1 text-xs text-slate-400">{t('pages.collectionCatalog.description')}</p>
+          <Text variant="h1">{t('pages.collectionCatalog.title')}</Text>
+          <Text variant="caption" as="p" className="mt-1">{t('pages.collectionCatalog.description')}</Text>
         </div>
       </div>
 
@@ -130,20 +135,20 @@ export function CollectionCatalog() {
         batchSize={6}
         className="grid grid-cols-1 xl:grid-cols-2 gap-6"
         renderItem={(col) => (
-          <div key={col.id} className="rounded-xl bg-slate-900/90 p-5 space-y-4 shadow-lg backdrop-blur-sm">
+          <Card variant="raised" key={col.id} className="p-5 space-y-4 backdrop-blur-sm">
             <div className="flex items-center justify-between border-b border-slate-800/20 pb-3">
               <div className="flex items-center space-x-3">
                 <SpriteFrame spriteId={col.iconSpriteId} fallbackSpriteId={col.spriteId} alt={col.name} size="sm" borderless className="shrink-0" />
                 <div>
-                  <h3 className="font-extrabold text-base text-slate-100">{col.name}</h3>
+                  <Text variant="unstyled" as="h3" className="font-extrabold text-base text-slate-100">{col.name}</Text>
                   <div className="text-[10px] text-slate-500 font-mono">Collection ID: #{col.id}</div>
                 </div>
               </div>
-              <span className="text-xs text-slate-400 font-mono bg-slate-950/80 px-2.5 py-1 rounded">{col.members.length} Members</span>
+              <Text variant="caption" className="font-mono bg-slate-950/80 px-2.5 py-1 rounded">{col.members.length} Members</Text>
             </div>
 
             <div className="space-y-2 text-xs">
-              <div className="flex items-start space-x-2 bg-indigo-950/40 p-3 rounded-lg">
+              <Card variant="unstyled" className="flex items-start space-x-2 bg-indigo-950/40 p-3 rounded-lg">
                 {col.abilityIconSpriteId && (
                   <SpriteFrame spriteId={col.abilityIconSpriteId} alt={col.abilityName} size="sm" borderless className="shrink-0 mt-0.5" />
                 )}
@@ -155,11 +160,11 @@ export function CollectionCatalog() {
                     {getTechnicalPerkDescription(col)}
                   </div>
                 </div>
-              </div>
+              </Card>
             </div>
 
             <div className="space-y-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Perk Level Scaling</span>
+              <Text variant="label" className="font-bold text-slate-400">Perk Level Scaling</Text>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
                 {Array.from({ length: col.maxCombo - col.minCombo + 1 }).map((_, idx) => {
                   const combo = col.minCombo + idx;
@@ -192,7 +197,7 @@ export function CollectionCatalog() {
             </div>
 
             <div className="space-y-2 pt-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Roster Members</span>
+              <Text variant="label" className="font-bold text-slate-400">Roster Members</Text>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {col.members.map(m => (
                   <div 
@@ -209,32 +214,30 @@ export function CollectionCatalog() {
                 ))}
               </div>
             </div>
-          </div>
+          </Card>
         )}
       />
 
       {activeIframeCrewId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-6">
-          <div className="relative flex h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-slate-900 shadow-2xl sm:h-[85vh]">
+          <Card variant="unstyled" className="relative flex h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-slate-900 shadow-2xl sm:h-[85vh]">
             <div className="flex items-center justify-between gap-2 bg-slate-950/60 px-3 py-3 sm:px-6 sm:py-4">
-              <span className="min-w-0 truncate text-xs font-bold text-slate-400 font-mono tracking-wider">Crew Profile Preview</span>
-              <button 
+              <Text variant="caption" className="min-w-0 truncate font-bold font-mono tracking-wider">Crew Profile Preview</Text>
+              <Button variant="neutral" size="compact"
                 onClick={() => setActiveIframeCrewId(null)}
-                className="text-xs font-mono font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-colors shadow-sm"
+                className="text-xs font-mono font-bold hover:bg-slate-700 transition-colors shadow-sm"
               >
                 Close (ESC)
-              </button>
+              </Button>
             </div>
-            <div className="flex-1 w-full bg-slate-950 relative">
-              <iframe
-                src={publicUrl(
-                  `/${lang}/library/crew/${activeIframeCrewId}?embed=true`
-                )}
-                title="Crew Profile Details"
-                className="w-full h-full border-0 absolute inset-0"
-              />
-            </div>
-          </div>
+            <LoadingFrame
+              src={publicUrl(
+                `/${lang}/library/crew/${activeIframeCrewId}?embed=true`
+              )}
+              title="Crew Profile Details"
+              className="min-h-0 w-full flex-1 bg-slate-950"
+            />
+          </Card>
         </div>
       )}
     </div>

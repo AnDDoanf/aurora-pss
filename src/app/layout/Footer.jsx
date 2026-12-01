@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { Database, ShieldCheck, FileText } from 'lucide-react';
 import { useTranslation } from '../../i18n/useTranslation';
+import { Button } from '../../components/ui/Button';
+import { Text } from '../../components/ui/Text';
 
 export function Footer() {
   const { t, lang } = useTranslation();
   const [snapshotMeta, setSnapshotMeta] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch('/data/active/meta.json')
       .then(res => res.json())
       .then(data => setSnapshotMeta(data))
-      .catch(() => setSnapshotMeta(null));
+      .catch(() => setSnapshotMeta(null))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -26,26 +30,26 @@ export function Footer() {
           <div className="flex w-full flex-wrap items-center justify-center gap-x-6 gap-y-2 md:w-auto md:justify-end">
             <div className="flex min-w-0 items-center space-x-1 text-center text-slate-400 font-mono">
               <Database className="h-4 w-4 text-indigo-400" />
-              <span>
-                {snapshotMeta ? t(
+              {loading ? <LoadingSkeleton variant="inline" className="w-36" /> : (
+                <span>{snapshotMeta ? t(
                   snapshotMeta.collectionsRefreshedAt ? 'layout.collectionsRefreshed' : 'layout.snapshot',
                   { date: new Date(snapshotMeta.collectionsRefreshedAt || snapshotMeta.normalizedAt).toLocaleDateString(lang) }
-                ) : t('layout.snapshotActive')}
-              </span>
+                ) : t('layout.snapshotActive')}</span>
+              )}
             </div>
 
-            <Link
+            <Button variant="link"
               to={`/${lang}/about/data`}
-              className="flex items-center space-x-1 text-indigo-400 font-bold hover:underline"
+              className="flex items-center space-x-1 font-bold"
             >
               <FileText className="h-4 w-4" />
               <span>{t('nav.aboutData')}</span>
-            </Link>
+            </Button>
           </div>
         </div>
-        <p className="border-t border-slate-800/60 pt-4 text-center text-[10px] leading-relaxed text-slate-500">
+        <Text variant="micro" as="p" className="border-t border-slate-800/60 pt-4 text-center leading-relaxed">
           {t('layout.attributionDisclaimer')}
-        </p>
+        </Text>
       </div>
     </footer>
   );

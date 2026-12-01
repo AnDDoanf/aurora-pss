@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
+import { useParams, useLocation, useNavigationType } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Search, ArrowRight, ArrowLeft, SlidersHorizontal, Clock, ChevronDown, X } from 'lucide-react';
@@ -7,6 +7,7 @@ import { guides } from '../content/guide/loader';
 import { useTranslation } from '../i18n/useTranslation';
 import { GuideSidebar } from '../features/guide/GuideSidebar';
 import { GuideToc } from '../features/guide/GuideToc';
+import { GuideScrollTop, scrollGuideToElement, scrollGuideToTop } from '../features/guide/GuideScrollTop';
 import { GuideCodeBlock } from '../features/guide/GuideCodeBlock';
 import { AiRuleReference } from '../features/guide/AiRuleReference';
 import { WeaponDpsOverview } from '../features/guide/WeaponDpsOverview';
@@ -17,20 +18,38 @@ import { localizedRoomGuideSlug, roomGuideChapter } from '../features/guide/room
 import { localizedCrewGuideSlug } from '../features/guide/crewGuideRoutes';
 import { LANGUAGES } from '../i18n/languages';
 import { publicUrl } from '../utils/publicUrl';
+import { Badge } from './ui/Badge';
+import { Button } from './ui/Button';
+import { Card } from './ui/Card';
+import { SearchInput } from './ui/Input';
+import { Skeleton } from './ui/Skeleton';
+import { Text } from './ui/Text';
+
+function GuideImage({ src, ...props }) {
+  const [loading, setLoading] = useState(true);
+  return (
+    <span className={`relative block w-fit max-w-full ${loading ? 'min-h-24 min-w-32' : ''}`}>
+      {loading && <Skeleton className="absolute inset-0" />}
+      <img {...props} src={publicUrl(src)} loading="lazy"
+        className={`h-auto max-w-full ${loading ? 'opacity-0' : ''}`}
+        onLoad={() => setLoading(false)} onError={() => setLoading(false)} />
+    </span>
+  );
+}
 
 const markdownComponents = {
-  h1: ({node, ...props}) => <h2 className="text-xl sm:text-2xl font-bold text-slate-100 mt-8 mb-4 border-b border-slate-800/40 pb-2" {...props} />,
-  h2: ({node, ...props}) => <h3 className="text-lg sm:text-xl font-bold text-indigo-300 mt-6 mb-3 scroll-mt-24" {...props} />,
-  h3: ({node, ...props}) => <h4 className="text-base sm:text-lg font-bold text-slate-200 mt-4 mb-2 scroll-mt-24" {...props} />,
-  h4: ({node, ...props}) => <h5 className="text-base font-bold text-slate-200 mt-4 mb-2 scroll-mt-24" {...props} />,
+  h1: ({node, ...props}) => <Text variant="unstyled" as="h2" className="text-xl sm:text-2xl font-bold text-slate-100 mt-8 mb-4 border-b border-slate-800/40 pb-2" {...props} />,
+  h2: ({node, ...props}) => <Text variant="unstyled" as="h3" className="text-lg sm:text-xl font-bold text-indigo-300 mt-6 mb-3 scroll-mt-24" {...props} />,
+  h3: ({node, ...props}) => <Text variant="h4" className="sm:text-lg mt-4 mb-2 scroll-mt-24" {...props} />,
+  h4: ({node, ...props}) => <Text variant="h4" as="h5" className="mt-4 mb-2 scroll-mt-24" {...props} />,
   pre: ({node, ...props}) => <GuideCodeBlock {...props} />,
   code: ({node, className, ...props}) => (
     <code className={className || 'rounded bg-slate-950 px-1.5 py-0.5 font-mono text-xs text-indigo-300'} {...props} />
   ),
   a: ({node, href, ...props}) => /^\/[a-z]{2}\/(?:guide|library)(?:\/|$)/.test(href || '')
-    ? <Link to={href} className="text-indigo-400 hover:underline font-bold" {...props} />
-    : <a href={href?.startsWith('/') ? publicUrl(href) : href} className="text-indigo-400 hover:underline font-bold" {...props} />,
-  img: ({node, src, ...props}) => <img src={publicUrl(src)} loading="lazy" className="h-auto max-w-full" {...props} />,
+    ? <Button variant="link" to={href} className="font-bold" {...props} />
+    : <Button variant="link" href={href?.startsWith('/') ? publicUrl(href) : href} className="font-bold" {...props} />,
+  img: ({node, src, ...props}) => <GuideImage key={src} src={src} {...props} />,
   ul: ({node, ...props}) => <ul className="list-disc pl-6 space-y-1 my-3" {...props} />,
   ol: ({node, ...props}) => <ol className="list-decimal pl-6 space-y-1 my-3" {...props} />,
   table: ({node, ...props}) => (
@@ -89,6 +108,10 @@ const levelColors = {
 
 export default function Guide() {
   const { lang = 'en', '*': guidePath = '' } = useParams();
+  const { pathname, hash, state } = useLocation();
+  const navigationType = useNavigationType();
+  const topRef = useRef(null);
+  const guideNavRef = useRef(null);
   const { t, lang: currentLanguage } = useTranslation();
   const locale = LANGUAGES.find(language => language.code === currentLanguage).hreflang;
 
@@ -97,6 +120,16 @@ export default function Guide() {
 
   const [recentReads, setRecentReads] = useState(() => getRecentReads());
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP' && !hash) {
+      if (state?.scrollTarget === 'dropdown') {
+        scrollGuideToElement(guideNavRef.current);
+      } else {
+        scrollGuideToTop(topRef.current);
+      }
+    }
+  }, [pathname, hash, state, navigationType]);
 
   const groupSections = guide.sections.filter((section) => section.group.toLowerCase() === group);
   let localizedSectionId = sectionId;
@@ -181,30 +214,30 @@ export default function Guide() {
       {/* Header Banner */}
       <div className="page-header">
         <div>
-          <h1 className="page-title">
+          <Text variant="h1" ref={topRef} tabIndex={-1}>
             {guide.title}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          </Text>
+          <Text variant="caption" as="p" className="sm:text-sm mt-1">
             {t('pages.guide.description')}
-          </p>
+          </Text>
         </div>
 
         {/* Search Input & Recent Reads Dropdown */}
         <div className="flex items-center space-x-3 w-full md:w-auto">
           <div className="relative flex-1 md:w-80">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input
+            <SearchInput variant="toolbar"
               type="text"
               placeholder={t('home.searchPrompt')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg bg-slate-900 pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500 shadow-sm"
+              className="bg-slate-900 pl-10 pr-4 py-2.5 placeholder-slate-400 shadow-sm"
             />
           </div>
 
           {/* Recent Reads Dropdown */}
           <div className="relative">
-            <button
+            <Button variant="unstyled"
               onClick={() => setIsHistoryOpen(!isHistoryOpen)}
               className="flex items-center space-x-2 px-3.5 py-2.5 rounded-lg bg-slate-900 text-xs font-bold text-slate-300 hover:text-indigo-400 transition-colors shadow-sm border border-slate-800/40"
               title={t('pages.guide.recentReads')}
@@ -213,24 +246,24 @@ export default function Guide() {
               <Clock className="h-4 w-4 text-indigo-400" />
               <span className="hidden sm:inline">{t('pages.guide.recentReads')}</span>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isHistoryOpen ? 'rotate-180' : ''}`} />
-            </button>
+            </Button>
 
             {isHistoryOpen && (
               <div className="absolute right-0 top-full pt-2 w-72 sm:w-80 z-50">
-                <div className="rounded-lg bg-slate-950 p-3 shadow-2xl border border-slate-800 space-y-2">
+                <Card variant="inset" className="p-3 shadow-2xl space-y-2">
                   <div className="flex items-center justify-between border-b border-slate-800/40 pb-2">
                     <span className="text-xs font-black uppercase text-indigo-400 tracking-wider">
                       {t('pages.guide.recentReads')}
                     </span>
-                    <button onClick={() => setIsHistoryOpen(false)} aria-label={t('pages.guide.closeHistory')} className="text-slate-400 hover:text-white">
+                    <Button variant="ghost" onClick={() => setIsHistoryOpen(false)} aria-label={t('pages.guide.closeHistory')}>
                       <X className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="max-h-60 overflow-y-auto space-y-1">
                     {recentReads.length > 0 ? (
                       recentReads.map(item => (
-                        <Link
+                        <Button variant="unstyled"
                           key={`${item.id}-${item.readAt}`}
                           to={item.path}
                           onClick={() => setIsHistoryOpen(false)}
@@ -245,7 +278,7 @@ export default function Guide() {
                           <div className="font-bold text-slate-200 group-hover:text-indigo-300 transition-colors mt-0.5 truncate">
                             {item.title}
                           </div>
-                        </Link>
+                        </Button>
                       ))
                     ) : (
                       <div className="p-4 text-center text-xs text-slate-400">
@@ -253,7 +286,7 @@ export default function Guide() {
                       </div>
                     )}
                   </div>
-                </div>
+                </Card>
               </div>
             )}
           </div>
@@ -261,7 +294,7 @@ export default function Guide() {
       </div>
 
       {/* Main Content Layout with Fixed Left Sidebar */}
-      <div className="flex flex-col lg:flex-row gap-8 items-start relative">
+      <div ref={guideNavRef} tabIndex={-1} className="flex flex-col lg:flex-row gap-8 items-start relative scroll-mt-20 focus:outline-none">
         
         {/* Left Sticky Topic Navigation Sidebar */}
         <GuideSidebar lang={lang} activeSection={currentSection} />
@@ -273,15 +306,15 @@ export default function Guide() {
             /* Document Reading View */
             <div className="flex flex-col xl:flex-row gap-8 items-start">
               
-              <article className="w-full xl:w-auto flex-1 min-w-0 rounded-lg bg-slate-900 p-6 sm:p-10 space-y-6 shadow-sm">
+              <Card as="article" className="w-full xl:w-auto flex-1 min-w-0 p-6 sm:p-10 space-y-6 shadow-sm">
                 
                 {/* Article Top Meta */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/40">
                   <div className="flex items-center space-x-2">
-                    <span className="text-xs font-mono font-bold text-indigo-400 uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-950/80">
+                    <Badge variant="unstyled" className="text-xs font-mono font-bold text-indigo-400 uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-950/80">
                       {t(`pages.guide.sections.${currentSection.group.toLowerCase()}`)}
-                    </span>
-                    <span className="text-xs text-slate-400">/</span>
+                    </Badge>
+                    <Text variant="caption">/</Text>
                     <span className="text-xs font-bold text-slate-300">{currentSection.title}</span>
                   </div>
 
@@ -291,9 +324,9 @@ export default function Guide() {
                 </div>
 
                 {/* Article Header Title */}
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-100 tracking-tight">
+                <Text variant="unstyled" as="h1" className="text-2xl sm:text-3xl font-black text-slate-100 tracking-tight">
                   {currentSection.title}
-                </h1>
+                </Text>
 
                 {showDps ? (
                   <WeaponDpsOverview key={chapter} section={chapter}>{markdown}</WeaponDpsOverview>
@@ -306,17 +339,17 @@ export default function Guide() {
                 {chapter === 'overview' && (
                   <>
                     <nav aria-label={t('pages.guide.topics')} className="space-y-3">
-                      <h2 className="text-lg font-bold text-slate-100">{t('pages.guide.topics')}</h2>
+                      <Text variant="h2">{t('pages.guide.topics')}</Text>
                       <ul className="grid gap-2 sm:grid-cols-2">
                         {guide.sections.filter(section => section.group === 'Rooms' && section.id !== currentSection.id).map(section => (
                           <li key={section.id}>
-                            <Link
+                            <Button variant="unstyled"
                               to={`/${lang}/guide/rooms/${section.id}`}
                               className="flex h-full items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-sm font-semibold text-slate-200 hover:border-indigo-500 hover:text-indigo-200"
                             >
                               {section.title}
                               <ArrowRight className="h-4 w-4 shrink-0 text-indigo-400" aria-hidden="true" />
-                            </Link>
+                            </Button>
                           </li>
                         ))}
                       </ul>
@@ -328,27 +361,29 @@ export default function Guide() {
                 {/* Footer Prev/Next Buttons */}
                 <div className="pt-8 border-t border-slate-800/40 flex items-center justify-between gap-4 text-xs font-bold">
                   {prevSection ? (
-                    <Link
+                    <Button variant="muted"
                       to={`/${lang}/guide/${prevSection.group.toLowerCase()}/${prevSection.id}`}
-                      className="flex items-center space-x-2 text-slate-400 hover:text-indigo-400 transition-colors group"
+                      state={{ scrollTarget: 'dropdown' }}
+                      className="flex items-center space-x-2 transition-colors group"
                     >
                       <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
                       <span>{prevSection.title}</span>
-                    </Link>
+                    </Button>
                   ) : <div />}
 
                   {nextSection ? (
-                    <Link
+                    <Button variant="muted"
                       to={`/${lang}/guide/${nextSection.group.toLowerCase()}/${nextSection.id}`}
-                      className="flex items-center space-x-2 text-slate-400 hover:text-indigo-400 transition-colors group"
+                      state={{ scrollTarget: 'dropdown' }}
+                      className="flex items-center space-x-2 transition-colors group"
                     >
                       <span>{nextSection.title}</span>
                       <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
+                    </Button>
                   ) : <div />}
                 </div>
 
-              </article>
+              </Card>
 
               {/* Table of Contents Scroll-Spy */}
               <GuideToc content={currentSection.content} contentRef={markdownRef} />
@@ -364,6 +399,7 @@ export default function Guide() {
 
       </div>
 
+      <GuideScrollTop topRef={topRef} />
     </div>
   );
 }

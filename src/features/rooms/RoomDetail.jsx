@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
+import { useParams } from 'react-router-dom';
 import { ArrowLeft, Layers, Minus, Plus } from 'lucide-react';
 import { SpriteFrame } from '../../components/ui/SpriteFrame';
 import { CategoryBadge } from '../../components/ui/CategoryBadge';
 import { useTranslation } from '../../i18n/useTranslation';
 import { projectileShieldDamage, projectileTracking } from '../../utils/projectileStats';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Dropdown } from '../../components/ui/Dropdown';
+import { Input } from '../../components/ui/Input';
+import { Text } from '../../components/ui/Text';
 
 function parsePrice(str) {
   if (!str) return null;
@@ -217,7 +223,7 @@ export function RoomDetail() {
   const [roomGroup, setRoomGroup] = useState(null);
   const [allMissiles, setAllMissiles] = useState([]);
   const [allCrafts, setAllCrafts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedId, setLoadedId] = useState(null);
   const [selectedIdx, setSelectedIdx] = useState(0);
 
   // Craft selectors
@@ -230,20 +236,28 @@ export function RoomDetail() {
   const [selectedMissileId, setSelectedMissileId] = useState(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
     Promise.all([
-      fetch('/data/active/rooms.json').then(r => r.json()),
-      fetch('/data/active/missiles.json').then(r => r.json()),
-      fetch('/data/active/crafts.json').then(r => r.json()),
+      fetch('/data/active/rooms.json', { signal }).then(r => r.json()),
+      fetch('/data/active/missiles.json', { signal }).then(r => r.json()),
+      fetch('/data/active/crafts.json', { signal }).then(r => r.json()),
     ]).then(([rooms, missiles, crafts]) => {
+      if (signal.aborted) return;
       const found = rooms.find(r => String(r.rootId) === String(id));
       setRoomGroup(found || null);
       setAllMissiles(missiles);
       setAllCrafts(crafts);
-      setLoading(false);
-    }).catch(() => setLoading(false));
+      setLoadedId(id);
+    }).catch(() => {
+      if (signal.aborted) return;
+      setRoomGroup(null);
+      setLoadedId(id);
+    });
+    return () => controller.abort();
   }, [id]);
 
-  if (loading) return <div className="p-8 text-center text-slate-400">Loading room design details...</div>;
+  if (loadedId !== id) return <LoadingSkeleton page variant="detail" />;
   if (!roomGroup) return <div className="p-8 text-center text-rose-400">Room system #{id} not found.</div>;
 
   const first = roomGroup.levels[0];
@@ -307,15 +321,15 @@ export function RoomDetail() {
   return (
     <div className="max-w-5xl mx-auto space-y-8 py-4">
 
-      <Link
+      <Button variant="link"
         to={`/${lang}/library/rooms`}
-        className="inline-flex items-center space-x-2 text-xs font-semibold text-indigo-400 hover:underline"
+        className="inline-flex items-center space-x-2 text-xs font-semibold"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>Back to Room Catalog</span>
-      </Link>
+      </Button>
 
-      <div className="space-y-6 rounded-lg bg-slate-900 p-4 shadow-sm sm:p-8">
+      <Card className="space-y-6 p-4 shadow-sm sm:p-8">
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start gap-6">
@@ -335,17 +349,17 @@ export function RoomDetail() {
 
           <div className="min-w-0 flex-1 space-y-2 pt-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="break-words text-xl font-extrabold text-slate-100 sm:text-3xl">{selectedLvl.name}</h1>
+              <Text variant="detailTitle">{selectedLvl.name}</Text>
               <CategoryBadge category={roomGroup.type} />
               {meaningful(raw.CategoryType) && <CategoryBadge category={raw.CategoryType} />}
             </div>
-            <p className="text-xs text-slate-400 font-mono">
+            <Text variant="caption" as="p" className="font-mono">
               Room Design ID: <span className="text-slate-300">#{roomGroup.rootId}</span>
               {' · '}Grid: <span className="text-indigo-400">{first.columns}×{first.rows}</span>
               {' · '}<span className="text-indigo-400">Level {selectedLvl.level}</span> / {roomGroup.levels.length}
-            </p>
+            </Text>
             {raw.RoomDescription && (
-              <p className="text-sm text-slate-300 italic">{raw.RoomDescription}</p>
+              <Text variant="body" className="italic">{raw.RoomDescription}</Text>
             )}
             <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-mono">
               {raw.Rotate && <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-400">Rotatable</span>}
@@ -359,7 +373,7 @@ export function RoomDetail() {
 
         {/* Carrier Controls: Craft Type, Craft Level, Deployed Count */}
         {isCarrier && compatibleCraftRoots.length > 0 && (
-          <div className="bg-slate-950 p-4 rounded-xl space-y-3 border border-slate-800">
+          <Card variant="unstyled" className="bg-slate-950 p-4 rounded-xl space-y-3 border border-slate-800">
             <div className="text-xs font-bold text-indigo-400 uppercase tracking-wider font-mono">
               Craft Deployment & Damage Simulator
             </div>
@@ -367,8 +381,8 @@ export function RoomDetail() {
               {/* Craft Type */}
               <div className="flex flex-col gap-1">
                 <label className="text-[10px] font-mono text-slate-400 uppercase">Craft Type</label>
-                <select
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                <Dropdown variant="outlined"
+                  className="px-3 py-2 text-xs font-mono focus:outline-none focus:border-indigo-500"
                   value={activeCraftRoot?.CraftDesignId || ''}
                   onChange={e => {
                     const id = Number(e.target.value);
@@ -381,14 +395,14 @@ export function RoomDetail() {
                       {c.CraftName.replace(/\s+Lv\d+$/i, '')} ({c.CraftAttackType})
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
 
               {/* Craft Level */}
               <div className="flex flex-col gap-1">
                 <label className="text-[10px] font-mono text-slate-400 uppercase">Craft Level</label>
-                <select
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                <Dropdown variant="outlined"
+                  className="px-3 py-2 text-xs font-mono focus:outline-none focus:border-indigo-500"
                   value={activeCraft?.CraftDesignId || ''}
                   onChange={e => setSelectedCraftId(Number(e.target.value))}
                 >
@@ -397,7 +411,7 @@ export function RoomDetail() {
                       {c.CraftName}
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
 
               {/* Number of Deployed Crafts */}
@@ -406,15 +420,15 @@ export function RoomDetail() {
                   Deployed Crafts (Max {maxDeploy})
                 </label>
                 <div className="flex items-center space-x-2">
-                  <button
+                  <Button variant="secondary"
                     type="button"
                     onClick={() => setCraftCount(Math.max(1, activeCraftCount - 1))}
                     disabled={activeCraftCount <= 1}
-                    className="p-1.5 rounded bg-slate-900 border border-slate-700 hover:bg-slate-800 disabled:opacity-40 text-slate-200"
+                    className="p-1.5 rounded border border-slate-700 disabled:opacity-40"
                   >
                     <Minus className="h-3.5 w-3.5" />
-                  </button>
-                  <input
+                  </Button>
+                  <Input variant="unstyled"
                     type="number"
                     min={1}
                     max={maxDeploy}
@@ -425,24 +439,24 @@ export function RoomDetail() {
                     }}
                     className="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-center text-xs font-mono text-indigo-400 font-bold focus:outline-none focus:border-indigo-500"
                   />
-                  <button
+                  <Button variant="secondary"
                     type="button"
                     onClick={() => setCraftCount(Math.min(maxDeploy, activeCraftCount + 1))}
                     disabled={activeCraftCount >= maxDeploy}
-                    className="p-1.5 rounded bg-slate-900 border border-slate-700 hover:bg-slate-800 disabled:opacity-40 text-slate-200"
+                    className="p-1.5 rounded border border-slate-700 disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="text-[10px] text-slate-500 font-mono">/ {maxDeploy}</span>
+                  </Button>
+                  <Text variant="micro" className="font-mono">/ {maxDeploy}</Text>
                 </div>
               </div>
             </div>
-          </div>
+          </Card>
         )}
 
         {/* Loadable Missile Controls: Ammo Type, Ammo Level */}
         {isLoadableMissile && compatibleMissileRoots.length > 0 && (
-          <div className="bg-slate-950 p-4 rounded-xl space-y-3 border border-slate-800">
+          <Card variant="unstyled" className="bg-slate-950 p-4 rounded-xl space-y-3 border border-slate-800">
             <div className="text-xs font-bold text-indigo-400 uppercase tracking-wider font-mono">
               Ammo & Damage Simulator
             </div>
@@ -450,8 +464,8 @@ export function RoomDetail() {
               {/* Ammo Type */}
               <div className="flex flex-col gap-1">
                 <label className="text-[10px] font-mono text-slate-400 uppercase">Ammo Type</label>
-                <select
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                <Dropdown variant="outlined"
+                  className="px-3 py-2 text-xs font-mono focus:outline-none focus:border-indigo-500"
                   value={activeMissileRoot?.MissileDesignId || ''}
                   onChange={e => {
                     const id = Number(e.target.value);
@@ -464,14 +478,14 @@ export function RoomDetail() {
                       {m.MissileDesignName.replace(/\s+(Level\s+\d+|\d+)$/i, '')}
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
 
               {/* Ammo Level */}
               <div className="flex flex-col gap-1">
                 <label className="text-[10px] font-mono text-slate-400 uppercase">Ammo Level</label>
-                <select
-                  className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
+                <Dropdown variant="outlined"
+                  className="px-3 py-2 text-xs font-mono focus:outline-none focus:border-indigo-500"
                   value={activeMissile?.MissileDesignId || ''}
                   onChange={e => setSelectedMissileId(Number(e.target.value))}
                 >
@@ -480,10 +494,10 @@ export function RoomDetail() {
                       {m.MissileDesignName}
                     </option>
                   ))}
-                </select>
+                </Dropdown>
               </div>
             </div>
-          </div>
+          </Card>
         )}
 
         {/* Stat Cards — updates per selected level + craft/ammo controls */}
@@ -500,11 +514,11 @@ export function RoomDetail() {
 
         {/* Level Progression Table */}
         <div className="space-y-3">
-          <h2 className="text-sm font-bold text-slate-200 flex items-center space-x-2">
+          <Text variant="h3" as="h2" className="flex items-center space-x-2">
             <Layers className="h-4 w-4 text-indigo-400" />
             <span>Level Progression</span>
             <span className="text-[11px] font-normal text-slate-500 ml-1">— click a row to preview that level</span>
-          </h2>
+          </Text>
 
           <div className="overflow-x-auto rounded-lg bg-slate-950">
             <table className="w-full text-left text-xs text-slate-300 border-collapse">
@@ -539,7 +553,7 @@ export function RoomDetail() {
             </table>
           </div>
         </div>
-      </div>
+      </Card>
 
     </div>
   );

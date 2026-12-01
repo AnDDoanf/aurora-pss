@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from '../../i18n/useTranslation';
+import { Button } from '../../components/ui/Button';
+import { Text } from '../../components/ui/Text';
 
 const headingStyles = {
   H3: 'font-semibold text-slate-300 hover:text-emerald-400',
@@ -30,16 +32,16 @@ export function GuideToc({ content, contentRef }) {
 
   return (
     <div className="hidden xl:block w-56 shrink-0 pl-6 border-l border-slate-800 space-y-3 sticky top-24 max-h-[80vh] overflow-y-auto">
-      <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">{t('pages.guide.onThisPage')}</h4>
+      <Text variant="unstyled" as="h4" className="text-xs font-bold text-slate-300 uppercase tracking-wider">{t('pages.guide.onThisPage')}</Text>
       <nav className="space-y-1 text-xs">
         {headings.map(h => (
-          <a
+          <Button variant="unstyled"
             key={h.id}
             href={`#${h.id}`}
             className={`block py-1 transition-colors ${headingStyles[h.level]}`}
           >
             {h.text}
-          </a>
+          </Button>
         ))}
       </nav>
     </div>

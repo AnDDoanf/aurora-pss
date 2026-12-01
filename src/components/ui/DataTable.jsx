@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { Card } from './Card';
 
 export function DataTable({ 
   columns, 
@@ -21,7 +22,7 @@ export function DataTable({
   });
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden shadow-lg">
+    <Card variant="unstyled" className="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden shadow-lg">
       <div 
         ref={parentRef}
         className="max-h-[650px] overflow-auto scrollbar-thin scrollbar-thumb-slate-800"
@@ -91,6 +92,6 @@ export function DataTable({
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   );
 }

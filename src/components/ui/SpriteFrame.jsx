@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { ImageOff, Sparkles } from 'lucide-react';
+import { ImageOff } from 'lucide-react';
 import { publicUrl } from '../../utils/publicUrl';
 import { loadSpritesMap } from '../../utils/spriteUtils';
+import { Card } from './Card';
+import { Skeleton } from './Skeleton';
 
 export function SpriteFrame({
   spriteId,
@@ -73,20 +75,16 @@ function SpriteFrameImage({
 
   if ((!spriteId && !fallbackSpriteId) || error || !currentUrl) {
     return (
-      <div className={`flex items-center justify-center ${borderless ? '' : 'rounded-lg bg-slate-900 border border-slate-800'} text-slate-600 ${sizeClasses} ${className}`}>
+      <Card variant="unstyled" className={`flex items-center justify-center ${borderless ? '' : 'rounded-lg bg-slate-900 border border-slate-800'} text-slate-600 ${sizeClasses} ${className}`}>
         <ImageOff className="h-1/2 w-1/2" />
-      </div>
+      </Card>
     );
   }
 
   if (borderless) {
     return (
       <div className={`relative flex items-center justify-center ${sizeClasses} ${className}`}>
-        {loading && loadMode === 'eager' && (
-          <div className="absolute inset-0 flex items-center justify-center animate-pulse">
-            <Sparkles className="h-4 w-4 text-slate-500" />
-          </div>
-        )}
+        {loading && <Skeleton className="absolute inset-0" />}
         <img
           src={currentUrl}
           alt={alt}
@@ -94,19 +92,15 @@ function SpriteFrameImage({
           decoding="async"
           onLoad={() => setLoading(false)}
           onError={handleImageError}
-          className="relative w-full h-full object-contain [image-rendering:pixelated]"
+          className={`relative w-full h-full object-contain [image-rendering:pixelated] ${loading ? 'opacity-0' : ''}`}
         />
       </div>
     );
   }
 
   return (
-    <div className={`relative flex items-center justify-center overflow-hidden rounded-lg bg-slate-900/60 border border-slate-800 p-1 ${sizeClasses} ${className}`}>
-      {loading && loadMode === 'eager' && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-900 animate-pulse">
-          <Sparkles className="h-4 w-4 text-slate-700" />
-        </div>
-      )}
+    <Card variant="unstyled" className={`relative flex items-center justify-center overflow-hidden rounded-lg bg-slate-900/60 border border-slate-800 p-1 ${sizeClasses} ${className}`}>
+      {loading && <Skeleton className="absolute inset-0" />}
       <img
         src={currentUrl}
         alt={alt}
@@ -114,8 +108,8 @@ function SpriteFrameImage({
         decoding="async"
         onLoad={() => setLoading(false)}
         onError={handleImageError}
-        className="relative max-w-full max-h-full object-contain [image-rendering:pixelated]"
+        className={`relative max-w-full max-h-full object-contain [image-rendering:pixelated] ${loading ? 'opacity-0' : ''}`}
       />
-    </div>
+    </Card>
   );
 }

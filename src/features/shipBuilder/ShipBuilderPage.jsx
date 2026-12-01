@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { LoadingImage } from '../../components/ui/LoadingImage';
+import { LoadingSkeleton } from '../../components/ui/Skeleton';
 import { useSearchParams } from 'react-router-dom';
 import {
   Check, Clipboard, Copy, Grid3X3, Paintbrush, Plus,
@@ -28,6 +30,11 @@ import { RoomTile } from './_components/RoomTile';
 import {
   EMPTY_LAYOUT_URL, copyText, gridLine, isLineBuildDesign, normalizedRect, pointerIsInside
 } from './_components/shipBuilderHelpers';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { Dropdown } from '../../components/ui/Dropdown';
+import { Input, SearchInput } from '../../components/ui/Input';
+import { Text } from '../../components/ui/Text';
 export function ShipBuilderPage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -648,7 +655,7 @@ export function ShipBuilderPage() {
   };
 
   if (loading) {
-    return <div className="p-12 text-center font-mono text-sm text-slate-400">{t('shipBuilder.loading')}</div>;
+    return <LoadingSkeleton page variant="builder" />;
   }
 
   return (
@@ -662,20 +669,20 @@ export function ShipBuilderPage() {
         t={t}
       />
       <TouchRoomPreview drag={touchPaletteDrag} tileSize={TILE_SIZE} zoom={zoom} />
-      <section className="overflow-hidden rounded-2xl bg-[var(--bg-card)]">
+      <Card variant="unstyled" as="section" className="overflow-hidden rounded-2xl bg-[var(--bg-card)]">
         <div className="bg-[var(--bg-card-header)] p-5 sm:p-7">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div>
               <div className="mb-2 hidden items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-cyan-400 sm:flex">
                 <Grid3X3 className="h-4 w-4" /> {t('shipBuilder.editorEyebrow')}
               </div>
-              <h1 className="text-xl font-black text-[var(--text-main)] sm:text-4xl">
+              <Text variant="unstyled" as="h1" className="text-xl font-black text-[var(--text-main)] sm:text-4xl">
                 <span className="sm:hidden">{t('shipBuilder.titleShort')}</span>
                 <span className="hidden sm:inline">{t('shipBuilder.title')}</span>
-              </h1>
-              <p className="mt-2 hidden max-w-3xl text-sm text-[var(--text-muted)] sm:block">
+              </Text>
+              <Text variant="unstyled" as="p" className="mt-2 hidden max-w-3xl text-sm text-[var(--text-muted)] sm:block">
                 {t('shipBuilder.description')}
-              </p>
+              </Text>
             </div>
             <div className={`inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-xs font-bold ${
               invalidCount ? 'ship-builder-status-error' : 'ship-builder-status-valid'
@@ -690,8 +697,8 @@ export function ShipBuilderPage() {
 
         <div className="grid gap-3 p-4 lg:grid-cols-[1fr_auto] sm:p-5">
           <label className="space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{t('shipBuilder.sourceLabel')}</span>
-            <textarea
+            <Text variant="label" className="font-bold text-[var(--text-muted)]">{t('shipBuilder.sourceLabel')}</Text>
+            <Input variant="unstyled" as="textarea"
               value={sourceInput}
               onChange={(event) => setSourceInput(event.target.value)}
               rows={3}
@@ -700,28 +707,28 @@ export function ShipBuilderPage() {
               placeholder={EMPTY_LAYOUT_URL}
             />
           </label>
-          <button
+          <Button variant="primary"
             type="button"
             onClick={importLayout}
-            className="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-500"
+            className="inline-flex min-h-11 items-center justify-center gap-2 self-end rounded-xl px-5 py-3 text-sm font-bold transition"
           >
             <Upload className="h-4 w-4" /> {t('shipBuilder.importLayout')}
-          </button>
+          </Button>
         </div>
         {error && <div className="mx-5 mb-5 rounded-lg bg-rose-950/60 px-4 py-3 text-sm text-rose-300">{error}</div>}
-      </section>
+      </Card>
 
-      <section className="w-full overflow-hidden rounded-2xl bg-[var(--bg-card)]">
+      <Card variant="unstyled" as="section" className="w-full overflow-hidden rounded-2xl bg-[var(--bg-card)]">
         <div className="shrink-0 bg-[var(--bg-card-header)] p-3">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
               <Plus className="h-4 w-4 text-indigo-400" />
-              <h2 className="text-sm font-bold text-[var(--text-main)]">{t('shipBuilder.rooms')}</h2>
+              <Text variant="unstyled" as="h2" className="text-sm font-bold text-[var(--text-main)]">{t('shipBuilder.rooms')}</Text>
               <span className="text-[10px] text-[var(--text-muted)]">{t('shipBuilder.roomsHint')}</span>
             </div>
             <div className="relative ml-auto w-full sm:w-72">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
-              <input
+              <SearchInput variant="unstyled" type="text"
                 value={roomSearch}
                 onChange={(event) => setRoomSearch(event.target.value)}
                 placeholder={t('shipBuilder.filterRooms')}
@@ -736,7 +743,7 @@ export function ShipBuilderPage() {
         <div className="flex shrink-0 flex-wrap items-end gap-3 bg-[var(--bg-card)] p-3">
           <label className="min-w-[260px] flex-1">
             <span className="mb-1 block text-[9px] font-bold uppercase tracking-wider text-slate-500">{t('shipBuilder.hull')}</span>
-            <select
+            <Dropdown variant="unstyled"
               value={shipId || ''}
               onChange={(event) => changeHull(event.target.value)}
               className="w-full max-w-2xl rounded-lg bg-[var(--bg-input)] px-3 py-2 text-xs font-semibold text-[var(--text-main)] outline-none focus:ring-2 focus:ring-indigo-500"
@@ -744,25 +751,25 @@ export function ShipBuilderPage() {
               {ships.map((entry) => (
                 <option key={entry.id} value={entry.id}>#{entry.id} · {entry.name} · {t('shipBuilder.levelShort')} {entry.shipLevel}</option>
               ))}
-            </select>
+            </Dropdown>
           </label>
 
           <label className="w-40">
             <span className="mb-1 flex justify-between text-[9px] font-bold uppercase tracking-wider text-slate-500">
               <span>{t('shipBuilder.zoom')}</span><span>{Math.round(zoom * 100)}%</span>
             </span>
-            <input type="range" min="0.4" max="1.25" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full accent-indigo-500" />
+            <Input variant="unstyled" type="range" min="0.4" max="1.25" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full accent-indigo-500" />
           </label>
 
           <div className="ml-auto flex gap-2">
-            <button type="button" onClick={() => copyExport('pixel')} className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-indigo-500">
+            <Button variant="primary" type="button" onClick={() => copyExport('pixel')} className="inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold">
               {copied === 'pixel' ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               <span className="hidden sm:inline">{copied === 'pixel' ? t('shipBuilder.copied') : t('shipBuilder.pixelPrestigeUrl')}</span>
-            </button>
-            <button type="button" onClick={() => copyExport('share')} className="inline-flex items-center gap-2 rounded-lg bg-[var(--bg-input)] px-3 py-2.5 text-xs font-bold text-[var(--text-main)] hover:brightness-105">
+            </Button>
+            <Button variant="unstyled" type="button" onClick={() => copyExport('share')} className="inline-flex items-center gap-2 rounded-lg bg-[var(--bg-input)] px-3 py-2.5 text-xs font-bold text-[var(--text-main)] hover:brightness-105">
               {copied === 'share' ? <Check className="h-4 w-4" /> : <Clipboard className="h-4 w-4" />}
               <span className="hidden sm:inline">{copied === 'share' ? t('shipBuilder.copied') : t('shipBuilder.shareBuilder')}</span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -781,14 +788,14 @@ export function ShipBuilderPage() {
                 <span className="text-xs font-bold text-[var(--text-main)]">
                   {t('shipBuilder.roomsSelected', { count: selectedUids.length })}
                 </span>
-                <button type="button" onClick={removeSelected} title={t('shipBuilder.removeSelectedRooms')} className="rounded-lg bg-rose-950 p-2 text-rose-300 hover:bg-rose-900">
+                <Button variant="danger" size="icon" type="button" onClick={removeSelected} title={t('shipBuilder.removeSelectedRooms')}>
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             )}
             {selectedPaletteDesign && (
               <div data-canvas-control="true" className="absolute right-3 top-3 z-50 flex min-w-0 flex-wrap items-center gap-2 rounded-xl bg-[var(--bg-card-header)] p-2 shadow-xl">
-                <img src={publicUrl(`/assets/sprites/${selectedPaletteDesign.imageSpriteId}.webp`)} alt="" className="h-9 w-9 object-contain [image-rendering:pixelated]" />
+                <LoadingImage src={publicUrl(`/assets/sprites/${selectedPaletteDesign.imageSpriteId}.webp`)} alt="" className="h-9 w-9 object-contain [image-rendering:pixelated]" />
                 <div className="max-w-40">
                   <div className="truncate text-[11px] font-bold text-[var(--text-main)]">{selectedPaletteDesign.name}</div>
                   <div className="font-mono text-[9px] text-[var(--text-muted)]">#{selectedPaletteDesign.id}</div>
@@ -806,7 +813,7 @@ export function ShipBuilderPage() {
                   </div>
                 )}
                 {isLineBuildDesign(selectedPaletteDesign) && (
-                  <button
+                  <Button variant="unstyled"
                     type="button"
                     onClick={() => toggleLinePaint(selectedPaletteDesign)}
                     disabled={selectedPaletteAvailability?.remaining === 0}
@@ -820,21 +827,21 @@ export function ShipBuilderPage() {
                     }`}
                   >
                     <Paintbrush className="h-4 w-4" />
-                  </button>
+                  </Button>
                 )}
-                <button
+                <Button variant="unstyled" size="icon"
                   type="button"
                   onClick={() => setSelectedPaletteDesignId(null)}
                   title={t('shipBuilder.clearSelection')}
-                  className="rounded-lg bg-[var(--bg-input)] p-2 text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                  className="bg-[var(--bg-input)] text-[var(--text-muted)] hover:text-[var(--text-main)]"
                 >
                   <X className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             )}
             {selectedRoom && (
               <div data-canvas-control="true" className="absolute right-3 top-3 z-50 flex min-w-0 flex-wrap items-center gap-2 rounded-xl bg-[var(--bg-card-header)] p-2 shadow-xl">
-                {selectedDesign && <img src={publicUrl(`/assets/sprites/${selectedDesign.imageSpriteId}.webp`)} alt="" className="h-9 w-9 object-contain [image-rendering:pixelated]" />}
+                {selectedDesign && <LoadingImage src={publicUrl(`/assets/sprites/${selectedDesign.imageSpriteId}.webp`)} alt="" className="h-9 w-9 object-contain [image-rendering:pixelated]" />}
                 <div className="max-w-40">
                   <div className="truncate text-[11px] font-bold text-[var(--text-main)]">{selectedDesign?.name || t('shipBuilder.unknownRoom', { id: selectedRoom.roomDesignId })}</div>
                   <div className="font-mono text-[9px] text-[var(--text-muted)]">#{selectedRoom.roomDesignId}</div>
@@ -842,7 +849,7 @@ export function ShipBuilderPage() {
                 {['column', 'row'].map((field) => (
                   <label key={field} className="w-14 rounded-md bg-[var(--bg-input)] px-2 py-1">
                     <span className="block text-[8px] font-bold uppercase text-[var(--text-muted)]">{field === 'column' ? t('shipBuilder.column') : t('shipBuilder.row')}</span>
-                    <input
+                    <Input variant="unstyled"
                       type="number"
                       value={selectedRoom[field]}
                       onFocus={recordRoomHistory}
@@ -867,7 +874,7 @@ export function ShipBuilderPage() {
                   </div>
                 )}
                 {isLineBuildDesign(selectedDesign) && (
-                  <button
+                  <Button variant="unstyled"
                     type="button"
                     onClick={() => toggleLinePaint(selectedDesign)}
                     title={Number(activeLineDesignId) === Number(selectedDesign.id)
@@ -880,17 +887,17 @@ export function ShipBuilderPage() {
                     }`}
                   >
                     <Paintbrush className="h-4 w-4" />
-                  </button>
+                  </Button>
                 )}
-                <button type="button" onClick={removeSelected} title={t('shipBuilder.removeSelected')} className="rounded-lg bg-rose-950 p-2 text-rose-300 hover:bg-rose-900">
+                <Button variant="danger" size="icon" type="button" onClick={removeSelected} title={t('shipBuilder.removeSelected')}>
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             )}
             {selectedIssues.length > 0 && (
-              <div className={`pointer-events-none absolute left-3 right-3 z-50 flex h-9 flex-nowrap items-center gap-2 overflow-hidden rounded-lg bg-rose-950/90 px-3 shadow-lg ${selectedRoom ? 'top-20' : 'top-3'}`}>
+              <Card variant="unstyled" className={`pointer-events-none absolute left-3 right-3 z-50 flex h-9 flex-nowrap items-center gap-2 overflow-hidden rounded-lg bg-rose-950/90 px-3 shadow-lg ${selectedRoom ? 'top-20' : 'top-3'}`}>
                 {selectedIssues.map((issue) => <span key={issue} className="shrink-0 text-[10px] font-bold text-rose-300">{issue}</span>)}
-              </div>
+              </Card>
             )}
             {ship ? (
               <div
@@ -927,7 +934,7 @@ export function ShipBuilderPage() {
                 transform: `translate(${canvasOffset.x}px, ${canvasOffset.y}px)`
               }}
             >
-              <img src={publicUrl(`/assets/sprites/${ship.raw?.InteriorSpriteId}.webp`)} alt={t('shipBuilder.shipInterior', { name: ship.name })} draggable="false" className="pointer-events-none absolute inset-0 h-full w-full select-none object-fill [image-rendering:pixelated]" />
+              <LoadingImage src={publicUrl(`/assets/sprites/${ship.raw?.InteriorSpriteId}.webp`)} alt={t('shipBuilder.shipInterior', { name: ship.name })} draggable="false" className="pointer-events-none absolute inset-0 h-full w-full select-none object-fill [image-rendering:pixelated]" />
               {selectionRect && (
                 <div
                   className="pointer-events-none absolute z-[60] border border-cyan-300 bg-cyan-400/20"
@@ -935,7 +942,7 @@ export function ShipBuilderPage() {
                 />
               )}
               {activeLineDesign && linePaintPreview.map((placement) => (
-                <img
+                <LoadingImage
                   key={`${placement.column},${placement.row}`}
                   src={publicUrl(`/assets/sprites/${activeLineDesign.imageSpriteId}.webp`)}
                   alt=""
@@ -953,7 +960,7 @@ export function ShipBuilderPage() {
               ))}
               {dropActive && (
                 <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-cyan-950/25">
-                  <div className="rounded-xl bg-[var(--bg-card)] px-5 py-3 text-sm font-black text-cyan-500 shadow-2xl">{t('shipBuilder.dropRoom')}</div>
+                  <Card variant="unstyled" className="rounded-xl bg-[var(--bg-card)] px-5 py-3 text-sm font-black text-cyan-500 shadow-2xl">{t('shipBuilder.dropRoom')}</Card>
                 </div>
               )}
               </div>
@@ -976,7 +983,7 @@ export function ShipBuilderPage() {
           })}</span>
         </div>
         </div>
-      </section>
+      </Card>
     </div>
   );
 }
